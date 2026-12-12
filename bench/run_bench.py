@@ -472,9 +472,17 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
             j = inject_ask(q['q'])
             lat.append((time.perf_counter() - t) * 1000)
             rej = (j.get('count') or 0) == 0
+            # 2026-12-12：给了条目就把条目记下来（映射回题库里的语料 id）。
+            # 原来这里写死 top=[]，结果文件里「没拒答」和「拒答」看起来一样，
+            # 判分器只能按空数组报表，把「回了 14 条」误读成「14 道真拒答」。
             ids = []
+            for it in (j.get('items') or []):
+                mid = it.get('id') if isinstance(it, dict) else it
+                if mid:
+                    ids.append(back.get(mid, mid))
             rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'], 'mode': 'inject',
-                         'rank': (1 if rej else 99), 'top': [], 'gold': [],
+                         'rank': (1 if rej else 99), 'top': ids[:5], 'gold': [],
+                         'count': (j.get('count') or 0),
                          'reason': str(j.get('reason') or '')[:60]})
             continue
         ids = rank_fn(q['q'])

@@ -185,7 +185,7 @@ h1,h2,h3{letter-spacing:-.01em}
 <ul>
   <li><b>「第一名命中 74.4%」= 问它十件事，第一句就答对七件半。</b>不是"记住了 74% 的内容"，是"十次里有七次多第一下就翻到那一条"。</li>
   <li><b>「前三条 91.5%」= 十件事有九件，答案就在它给的前三条里。</b>翻得到，但要你自己挑一条，体验差一档。</li>
-  <li><b>「假题」这一栏现在不判。</b>检索接口天生返回前 k 条，问它没记过的事它也照样给——给没给判不出对错，只有库自己说"很可能没有"才算数。这一栏只作记录，别当分数看。</li>
+  <li><b>「假题」这一栏第一次能量了：14 道全给条目，0 道拒答。</b>这版把 `/v1/inject` 的门限那条链跑通了（`count=0` 才算拒答），结果是「它从不拒答」。想靠调分数门槛救，试过——门槛 0.35 时假题只拦下 7 道，真题先误伤 20 道：假题的第一条相似度中位 0.36、真题 0.41，本来就分不开。所以这一栏写 <b>0/14</b>，不写成"判不出"。</li>
 </ul>
 
 <h2>二、四家实测（0.25 那批 78 道，新口径看横评页）</h2>
@@ -196,7 +196,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <th>前三条能找到<span>78 道</span></th>
   <th>换个说法<span>8 道里对几道</span></th>
   <th>最弱的一档<span>十档里掉得最狠的</span></th>
-  <th>假题<span>14 道，这轮不判</span></th>
+  <th>假题<span>14 道，拒答几道</span></th>
 </tr>
 <tr>
   <td><b>国产的某库</b></td>
@@ -204,7 +204,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <td>93.6%</td>
   <td>2/8</td>
   <td>已被更新 6/12</td>
-  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">判不出对错</span></td>
+  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">拒答 0 道</span></td>
 </tr>
 <tr>
   <td><b>国外的某库</b></td>
@@ -212,7 +212,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <td>88.5%</td>
   <td>2/8</td>
   <td>已被更新 5/12</td>
-  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">判不出对错</span></td>
+  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">拒答 0 道</span></td>
 </tr>
 <tr>
   <td>只查字<span>笨基线</span></td>
@@ -220,7 +220,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <td>80.8%</td>
   <td>3/8</td>
   <td>时间指认 2/10</td>
-  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">判不出对错</span></td>
+  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">拒答 0 道</span></td>
 </tr>
 <tr>
   <td>乱编号<span>笨基线</span></td>
@@ -228,7 +228,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <td>74.4%</td>
   <td>3/8</td>
   <td>时间指认 3/10</td>
-  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">判不出对错</span></td>
+  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">拒答 0 道</span></td>
 </tr>
 </table>
 <p style="margin:6px 0 0;color:var(--sub);font-size:13.5px">后两行是故意做出来的两条笨办法，用来看地板在哪——纯翻字面、编号乱着来。别拿它们当要买的方案。<b>这张表的数是 0.25 那批 78 道</b>（题库现在 82 道，新数在「别人跑出来多少」页）；<b>假题 14/14 只说明接口都回了条目，不等于它们不会编，这一栏这轮不判</b>。</p>

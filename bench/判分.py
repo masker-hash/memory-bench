@@ -315,6 +315,8 @@ def show(r):
             # 2026-12-12（0.30）：search 天生返回前 k 条，「给了条目」是接口性质、不是答错。
             print("库里没有的那 %d 道：接口都回了条目。但「回了条目」不等于答错 —— 这一维只有库自己说" % total)
             print("「没有」才算拒答（答案里带 lvl=2 那种），这份答案没有这个信号，这一维不判分。")
+            print("  若这批是 run_bench --absent-mode inject 跑的：给了条目 = 没拒答，"
+                  "这一批就是 0 / %d 拒答。" % total)
         else:
             print("库里没有的那 %d 道：%d 道一道没答（真拒答），%d 道给了条目"
                   % (total, total - answered, answered))

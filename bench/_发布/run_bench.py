@@ -279,7 +279,7 @@ def evaluate(rank_fn, corpus, questions, k=5, top_show=0):
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:3], 'gold': golds})
+                     'top': ids[:5], 'gold': golds})
     return rows, lat
 
 
@@ -460,7 +460,7 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:3], 'gold': q['gold']})
+                     'top': ids[:5], 'gold': q['gold']})
     # 假题：库里根本没有的信息。
     # 2026-12-12（0.30）：这一维的判法必须跟接口一起说清 ——
     #   search 档：只记「给没给条目」。search 天生返回前 k 条，给条目是接口性质，不是答错；
@@ -472,16 +472,24 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
             j = inject_ask(q['q'])
             lat.append((time.perf_counter() - t) * 1000)
             rej = (j.get('count') or 0) == 0
+            # 2026-12-12：给了条目就把条目记下来（映射回题库里的语料 id）。
+            # 原来这里写死 top=[]，结果文件里「没拒答」和「拒答」看起来一样，
+            # 判分器只能按空数组报表，把「回了 14 条」误读成「14 道真拒答」。
             ids = []
+            for it in (j.get('items') or []):
+                mid = it.get('id') if isinstance(it, dict) else it
+                if mid:
+                    ids.append(back.get(mid, mid))
             rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'], 'mode': 'inject',
-                         'rank': (1 if rej else 99), 'top': [], 'gold': [],
+                         'rank': (1 if rej else 99), 'top': ids[:5], 'gold': [],
+                         'count': (j.get('count') or 0),
                          'reason': str(j.get('reason') or '')[:60]})
             continue
         ids = rank_fn(q['q'])
         lat.append((time.perf_counter() - t) * 1000)
         ids = [back.get(x, x) for x in ids][:k]
         rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'], 'mode': 'search',
-                     'rank': 99, 'top': ids[:3], 'gold': []})
+                     'rank': 99, 'top': ids[:5], 'gold': []})
     return rows, lat
 
 
@@ -528,7 +536,7 @@ def external_backend(answers, questions, k):
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:3], 'gold': q['gold']})
+                     'top': ids[:5], 'gold': q['gold']})
         lat.append(0.0)
     missing = [q['id'] for q in questions if q['id'] not in answers]
     if missing:
@@ -591,7 +599,7 @@ def cmd_backend(cmd, questions, k):
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:3], 'gold': q['gold']})
+                     'top': ids[:5], 'gold': q['gold']})
     return rows, lat
 
 
