@@ -21,7 +21,7 @@ BENCH = ROOT / "bench"
 PUB = BENCH / "_发布"
 REPO = Path(r"F:\AI-WORK\记忆库\repo")
 FORBIDDEN = ["国产嵌入模型", "国外某库", "某开源库Z", "某开源库L", "某开源库S", "某开源库C", "某开源库B", "某开源库G"]
-FP82, FP96, FP62NEW, FPCORPUS = "1e396f9ed8b4aa7c", "6d0223bcbb976c93", "3013026d453ff212", "1480203349817748"
+FP82, FP96, FP62NEW, FPCORPUS, FPSEQ = "1e396f9ed8b4aa7c", "6d0223bcbb976c93", "3013026d453ff212", "1480203349817748", "638611d6"
 
 ok = []
 bad = []
@@ -77,6 +77,14 @@ def main():
     check(g.fingerprint(g.pick_qset(qs, 62), []) == FP62NEW, "62 新集指纹",
           g.fingerprint(g.pick_qset(qs, 62), []))
     check(g.corpus_fingerprint() == FPCORPUS, "语料指纹", g.corpus_fingerprint())
+    # 写入顺序指纹：跟每次真跑结果文件里的 env.corpus_fp 走，两轮必须一致，且等于公布值。
+    seqs = []
+    for f in ("v30_k5_fresh_82.json", "v30_lvl_96.json"):
+        p = BENCH / "results" / f
+        if p.exists():
+            seqs.append(json.loads(p.read_text(encoding="utf-8")).get("env", {}).get("corpus_fp"))
+    check(bool(seqs) and set(seqs) == {FPSEQ},
+          "写入顺序指纹（两轮结果文件 env.corpus_fp 一致）", "、".join(str(x) for x in seqs))
 
     print("=== 二、脚本 ===")
     r = subprocess.run([sys.executable, "判分.py", "--selftest"], cwd=str(uz if uz.exists() else BENCH),
@@ -112,7 +120,7 @@ def main():
         webc = [e for e in ents if e.startswith("web/")]
         check(len(top) == 9 and len(webc) == 7 and len(set(ents)) == 19,
               "19 条目（9 顶层 + 7 页 + 3 份 v2）", "%d 条目" % len(set(ents)))
-        check(zp.stat().st_size == 247559, "包体积", "%d 字节" % zp.stat().st_size)
+        check(zp.stat().st_size == 247930, "包体积", "%d 字节" % zp.stat().st_size)
     else:
         check(False, "包存在", str(zp))
     r = subprocess.run([sys.executable, "发布自检.py"], cwd=str(uz), capture_output=True,
