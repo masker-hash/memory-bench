@@ -424,7 +424,7 @@ def main():
         out = {
             # 有 at 就用答案自己那次的时间：同一份答案重判两次，这里必须一样。
             "submit_time": meta.get("at") or __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "bench": "2026-12-12 0.26", "build": r["build"], "fingerprint": r["fingerprint"],
+            "bench": "2026-12-12 0.30", "build": r["build"], "fingerprint": r["fingerprint"],
             "qset": r["qset_n"],                        # 0.27：成绩单自己带「题量」，免得 82 和 96 被并排看成同一个榜
             "hit": r["hit"], "n": r["n"], "at1": r["at1"], "at3": r["at3"],
             "absent_answered": r["absent_answered"], "absent_total": r["absent_total"],
