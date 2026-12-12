@@ -285,7 +285,7 @@ h1,h2,h3{letter-spacing:-.01em}
 <div class="herotop"><div class="herotext">
 <h1>你的记忆库，能拿多少分</h1>
 <p class="lede">用 <b>118 条虚构生活记忆</b>当题库，拿 <b>12 / 82 / 96 个问题</b>去问你的库（数量你自己挑）。不打综合总分，按 <b>10 档子项</b>各自给分：<b>答得准不准</b>、<b>会不会瞎编</b>、<b>多跳能不能连起来</b>。<br>
-不用装东西，不用敲键盘，全程点按钮。<br><span style="font-size:15px">要提醒一句：测试会往你的记忆库写入 118 条虚构的测试记忆（都带 <code>bench-</code> 标记）。<b>库有分区的话，这些会写进单独的 <code>bench</code> 分区，你平时搜自己的东西看不到它们，这是故意的</b>，想清就按 <code>bench-</code> 标记一次性删掉；<b>库没有分区的话，它们会混在默认分区里，跑完务必按 <code>bench-</code> 前缀清干净</b>。选「全部 92 道」时，那 14 道「库里答不出来」的问题<b>只问不写</b>，不会变成记忆。除此之外不会动你任何东西，也不联网。</span></p>
+不用装东西，不用敲键盘，全程点按钮。<br><span style="font-size:15px">要提醒一句：测试会往你的记忆库写入 118 条虚构的测试记忆（都带 <code>bench-</code> 标记）。<b>库有分区的话，这些会写进单独的 <code>bench</code> 分区，你平时搜自己的东西看不到它们，这是故意的</b>，想清就按 <code>bench-</code> 标记一次性删掉；<b>库没有分区的话，它们会混在默认分区里，跑完务必按 <code>bench-</code> 前缀清干净</b>。选「全部 96 道」时，那 14 道「库里答不出来」的问题<b>只问不写</b>，不会变成记忆。除此之外不会动你任何东西，也不联网。</span></p>
 
 </div>
 <aside class="scard" id="scoreCard" onclick="var _d=this.querySelector('details');if(_d&&!event.target.closest('details'))_d.open=!_d.open">
@@ -367,7 +367,7 @@ h1,h2,h3{letter-spacing:-.01em}
 <p class="foot">
 题库 0.30 ｜ 生成时间 2026-12-12 ｜ 语料 118 条 ｜ 正样本 82 题 ｜ 负样本 14 题 ｜ 全部在本机运行，不联网、不上传任何数据。<br>
 本页是一个独立文件，复制走、发给别人、断网都能用。<br>
-公开榜已经开了（GitHub 上 masker-hash/memory-bench-scores）：跑完分去「横评」页，点「成绩单，贴到公开榜」自己贴一条就行。
+公开榜等题库正式发布之后再开：现在跑完分，点「成绩单」把那段自己存下来，发布那天再贴。
 </p>
 </div>
 
@@ -647,7 +647,7 @@ function noScriptHelp(){
     '<b>② 找个人帮你跑一次</b> —— 把下面两个文件发给他（题目 + 语料），让他按格式把结果文件给你，你再拖进来。'+
     '两个文件就在上面那排按钮里下载。<br>'+
     '<b>③ 发到项目里求助</b> —— 把两个文件贴到 GitHub 项目的 issues 里，附一句「帮我跑一下」，会有人接。'+
-    '<a href="https://github.com/masker-hash/memory-bench-scores/issues/new" target="_blank">打开 issues</a>';
+    '<a href="https://github.com/masker-hash/memory-bench/issues/new" target="_blank">打开 issues</a>';
 }
 
 function pickFileMode(){
@@ -1563,7 +1563,7 @@ function issueBody(){
 function issueURL(){
   const r = lastResult;
   const title = '[成绩] '+r.rate+'% @1 · '+r.n+' 题 · '+r.when.slice(0,10);
-  return 'https://github.com/masker-hash/memory-bench-scores/issues/new'
+  return 'https://github.com/masker-hash/memory-bench/issues/new'
     + '?title='+encodeURIComponent(title)
     + '&body='+encodeURIComponent(issueBody());
 }
@@ -1717,7 +1717,7 @@ curl -s -m 8 "http://你的库地址/v1/search?q=测试&k=1"
 
 ### B. 库只有命令行
 
-先 `--help` 看有没有 `search`、`query`、`recall` 之类的子命令，再写循环调用。每次调用要有超时；92 次串行可能要几分钟；并行别超过 4 路（很多本地库是单线程的）。
+先 `--help` 看有没有 `search`、`query`、`recall` 之类的子命令，再写循环调用。每次调用要有超时；82 次串行可能要几分钟；并行别超过 4 路（很多本地库是单线程的）。
 
 ### C. 库就是一个 Python 包 / 一个类
 
@@ -2216,7 +2216,7 @@ function resetHist(){
   const ra=window.runAskOnly;
   if(typeof ra==='function'){
     window.runAskOnly=async function(){
-      startClock(QSET===12?120:QSET===92?480:QSET===78?360:270);
+      startClock(QSET===12?120:QSET===96?480:QSET===78?360:270);
       try{ return await ra.apply(this,arguments); } finally { stopClock(); }
     };
   }
@@ -2311,7 +2311,7 @@ function resetHist(){
 </style>
 <div class="fbfoot">
 <button id="fbBtn" onclick="fbOpen()">
-  <span>生成成绩单，贴到公开榜</span>
+  <span>生成成绩单（先自己存着）</span>
   <small>只写分数和库名，你自己贴</small>
 </button>
 </div>
@@ -2465,7 +2465,7 @@ function resetHist(){
       document.getElementById('fbGo').disabled = true;
     } else {
       document.getElementById('fbGo').disabled = false;
-      document.getElementById('fbGo').textContent = BASE ? '确认上传，参加排名' : '生成成绩单，贴到公开榜';
+      document.getElementById('fbGo').textContent = BASE ? '确认上传，参加排名' : '生成成绩单（先自己存着）';
       m.textContent = '这次成绩：' + r.rate + '%（' + r.hit + ' / ' + r.n + ' 道排第一）';
     }
     document.getElementById('fbMask').classList.add('on');
@@ -2516,7 +2516,7 @@ function resetHist(){
     ];
     if(p.note) L.push('备注：' + p.note);
     var title = '[成绩] ' + p.at1 + '% @1 · ' + p.n + ' 题 · ' + d.toISOString().slice(0,10);
-    return 'https://github.com/masker-hash/memory-bench-scores/issues/new'
+    return 'https://github.com/masker-hash/memory-bench/issues/new'
       + '?title=' + encodeURIComponent(title)
       + '&body=' + encodeURIComponent(L.join('\n'));
   }
@@ -2596,7 +2596,7 @@ function resetHist(){
     L.push('库的配置：' + (p.lib || '（没读到 /health，空着）'));
     if(p.note) L.push('备注：' + p.note);
     L.push('');
-    L.push('想公开的话，把这段贴到公开榜的 issue，或者直接发给作者。');
+    L.push('公开榜还没开，先把这段自己存着；发布之后再来贴。');
     var name = '成绩单-' + d.getFullYear() + '-' + q(d.getMonth()+1) + '-' + q(d.getDate()) + '-' + q(d.getHours()) + q(d.getMinutes()) + '.txt';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([L.join('\n')], {type:'text/plain;charset=utf-8'}));
