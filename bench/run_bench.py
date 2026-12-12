@@ -308,7 +308,12 @@ def summarize(rows, lat, absent_mode='search'):
             'p50_ms': round(lat_sorted[len(lat_sorted) // 2], 2) if lat_sorted else None,
             'p90_ms': round(lat_sorted[int(len(lat_sorted) * 0.9)], 2) if lat_sorted else None,
             'bands': bands,
-            'absent': {'n': len(fake), 'rejected': sum(1 for r in fake if r['rank'] == 1),
+            # 拒答有两种说法：inject 档看 count==0（记成 rank 1），search 档看库自己标的 lvl=2。
+            # 2026-12-12：search 档原来一律算 0，把「它自己知道没有」也记成了没拒答。
+            'absent': {'n': len(fake),
+                       'rejected': sum(1 for r in fake
+                                       if r['rank'] == 1 or int(r.get('lvl') or 0) >= 2),
+                       'low': sum(1 for r in fake if int(r.get('lvl') or 0) >= 2),
                        'mode': absent_mode},
             'rows_n': len(rows)}
 
@@ -405,11 +410,28 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
         print('  写入完成，用时 %.1fs' % (time.time() - t0), file=sys.stderr)
 
     def _get_ids(r):
-        got = []
-        for it in _pick_results(r):
+        """取 id 列表，另外捞一条「库自己承不承认没有」：第一条带 lvl=2，或整体 confident=false。
+
+        2026-12-12（0.30）：假题这一维要能判，就得让库自己说话。响应里没有这个信号时返回 0，
+        不替它猜 —— 猜出来的拒答率没有意义。
+        """
+        got, lvl = [], 0
+        for n, it in enumerate(_pick_results(r)):
             mid = _pick_id(it) if isinstance(it, dict) and _pick_id(it) else it
             got.append(mid)
-        return got
+            if n == 0 and isinstance(it, dict):
+                try:
+                    if int(it.get('lvl') or 0) >= 2:
+                        lvl = 2
+                except Exception:
+                    pass
+        if not lvl and got:
+            try:
+                if (r or {}).get('confident') is False:
+                    lvl = 2
+            except Exception:
+                pass
+        return got, lvl
 
     def inject_ask(query, n=3, floor=0.12):
         """问 /v1/inject：库里没有相关条目时它会自己给 count=0，那才算拒答。"""
@@ -438,21 +460,21 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
         errors = []
         for method, url, body in tries:
             try:
-                got = _get_ids(http_json(url, body, token, method=method))
+                got, lvl = _get_ids(http_json(url, body, token, method=method))
             except SystemExit as e:
                 errors.append(str(e))
                 continue
             if got:
-                return got
+                return got, lvl
         if len(errors) == len(tries):
             raise SystemExit('四种问法都被拒了，最后一条：' + errors[-1])
-        return []  # 都连通了，库就是没返回条目 —— 算没命中，不报错
+        return [], 0  # 都连通了，库就是没返回条目 —— 算没命中，不报错
 
     rows, lat = [], []
     back = {mapping[c]: c for c in mapping}
     for q in questions:
         t = time.perf_counter()
-        ids = rank_fn(q['q'])
+        ids, lvl = rank_fn(q['q'])
         lat.append((time.perf_counter() - t) * 1000)
         ids = [back.get(x, x) for x in ids][:k]
         rank = 99
@@ -460,7 +482,7 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:5], 'gold': q['gold']})
+                     'top': ids[:5], 'gold': q['gold'], 'lvl': lvl})
     # 假题：库里根本没有的信息。
     # 2026-12-12（0.30）：这一维的判法必须跟接口一起说清 ——
     #   search 档：只记「给没给条目」。search 天生返回前 k 条，给条目是接口性质，不是答错；
@@ -485,11 +507,11 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
                          'count': (j.get('count') or 0),
                          'reason': str(j.get('reason') or '')[:60]})
             continue
-        ids = rank_fn(q['q'])
+        ids, lvl = rank_fn(q['q'])
         lat.append((time.perf_counter() - t) * 1000)
         ids = [back.get(x, x) for x in ids][:k]
         rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'], 'mode': 'search',
-                     'rank': 99, 'top': ids[:5], 'gold': []})
+                     'rank': 99, 'top': ids[:5], 'gold': [], 'lvl': lvl})
     return rows, lat
 
 
