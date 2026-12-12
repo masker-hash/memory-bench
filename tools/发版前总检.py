@@ -1,0 +1,133 @@
+"""0.30 发版前总检：把《0.30-发版前验收.md》里的条目尽量机械跑一遍，打印 通过/不通过。
+
+用法：
+    python tools\\发版前总检.py
+    python tools\\发版前总检.py --zip 发布\\记忆库评测题库-0.30.zip --unzip F:\\Temp\\打包根2\\记忆库评测题库-0.30
+
+只读，不改任何文件。
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BENCH = ROOT / "bench"
+PUB = BENCH / "_发布"
+REPO = Path(r"F:\AI-WORK\记忆库\repo")
+FORBIDDEN = ["国产嵌入模型", "国外某库", "某开源库Z", "某开源库L", "某开源库S", "某开源库C", "某开源库B", "某开源库G"]
+FP82, FP96, FP62NEW, FPCORPUS = "1e396f9ed8b4aa7c", "6d0223bcbb976c93", "3013026d453ff212", "1480203349817748"
+
+ok = []
+bad = []
+
+
+def check(cond, label, detail=""):
+    (ok if cond else bad).append(label)
+    print(("[OK]  " if cond else "[!!]  ") + label + (("  " + detail) if detail else ""))
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def load_grader():
+    spec = importlib.util.spec_from_file_location("judge030", BENCH / "判分.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def loose_text(p):
+    """按 UTF-8 / GB18030 两种都试，返回可搜的文本（.bat 是 GB18030）。"""
+    b = p.read_bytes()
+    for enc in ("utf-8", "gb18030"):
+        try:
+            return b.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return ""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.30.zip"))
+    ap.add_argument("--unzip", default=r"F:\Temp\打包根2\记忆库评测题库-0.30")
+    a = ap.parse_args()
+    zp, uz = Path(a.zip), Path(a.unzip)
+    g = load_grader()
+
+    print("=== 一、题库 ===")
+    q1, q2 = BENCH / "v2" / "questions.jsonl", PUB / "v2" / "questions.jsonl"
+    n = len(q1.read_text(encoding="utf-8").strip().splitlines())
+    check(n == 82, "questions.jsonl 是 82 行", "实际 %d 行" % n)
+    same3 = sha(q1) == sha(q2) == sha(REPO / "mnemo" / "bench_site" / "v2" / "questions.jsonl")
+    check(same3, "三份 questions.jsonl 逐字节一致（bench / _发布 / 产品仓）")
+    names = [p.name for p in uz.rglob("*")] if uz.exists() else []
+    check(not any("holdout" in x for x in names), "包内没有 holdout（留出池）")
+    qs, ng = g.load_bank()
+    # 口径（与 判分.py 一致）：82 = 真题集、不带假题；96 = 82 + 14 道假题；62 新集 = 82 里那 62 道、不带假题。
+    check(g.fingerprint(g.pick_qset(qs, 82), []) == FP82, "82 题指纹", g.fingerprint(g.pick_qset(qs, 82), []))
+    check(g.fingerprint(qs, ng) == FP96, "96 全量指纹", g.fingerprint(qs, ng))
+    check(g.fingerprint(g.pick_qset(qs, 62), []) == FP62NEW, "62 新集指纹",
+          g.fingerprint(g.pick_qset(qs, 62), []))
+    check(g.corpus_fingerprint() == FPCORPUS, "语料指纹", g.corpus_fingerprint())
+
+    print("=== 二、脚本 ===")
+    r = subprocess.run([sys.executable, "判分.py", "--selftest"], cwd=str(uz if uz.exists() else BENCH),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("自检全部通过" in (r.stdout or ""), "判分器九项自检（解包目录里跑）")
+    pick62 = g.pick_qset(qs, 62)
+    check(len(pick62) == 62, "内部复测档 --set 62 还能筛出 62 道", "实际 %d" % len(pick62))
+    page = (PUB / "web" / "记忆库评测器.html").read_text(encoding="utf-8")
+    check('data-v="62"' not in page, "跑分页没有 62 这个按钮")
+    check(all(('data-v="%d"' % k) in page for k in (12, 82, 96)), "跑分页保留了 12 / 82 / 96")
+
+    print("=== 三、页面 ===")
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "页面一致性检查.py")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
+    check(r.returncode == 0, "页面一致性检查（脚本自己判 0 失败）", tail[0])
+
+    print("=== 四、名字 ===")
+    files = [p for p in uz.rglob("*") if p.is_file()] if uz.exists() else []
+    hits = []
+    for p in files:
+        t = loose_text(p).lower()
+        for w in FORBIDDEN:
+            if w in t:
+                hits.append("%s:%s" % (p.relative_to(uz).as_posix(), w))
+    check(not hits, "包内 8 个外部系统真名一个都没出现", "命中 %d 处：%s" % (len(hits), hits[:4]) if hits else "")
+
+    print("=== 五、包 ===")
+    if zp.exists():
+        with zipfile.ZipFile(zp) as z:
+            ents = z.namelist()
+        top = [e for e in ents if "/" not in e]
+        webc = [e for e in ents if e.startswith("web/")]
+        check(len(top) == 9 and len(webc) == 7 and len(set(ents)) == 19,
+              "19 条目（9 顶层 + 7 页 + 3 份 v2）", "%d 条目" % len(set(ents)))
+        check(zp.stat().st_size == 247559, "包体积", "%d 字节" % zp.stat().st_size)
+    else:
+        check(False, "包存在", str(zp))
+    r = subprocess.run([sys.executable, "发布自检.py"], cwd=str(uz), capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    check("全部 38 项通过" in (r.stdout or ""), "包内 发布自检 38/38")
+
+    print("\n=== 结论 ===")
+    print("通过 %d 项，不通过 %d 项" % (len(ok), len(bad)))
+    if bad:
+        for b in bad:
+            print("  没通过：" + b)
+        return 1
+    print("可以发。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
