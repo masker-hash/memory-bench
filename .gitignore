@@ -1,0 +1,47 @@
+# 旧版本与临时备份
+_backup/
+_backup*/
+_bak/
+_bak_*/
+_bak_*.html
+_发布_*bak/
+*.bak
+*.zip
+*.log
+*.tmp
+
+# 旧版本题库（v2 下的 _v21 / _v3pre 等）
+bench/v2/_*/
+
+# 跑分产物（每次跑都不一样）
+bench/results/
+bench/fixture*.json
+**/results/
+
+# 噪声实验语料（生成脚本留着，生成物不留）
+bench/v2_noise*/
+bench/v2q/
+
+# 一次性改造脚本
+bench/_*.py
+bench/_*.html
+bench/_*.js
+
+# 内部资料
+bench/实验记录-内部.md
+bench/人类答题纸.html
+bench/bench.html
+
+# 个人标尺（含私人偏好，只在本地）
+tools/ruler*.json
+!tools/ruler.example.json
+
+# Python
+__pycache__/
+*.pyc
+
+# 旧题库存档（0.23 时代的 48 题 / 12 假题 / 82 语料，只做留档，不再是发版口径）
+bench/_legacy/
+
+# 发布产物：zip 与解压目录都只在本地，不入库
+发布/

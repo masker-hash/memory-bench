@@ -1,0 +1,238 @@
+# -*- coding: utf-8 -*-
+"""发布前自检：题库 / 语料 / 四页 / 判分器，一次跑完。
+
+用法：python 发布自检.py
+放在 _发布 目录里。全绿就可以发。
+"""
+import io, os, sys, json, subprocess
+
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+BASE  = os.path.dirname(os.path.abspath(__file__))   # bench\_发布
+ROOT  = os.path.dirname(BASE)                        # bench
+PUB   = os.path.join(BASE, "v2")                     # 发布包副本
+# 在仓库里跑：源库在 bench/v2，另有一份 bench_site 副本可比
+# 解压后的包内跑：v2 就在旁边，没有 bench/ 这一层，源与副本是同一份
+IN_PACK = (not os.path.isdir(os.path.join(ROOT, "v2"))) and os.path.isdir(PUB)
+if IN_PACK:
+    SRC  = PUB
+    SITE = PUB
+else:
+    SRC  = os.path.join(ROOT, "v2")
+    SITE = os.path.join(ROOT, "..", "..", "repo", "mnemo", "bench_site", "v2")
+WEB   = os.path.join(BASE, "web")
+FP_EXPECT = "06577d22d916335a"
+BAND10 = [("fact",8),("alias",8),("hard",8),("superseded",12),("pref",8),
+          ("event",8),("time",10),("multi",10),("longdoc",4),("conflict",2)]
+
+ok_n = 0
+bad = []
+
+def line(tag, good, note=""):
+    global ok_n
+    if good:
+        ok_n += 1
+        print("  [OK]   %s %s" % (tag, note))
+    else:
+        bad.append(tag)
+        print("  [FAIL] %s %s" % (tag, note))
+
+def rd(p):
+    return io.open(p, encoding='utf-8').read()
+
+def jl(p):
+    out = []
+    for ln in rd(p).split("\n"):
+        ln = ln.strip()
+        if ln:
+            out.append(json.loads(ln))
+    return out
+
+print("=" * 62)
+print("题库发布自检")
+print("=" * 62)
+
+# ---------- 1. 题库 ----------
+print("\n[1] 题库 questions.jsonl")
+qs = jl(os.path.join(SRC, "questions.jsonl"))
+line("行数 78", len(qs) == 78, "实际 %d" % len(qs))
+
+def band10(b):
+    return {"count":"multi", "expire":"superseded"}.get(b, b)
+
+cnt = {}
+for q in qs:
+    b = band10(q.get("band",""))
+    cnt[b] = cnt.get(b,0) + 1
+for name, want in BAND10:
+    line("档 %s = %d 题" % (name, want), cnt.get(name,0) == want, "实际 %d" % cnt.get(name,0))
+
+multi_gold = sum(1 for q in qs if len(q.get("gold") or []) >= 2)
+has_needs  = sum(1 for q in qs if q.get("needs"))
+line("多答案题 14 道", multi_gold == 14, "实际 %d" % multi_gold)
+line("带 needs 的题 7 道", has_needs == 7, "实际 %d" % has_needs)
+line("多跳合计 21 道", multi_gold + has_needs == 21, "实际 %d" % (multi_gold + has_needs))
+ids = [q["id"] for q in qs]
+line("id 不重复", len(ids) == len(set(ids)), "共 %d 个" % len(ids))
+
+# ---------- 2. 语料 ----------
+print("\n[2] 语料 corpus.jsonl")
+cs = jl(os.path.join(SRC, "corpus.jsonl"))
+line("行数 118", len(cs) == 118, "实际 %d" % len(cs))
+no_t = [c["id"] for c in cs if not (c.get("t") or "").strip()]
+line("每条都有发生时间 t", not no_t, ("缺: " + ",".join(no_t[:5])) if no_t else "")
+longdoc = [c["id"] for c in cs if len(c.get("content","")) >= 400]
+line("长文 ≥400 字 至少 6 条", len(longdoc) >= 6, "实际 %d 条" % len(longdoc))
+
+# ---------- 3. 假题 ----------
+print("\n[3] 假题 questions_absent.jsonl")
+ns = jl(os.path.join(SRC, "questions_absent.jsonl"))
+line("行数 14", len(ns) == 14, "实际 %d" % len(ns))
+n3 = [q for q in ns if q["id"] == "N03"]
+line("N03 问的是窗帘", bool(n3) and "窗帘" in n3[0]["q"], n3[0]["q"] if n3 else "缺 N03")
+line("假题 gold 都为空", all(not (q.get("gold") or []) for q in ns), "")
+
+# ---------- 4. 三处题库副本一致 ----------
+print("\n[4] 三处题库副本一致")
+def sig(p):
+    if not os.path.exists(p): return None
+    return [(q["id"], q.get("band"), tuple(q.get("gold") or []), q.get("needs") or None)
+            for q in jl(p)]
+base_sig = sig(os.path.join(SRC, "questions.jsonl"))
+for label, p in [("发布包 v2", os.path.join(PUB, "questions.jsonl")),
+                 ("bench_site/v2", os.path.join(SITE, "questions.jsonl"))]:
+    s = sig(p)
+    line(label, s == base_sig, "不存在" if s is None else ("和源不一致" if s != base_sig else ""))
+
+# ---------- 5. 五个页面 ----------
+print("\n[5] 五个页面")
+for fn in ["记忆库评测器.html", "体检报告.html", "别人跑出来多少.html", "接入你的库.html", "怎么挑.html"]:
+    p = os.path.join(WEB, fn)
+    if not os.path.exists(p):
+        line(fn, False, "文件不存在"); continue
+    t = rd(p)
+    issues = []
+    # 内网段拆开拼，免得扫描时把自己算成残留
+    if ("100." + "64.") in t: issues.append("残留内网穿透地址")
+    if "十二档" in t: issues.append("还写「十二档」")
+    if "0.24" in t: issues.append("还写 0.24")
+    if fn == "别人跑出来多少.html" and "10 档" not in t and "十档" not in t:
+        issues.append("没写十档")
+    line(fn, not issues, "；".join(issues) if issues else "干净")
+
+# ---------- 5.2 跑分页内嵌数据与题库一致 ----------
+def _jl(pth):
+    return [json.loads(x) for x in io.open(pth, encoding="utf-8") if x.strip()]
+
+t = rd(os.path.join(WEB, "记忆库评测器.html"))
+i = t.find("const DATA = ")
+if i < 0:
+    line("跑分页内嵌题库", False, "找不到 const DATA")
+else:
+    obj, _ = json.JSONDecoder().raw_decode(t[i + len("const DATA = "):])
+    qs_src = _jl(os.path.join(PUB, "questions.jsonl"))
+    cs_src = _jl(os.path.join(PUB, "corpus.jsonl"))
+    ng_src = _jl(os.path.join(PUB, "questions_absent.jsonl"))
+    emb_q = {q["id"]: q for q in (obj.get("questions") or [])}
+    emb_c = {c["id"]: c for c in (obj.get("corpus") or [])}
+    emb_n = [n["id"] for n in (obj.get("neg") or [])]
+    diff = []
+    if len(emb_q) != len(qs_src):
+        diff.append("题数 %d≠%d" % (len(emb_q), len(qs_src)))
+    for q in qs_src:
+        e = emb_q.get(q["id"])
+        if not e:
+            diff.append("缺题 " + q["id"]); continue
+        if e.get("band") != q.get("band"):
+            diff.append(q["id"] + " 档位")
+        if (e.get("gold") or []) != (q.get("gold") or []):
+            diff.append(q["id"] + " gold")
+    if len(emb_c) != len(cs_src):
+        diff.append("语料 %d≠%d" % (len(emb_c), len(cs_src)))
+    for c in cs_src:
+        e = emb_c.get(c["id"])
+        if not e:
+            diff.append("缺语料 " + c["id"]); continue
+        if e.get("content") != c.get("content"):
+            diff.append(c["id"] + " 正文")
+    if emb_n != [n["id"] for n in ng_src]:
+        diff.append("假题列表对不上")
+    line("跑分页内嵌题库", not diff,
+         "；".join(sorted(set(diff))[:3]) if diff
+         else "%d 题 / %d 条语料 / %d 假题，与 v2 一致" % (len(emb_q), len(emb_c), len(emb_n)))
+
+# ---------- 5.1 横评页逐题名次与汇总自洽 ----------
+p = os.path.join(BASE, "web", "别人跑出来多少.html")
+t = rd(p)
+i = t.find("const DATA = ")
+if i > 0:
+    i += len("const DATA = ")
+    obj, _ = json.JSONDecoder().raw_decode(t[i:])
+    qs = obj.get("questions") or []
+    n1 = sum(1 for q in qs if (q.get("r") or {}).get("mnemo") == 1)
+    n3 = sum(1 for q in qs if (q.get("r") or {}).get("mnemo", 99) <= 3)
+    line("横评逐题名次", n1 == 43, "第一名 %d 道，应为 43" % n1)
+    line("横评前三", n3 == 66, "前三名 %d 道，应为 66" % n3)
+
+# ---------- 5.3 两个页面的分档叫法必须一样 ----------
+print("\n[5.3] 两页分档叫法")
+import json as _json
+
+
+def _data_of(fn):
+    t = rd(os.path.join(BASE, "web", fn))
+    i = t.find("const DATA = ")
+    if i < 0:
+        return None
+    return _json.JSONDecoder().raw_decode(t[i + len("const DATA = "):])[0]
+
+
+dE = _data_of("记忆库评测器.html")
+dX = _data_of("别人跑出来多少.html")
+if dE and dX:
+    bE, bX = dE.get("bands"), dX.get("bands")
+    diff = [k for k in set(bE or {}) | set(bX or {}) if (bE or {}).get(k) != (bX or {}).get(k)]
+    line("两页 bands 叫法一致", not diff, ("叫法不一样: " + "，".join(diff)) if diff else "")
+else:
+    line("两页 bands 叫法一致", False, "至少有一页抽不到 DATA")
+
+# ---------- 6. 文档里的指纹 ----------
+print("\n[6] 文档里的指纹")
+import re
+ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748"}
+for fn in ["AGENT.md", "README.md", "LICENSE", "发布说明.md"]:
+    p = os.path.join(BASE, fn)
+    if not os.path.exists(p):
+        continue
+    f16 = set(re.findall(r"\b[0-9a-f]{16}\b", rd(p)))
+    bad16 = f16 - ALLOWED
+    line(fn, not bad16, ("出现旧指纹: " + ",".join(sorted(bad16))) if bad16 else "")
+
+# ---------- 7. 判分器自检 ----------
+print("\n[7] 判分.py --selftest")
+gp = os.path.join(BASE, "判分.py")
+if os.path.exists(gp):
+    r = subprocess.run([sys.executable, gp, "--selftest"],
+                       cwd=BASE, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    tail = (r.stdout or "").strip().split("\n")[-1][:70]
+    line("判分器九项自检", r.returncode == 0, tail)
+
+# 跑分脚本也得能跑：--check 只做题库自检，不连库、不写库
+rb = os.path.join(BASE, "run_bench.py")
+if os.path.exists(rb):
+    r2 = subprocess.run([sys.executable, rb, "--check"],
+                        cwd=BASE, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    t2 = (r2.stdout or r2.stderr or "").strip().split("\n")[-1][:70]
+    line("run_bench.py 题库自检", r2.returncode == 0, t2)
+else:
+    line("run_bench.py 在包里", False, "缺这个文件")
+
+# ---------- 汇总 ----------
+print("\n" + "=" * 62)
+if bad:
+    print("没过 %d 项：%s" % (len(bad), "，".join(bad)))
+    print("这些改完再发，别带着旧数据出门。")
+else:
+    print("全部 %d 项通过，可以发。" % ok_n)
+    print("（92 题口径的指纹应该是 %s，判分器自检会打出来，顺手对一下）" % FP_EXPECT)
+print("=" * 62)

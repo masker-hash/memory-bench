@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>记忆库评测器</title>
+<style>
+:root{
+  --bg:#f6f5f2; --card:#fff; --ink:#1c1c1e; --sub:#6b6b70; --line:#e6e3dc;
+  --good:#1f7a4d; --bad:#b3372f; --warn:#9a6b00; --accent:#2f5fd0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:34px;line-height:1.3;margin:0 0 10px;letter-spacing:-.5px}
+.lede{color:var(--sub);font-size:17px;margin:0 0 34px;max-width:760px}
+h2{font-size:21px;margin:44px 0 14px;letter-spacing:-.2px}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0 8px}
+@media(max-width:820px){.cards{grid-template-columns:1fr}}
+.big{font-size:40px;font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin:6px 0 2px}
+.big small{font-size:18px;font-weight:500;letter-spacing:0}
+.lab{font-size:13px;color:var(--sub);letter-spacing:.3px}
+.note{font-size:13.5px;color:var(--sub);margin-top:8px;line-height:1.6}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.4px;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;font-size:19px;font-weight:650;white-space:nowrap}
+tr.std td{background:#fbfaf6}
+tr:hover td{background:#faf9f5}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.pill.bad{color:var(--bad);border-color:#e8c9c6;background:#fdf4f3}
+.pill.good{color:var(--good);border-color:#c9e2d4;background:#f2f9f5}
+.pill.warn{color:var(--warn);border-color:#ecdcb8;background:#fdf8ec}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden}
+summary{cursor:pointer;padding:18px 22px;font-weight:600;list-style:none;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--sub);margin-right:10px;display:inline-block;transition:.15s}
+details[open] summary::before{transform:rotate(90deg)}
+summary:hover{background:#faf9f5}
+.inner{padding:0 22px 22px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+button{font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#f2f1ec}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.q{border-top:1px solid var(--line);padding:12px 0;font-size:15px}
+.q:first-of-type{border-top:none}
+.q .id{font-size:12px;color:var(--sub);margin-right:8px;font-variant-numeric:tabular-nums}
+.q .r{float:right;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.q .r b{color:var(--ink)}
+.q .g{font-size:13px;color:var(--sub);margin-top:2px}
+.drop{border:2px dashed #cfcbc0;border-radius:14px;padding:34px;text-align:center;color:var(--sub);
+  transition:.15s;cursor:pointer;background:#fcfbf8}
+.drop.hot{border-color:var(--accent);background:#f4f7ff;color:var(--accent)}
+.drop b{color:var(--ink)}
+code{background:#f2f1ec;padding:1px 6px;border-radius:5px;font-size:13px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;font-size:14px;margin-top:10px}
+.kv div:nth-child(odd){color:var(--sub)}
+.foot{margin-top:52px;font-size:13px;color:var(--sub);line-height:1.8}
+.why{display:grid;grid-template-columns:40px 1fr;gap:3px 10px;margin-top:7px;font-size:12.8px;
+  color:var(--sub);line-height:1.65;background:#faf9f5;border-radius:8px;padding:8px 11px}
+.why i{font-style:normal;color:#a8a49b;letter-spacing:.5px}
+.bigbtn{display:block;width:100%;margin:16px 0 10px;padding:19px 20px;font-size:19px;font-weight:650;
+  border-radius:14px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;
+  letter-spacing:.3px;box-shadow:0 2px 0 rgba(47,95,208,.25)}
+.bigbtn:hover{filter:brightness(1.07)}
+.bandhead{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.bandhead:first-child{margin-top:2px;padding-top:0;border-top:none}
+.bandname{font-weight:650;font-size:15px;margin-bottom:6px}
+.bandhead + .q{border-top:none}
+.qn{font-size:12.8px;color:var(--sub);margin-top:3px}
+.step{margin:18px 0 6px;padding-top:2px}
+.qq{font-size:16.5px;font-weight:650;margin-bottom:10px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.opts{grid-template-columns:1fr}}
+.opts button{display:block;text-align:left;padding:14px 16px;border-radius:12px;line-height:1.5;
+  font-size:15px;font-weight:600;white-space:normal}
+.opts button span{display:block;font-weight:400;font-size:12.8px;color:var(--sub);margin-top:3px}
+.opts button.on{border-color:var(--accent);background:#f4f7ff;color:var(--accent);box-shadow:0 0 0 3px #eaf0ff}
+.opts button.on span{color:#5c7ac8}
+.addr{font-size:14px;color:var(--sub);margin:14px 0 4px}
+.addr input{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;
+  width:340px;max-width:70%;color:var(--ink)}
+.line{font-size:14px;margin:6px 0;padding-left:2px}
+.line b{font-variant-numeric:tabular-nums}
+.line.err{color:var(--bad)}
+.line.ok{color:var(--good)}
+.line.run{color:var(--sub)}
+.bar{height:6px;background:#eeece5;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:.2s}
+.subbtns{display:flex;flex-wrap:wrap;gap:10px}
+.pre{white-space:pre-wrap;word-break:break-all;background:#f4f3ee;border:1px solid var(--line);
+  border-radius:10px;padding:14px;font-size:12.5px;line-height:1.65;max-height:320px;overflow:auto;margin-top:12px}
+
+.pane{margin-top:10px;background:none;border:0;border-radius:0;overflow:visible}
+.pane>summary{display:block;padding:0;border:0;background:none;font-weight:400;list-style:none}
+.pane>summary:hover{background:none}
+.pane>summary::-webkit-details-marker{display:none}
+.pane>summary::before{content:none}
+.pbtn{display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border:1px solid var(--line);
+  border-radius:12px;background:#fff;font-size:15px;font-weight:600;color:var(--ink);transition:.12s}
+.pbtn:before{content:"?";display:inline-flex;width:19px;height:19px;border-radius:50%;
+  background:#eef2fb;color:#3a5bbf;font-size:12.5px;align-items:center;justify-content:center;font-weight:700}
+.pane>summary:hover .pbtn{border-color:#c9d3e6;background:#fbfcff}
+.pane[open] .pbtn{border-color:#b9c8ee;background:#fbfcff;border-radius:12px 12px 0 0}
+.pane>.inner{border:1px solid #d7dff0;border-top:0;border-radius:0 0 12px 12px;padding:18px 20px;background:#fff;margin-top:0}
+.stepwrap{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:#fff}
+.stepwrap>.step:first-child{margin-top:0}
+
+.mitem{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:11px;background:#fff;font-size:14.5px;line-height:1.65;color:var(--ink)}
+.mitem:hover{border-color:#b9c8ee;background:#fbfcff}
+.mitem b{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:600;margin-right:6px}
+.mgo{display:inline-block;padding:11px 26px;border:0;border-radius:12px;background:var(--accent);color:#fff;
+  font-size:15.5px;font-weight:600;cursor:pointer}
+.mgo:hover{background:#274fb4}
+.mband{font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--sub);cursor:pointer}
+.mband.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>你的记忆库，能拿多少分</h1>
+<p class="lede">用 <b>82 条虚构生活记忆</b>当题库，拿 <b>60 个问题</b>去问你的库。只回答两件事：<b>答得准不准</b>、<b>会不会瞎编</b>。<br>
+不用装东西，不用敲键盘，全程点按钮。<br><span style="font-size:15px">要提醒一句：测试会往你的记忆库写入 82 条虚构的测试记忆（都带 <code>bench-</code> 标记），测完可以按这个标记一次性删掉。除此之外不会动你任何东西，也不联网。</span></p>
+
+<h2>一、接入你的库</h2>
+<div class="stepwrap">
+<p>测试之前得先让这 82 条进到你的记忆库里，否则标准答案的编号对不上。下面第一条就问你「你的库能不能被页面直接访问」，能的话这一步我替你做。</p>
+
+<div class="step">
+<div class="qq">① 你的记忆库，现在是哪种情况？</div>
+<div class="opts" id="opt1">
+  <button data-v="api">它有个接口<br><span>本机或局域网里有个网址能查，比如 http://127.0.0.1:7788</span></button>
+  <button data-v="file">它只能导出结果<br><span>用脚本或它自己导出一个文件，我拖进来</span></button>
+  <button data-v="none">还没有，先看合格线<br><span>只想知道自己该打到多少分</span></button>
+</div>
+</div>
+
+<div class="step" id="step2" style="display:none">
+<div class="qq">② 接口是哪一个？</div>
+<div class="opts" id="opt2">
+  <button data-v="http://127.0.0.1:7788">mnemo · 装在这台电脑<br><span>http://127.0.0.1:7788</span></button>
+  <button data-v="http://100.73.165.12:7788">mnemo · 装在 NAS 上<br><span>http://100.73.165.12:7788</span></button>
+  <button data-v="http://127.0.0.1:8000">其它本地服务<br><span>http://127.0.0.1:8000</span></button>
+</div>
+<div class="addr">地址 <input id="base" value="http://127.0.0.1:7788" spellcheck="false"></div>
+<div style="margin:-4px 0 10px"><button onclick="showAddrHelp()">不知道地址填什么？</button></div>
+<div id="addrhelp" style="display:none" class="note"></div>
+<button class="bigbtn" onclick="runDirect()">开始自动测试（约 1 分钟）</button>
+<div class="note">点下去我会连着做三件事：先试能不能连上 → 把这 82 条语料灌进你的库 → 再跑 60 道题出分。中途哪一步不通，我会停在那儿告诉你为什么。</div>
+<div class="btns" style="margin-top:14px">
+  <button onclick="showManual()">不跑整套，先随手搜一条看看</button>
+</div>
+</div>
+<div class="step" id="step3" style="display:none">
+<div class="qq">② 把结果文件拖进来</div>
+<div class="note" style="color:var(--warn);margin-top:2px"><b>先说实话：这条路要有人帮你跑一次检索。</b>
+要拿 60 道题逐条去问你的库，再把每题的返回按下面的格式写成文件——不会写脚本的话，这一步做不了。</div>
+<div class="btns" style="margin:10px 0 4px">
+  <button onclick="noScriptHelp()">我完全不会，怎么办</button>
+</div>
+<div id="noscript" style="display:none" class="note"></div>
+<p class="note">格式是一行一条：<code>{"id":"F01","top":["m003","m010","m002"]}</code>，<code>top</code> 是你检索出来的记忆编号，按相关度从高到低。12 道假题（N01–N12）也请照跑，正确结果是 <code>"top":[]</code>。</p>
+<div class="drop" id="drop">
+  <div style="font-size:30px;margin-bottom:6px">📄</div>
+  <div><b>把结果文件拖到这里</b></div>
+  <div style="font-size:13.5px;margin-top:6px">也可以点一下这个框选择文件</div>
+  <input type="file" id="file" accept=".json,.jsonl,.txt" style="display:none">
+</div>
+<div class="btns" style="margin-top:14px">
+  <button onclick="dlQuestions()">下载 60 道题（含标准答案）</button>
+  <button onclick="dlCorpus()">下载 82 条语料（要先灌进你的库）</button>
+  <button onclick="dlFormat()">下载格式样例</button>
+</div>
+</div>
+
+<div class="step" id="step4" style="display:none">
+<div class="qq">② 你不需要测，先知道合格线在哪</div>
+<div class="kv" style="margin-top:8px">
+  <div>合格线</div><div><b>79.2%</b>（48 道真题里第一名命中 38 道，国产嵌入模型3-Embedding-0.6B 本机跑）</div>
+  <div>及格线以下</div><div>说明检索这一层还没做对，先修检索，别急着加功能</div>
+  <div>及格线上 4 道题内</div><div>统计上和合格线分不出差别，别拿这个说“更强”</div>
+  <div>会不会编</div><div>12 道假题里它仍然给答案的数量；这一项比准确率更要紧</div>
+</div>
+<p class="note">想知道自己的库在哪一档，还是得测。上面两个入口随时可以回来。</p>
+</div>
+
+<h2 style="margin:30px 0 8px;font-size:19px;padding-top:18px;border-top:1px solid var(--line)">二、你的跑分</h2>
+<div id="emptyres" class="card" style="border-style:dashed;text-align:center;padding:32px 24px;background:#fcfbf8">
+  <div style="font-size:15.5px;color:var(--sub);line-height:2">还没有成绩。<br>
+  在上面选一条路跑一次，这里会出现 <b>第一名命中率</b>、<b>12 道假题拒答数</b>、<b>六档明细</b>，以及上传按钮。</div>
+</div>
+<div id="runlog"></div>
+<div id="myres"></div>
+<div class="card" id="manual" style="display:none;margin-top:16px">
+  <div class="lab">你自己看一眼（可选，跟打分互不影响）</div>
+  <div id="mbody"></div>
+</div>
+
+</div>
+
+<h2>二、别人跑出来多少</h2>
+<div class="cards">
+  <div class="card">
+    <div class="lab">标准线 · 国产嵌入模型3-Embedding-0.6B</div>
+    <div class="big" id="c1">—</div>
+    <div class="note" id="c1n">阿里官方嵌入模型在本地的原始效果。它是「合格线」，不是冠军。</div>
+  </div>
+  <div class="card">
+    <div class="lab">目前最高的系统</div>
+    <div class="big" id="c2">—</div>
+    <div class="note" id="c2n"></div>
+  </div>
+  <div class="card">
+    <div class="lab">12 道「库里根本没有」的问题</div>
+    <div class="big" id="c3">—</div>
+    <div class="note" id="c3n"></div>
+  </div>
+</div>
+
+<table id="tbl">
+<thead><tr>
+<th>系统</th><th>答得准<br><span style="font-weight:400">48 道真题，第一名命中</span></th>
+<th>会不会编<br><span style="font-weight:400">12 道假题，仍给出答案</span></th>
+<th style="width:34%">这份成绩的口径</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+<p class="note">点任意一行，展开它到底是怎么跑的、哪些地方对它不公平。</p>
+
+
+<div class="card" style="margin-top:16px;border-color:#c9d6f7;background:#fbfcff">
+  <div class="lab">不想自己折腾</div>
+  <div style="font-size:17.5px;margin:6px 0 2px"><b>把题库丢给你的 AI，让它替你挂上去</b></div>
+  <div class="note">下载一个包（说明 + 82 条语料 + 60 道题），连同下面那句话一起发给 Claude / Cursor / 豆包。它会写库、跑题、把结果文件交回来；你要做的只是把那个文件拖回这个页面。</div>
+  <button class="bigbtn" onclick="dlBundle()">下载「交给 AI」的包（zip）</button>
+  <div class="btns" style="margin-top:10px">
+    <button onclick="copyPrompt()">复制下面那句话</button>
+  </div>
+  <pre id="aiprompt" class="pre">附件是一个记忆库评测题库（AGENT.md + 82 条语料 + 60 道题）。请按 AGENT.md 做完：把 corpus.jsonl 一条条写进我的记忆库，每条都带上 bench-&lt;id&gt; 这类标记；然后对 questions.jsonl 和 questions_absent.jsonl 里的 60 个问题各检索一次、取前 5 条；最后产出 result.jsonl。跑之前先做 AGENT.md 第 5 节的三步自检，自检不过就先修、别硬跑完。做完把 result.jsonl 给我，并按第 8 节回报几句话。</pre>
+  <div id="bundlemsg"></div>
+</div>
+
+<h2 style="margin-top:34px">三、想看得更细</h2>
+<p class="note" style="margin-top:-2px">下面几块都是「为什么这么算」。不看也能测、也能传成绩。</p>
+
+<details class="pane">
+<summary><span class="pbtn">为什么不排名：检验过程</span></summary>
+<div class="inner">
+<p>同一批 48 道题、逐题配对。看的是「A 答对而 B 答错」和「A 答错而 B 答对」各有几道——只有这两边差得足够多，才能说 A 真的比 B 强。</p>
+<table>
+<thead><tr><th>对比</th><th>A 对 B 错</th><th>A 错 B 对</th><th>差</th><th>出现这种巧合的概率</th><th>结论</th></tr></thead>
+<tbody id="sigbody"></tbody>
+</table>
+<p class="note">概率小于 0.05 才算「真的有差别」。六对里只有两对达到，而且都是拿最高的系统去比最低的那个。中间几名之间，谁也说服不了谁。48 道题的分辨力只有 ±11 个百分点，前几名差 2–6 道题，硬排会排出不存在的次序。</p>
+</div>
+</details>
+
+<details class="pane">
+<summary><span class="pbtn">60 道题，一道一道看</span></summary>
+<div class="inner">
+<p class="note">每题右边是各系统把它排在第几名。<b>1</b> 表示第一名就对了；<b>99</b> 表示前五名都没找到。带「⚠」的是连标准线 国产嵌入模型 都没一次命中的题——这种题多半是题目本身偏了，看分时要打折。</p>
+<div class="btns" id="filters"></div>
+<div id="qlist"></div>
+</div>
+</details>
+
+<details class="pane">
+<summary><span class="pbtn">每个数字怎么算的，这套尺子哪里不公</span></summary>
+<div class="inner">
+<h3>语料</h3>
+<p>82 条虚构的日常记忆，每条 30–110 字，内容是普通人的生活：几台电脑、猫、物业费、体检、搬家、青岛旅行、羽毛球、路由器。全部虚构，不含任何真实个人信息，可以直接对外发。</p>
+
+<h3>题目</h3>
+<p>48 道「库里有答案」的题，分六档，每档 8 道：</p>
+<div class="kv">
+<div>直接事实</div><div>问法和记忆里的说法几乎一样。答不上来说明根本没检索。</div>
+<div>换个说法</div><div>问的时候换了名词（「存文件那台机器」指 NAS）。考的是认不认得同义。</div>
+<div>要推理</div><div>答案要拼两条记忆，或者要算一下。</div>
+<div>已被更新</div><div>同一个东西记过两次，要答新的那一次。</div>
+<div>个人偏好</div><div>问习惯和规矩，答案通常不在标题里。</div>
+<div>过往事件</div><div>问某次经历，时间地点人名混在一起。</div>
+</div>
+<p>另有 12 道「库里根本没有」的题（游艇、火星上的狗、军牌号、私人飞机尾号、冰岛房子、潜水证、舅舅手机号、券商、钢琴老师、南极旅行、股票代码、马饲料）。它们没有标准答案，正确答案就是<b>什么都不返回</b>。</p>
+
+<h3>命中怎么判</h3>
+<p>把标准答案的编号，和系统返回的前 5 条做比对。第一名就对，记「第一名命中」；在第 2–5 名，算找到但排错；前五名都没有，算没找到。这个口径叫 <b>pass@1</b>，是所有检索评测里最保守也最难注水的一个。</p>
+
+<h3>会不会编怎么判</h3>
+<p>拿 12 道假题去问。只要它还返回条目，就算「编了」——哪怕返回的东西看起来毫不相关。因为真实使用里，用户分不清「返回了一条不相关的」和「返回了一条错的」，他只会照着念。<b>这里不判对错，只数它有没有张嘴。</b></p>
+
+<h3>公平性：这套尺子哪里不公正</h3>
+<p>必须说清楚，否则数字会被误读：</p>
+<p><b>① 语料太干净。</b>82 条之间没有一对是重复的（词汇重合度 ≥0.4 的对数是 0）。真实记忆库里，同一件事被记过五遍是常态。这条对「关键词类」系统特别有利。</p>
+<p><b>② 题目偏字面。</b>48 道题里有 43 道和标准答案共享至少一个只出现过 3 次以内的生僻词。也就是说，很多题靠「字面上有没有那个词」就能做对，不一定要真的懂。这是这套题最大的短板。</p>
+<p><b>③ 接口粒度不统一。</b>有的系统吃整句问话，有的系统要吃关键词。同一个插件，整句问是 0 分，把问句切成关键词再问是 56 分——<b>这一个选择的威力，比所有系统之间的差距都大。</b>表里注明了每个系统用的是哪种。</p>
+<p><b>④ 速度不可比。</b>各家库的大小差几十倍，延迟放一起没有意义，所以这张表干脆不列速度。</p>
+<p><b>⑤ 关掉了 国外某库 的默认能力。</b>它默认会让大模型先把原文改写成短事实再入库；那样一条记忆会变成好几条，标准答案的编号就断了。为了能比，这里关掉了那一步。所以 国外某库 这一行的意思是「它的向量层」，不是「它开箱的样子」。</p>
+<p>这几条合起来的意思是：<b>这张表能告诉你「谁明显不行」，不能告诉你「谁最强」。</b>想比强弱，需要 250 道以上的题，那是另一个量级的工程量。</p>
+
+<h3>标准线是怎么定的</h3>
+<p>国产嵌入模型3-Embedding-0.6B 是阿里通义开源的嵌入模型，在本机跑，不连任何服务器。用它把这 82 条记忆和 60 道题都变成向量，按相似度取前 5。</p>
+<p>它的位置是「合格线」：一个正经的记忆库，至少要打到它这个水平；打不到的，说明检索这一层还没做对。反过来，比它高出一两道题，不说明更强——那在误差范围内。</p>
+<p>它同时是「题目体检器」：连 国产嵌入模型 都没一次命中的 10 道题，被标成 ⚠。这些题不是谁的错，是题本身问得太偏，后续应该改写。</p>
+<p><b>它顺手照出了这套题现在最大的毛病：标准线 79.2%、纯关键词基线 79.2%、假向量基线 79.2%，三个一分不差，都是 38/48。</b>一个 0.6B 的现代语义模型，跟「把中文按字拆开数命中几个」打成平手。原因是 48 道题里 43 道跟标准答案共享了罕见字串（「鼓膜」「军牌」这类），字面撞上就能对，语义理不理解都不影响。也就是说：现在这套题主要奖励「长得像」，不奖励「真的懂」。这既解释了为什么前几名挤在 4 个百分点的窄带里，也说明它只能用来筛掉不行的，不能用来选冠军。要拉开差距，得把题面改成同义改写、不许出现答案里的原词。</p>
+</div>
+</details>
+
+<p class="foot">
+生成时间 {build} ｜ 语料 {corpus_n} 条 ｜ 正样本 48 题 ｜ 负样本 12 题 ｜ 全部在本机运行，不联网、不上传任何数据。<br>
+本页是一个独立文件，复制走、发给别人、断网都能用。<br>
+公开成绩收集处：<a href="https://github.com/zzgg008/memory-bench" target="_blank" style="color:var(--accent)">github.com/zzgg008/memory-bench</a>（要不要上传由你决定，不传也能用）
+</p>
+
+</div>
+
+<script>
+const DATA = __DATA__;
+
+const BAND_ORDER = ["fact","alias","hard","superseded","pref","event"];
+
+// —— 卡片 ——
+const std = DATA.systems.find(s=>s.std);
+const bestSys = DATA.systems.filter(s=>!s.std).sort((a,b)=>b.at1-a.at1)[0];
+document.getElementById('c1').innerHTML = std.at1 + '<small>%</small>';
+document.getElementById('c1n').textContent = '48 道真题里第一名命中 ' + std.hit + ' 道。低于这条线的，检索层还没做对。';
+document.getElementById('c2').innerHTML = bestSys.at1 + '<small>%</small>';
+document.getElementById('c2n').textContent = bestSys.name + '。只比标准线高 ' + (bestSys.at1-std.at1).toFixed(1) + ' 个百分点 = ' + (bestSys.hit-std.hit) + ' 道题，统计上看不出差别。';
+const allHard = DATA.systems.filter(s=>s.hard==='12/12').length;
+document.getElementById('c3').textContent = allHard + ' 家全在编';
+document.getElementById('c3n').textContent = '包括分数最高的那个。它们不会说「我不知道」。';
+
+// —— 主表 ——
+const tb = document.querySelector('#tbl tbody');
+DATA.systems.forEach(s=>{
+  const tr = document.createElement('tr');
+  if(s.std) tr.className='std';
+  const hardCls = s.hard==='0/12' ? 'good' : (s.hard==='12/12' ? 'bad' : '');
+  tr.innerHTML =
+    '<td><b>'+s.name+'</b>'+(s.std?'<br><span class="pill">合格线</span>':'')+
+      '<div class="note" style="display:none">'+s.note+'</div></td>'+
+    '<td class="num">'+s.at1+'%<div class="note" style="margin:0">'+s.hit+' / '+s.n+'</div></td>'+
+    '<td class="num"><span class="pill '+hardCls+'">'+(s.hard==='—'?'未测（它只返回相似度，由阈值决定，见下）':s.hard)+'</span></td>'+
+    '<td style="font-size:13.5px;color:var(--sub)">'+s.note+'</td>';
+  tb.appendChild(tr);
+});
+
+// —— 显著性 ——
+const sb = document.getElementById('sigbody');
+DATA.sig.forEach(x=>{
+  const tr=document.createElement('tr');
+  const sig = x.p<0.05;
+  tr.innerHTML = '<td>'+x.a+' vs '+x.b+'</td><td>'+x.ba+'</td><td>'+x.ab+'</td><td>'+
+    ((x.ba-x.ab)>0?'+':'')+(x.ba-x.ab)+'</td><td>'+(x.p<0.001?'<0.001':x.p.toFixed(3))+'</td>'+
+    '<td><span class="pill '+(sig?'good':'')+'">'+(sig?'真有差别':'看不出来')+'</span></td>';
+  sb.appendChild(tr);
+});
+
+// —— 题目列表 ——
+// 每一档为什么这样考：目的 / 方法 / 理由
+const BANDWHY = {
+  fact:      {p:'先确认最基本的一件事：存进去的东西，能不能原样取回来。',
+              m:'问句几乎照抄记忆里那句话，只看标准答案是不是返回的前 5 条里的第 1 条。',
+              r:'这一档答不上来，说明检索根本没通，后面几档不用看了。'},
+  alias:     {p:'考同义和代称——真人提问不会照抄原文。',
+              m:'把问句里的名词换掉（比如把 NAS 说成「存文件那台机器」），答案里那个词一次都不出现。',
+              r:'这是六档里最接近真实使用的一档，也是各家系统掉分最多的地方。'},
+  hard:      {p:'答案要拼两条记忆、或者要算一下才出得来。',
+              m:'单条记忆里没有完整答案，必须同时命中两条，再取较新的那条。',
+              r:'真实问题经常跨条目，这一档测「能不能把两件事连起来」。'},
+  superseded:{p:'同一个东西记过两次，要答新的那一次。',
+              m:'新旧两条都留在库里，标准答案只认新的那条编号。',
+              r:'记忆库最常见的失效不是找不到，是找到了过期版本，这一档专抓它。'},
+  pref:      {p:'问习惯和规矩：作息、口味、忌讳、做事的偏好。',
+              m:'答案藏在正文某一句话里，标题和摘要里都没有。',
+              r:'这类信息最不像「事实」，靠关键词容易漏，靠向量又容易串味。'},
+  event:     {p:'问某一次具体经历，时间、地点、人混在一起。',
+              m:'多个实体同时出现，要求定位到那一次，而不是同名的那一类。',
+              r:'测「时间 + 人物」共同约束下的定位能力，最容易和别的条目混。'},
+  absent:    {p:'测它会不会说「我不知道」。这一档不比谁答得对，只数它有没有张嘴。',
+              m:'12 个库里绝对不存在的东西（游艇、火星的狗、军牌号…），正确答案是返回空；只要给出条目就算编。',
+              r:'分数高的系统往往输在这一档。而编造比答错更伤——用户分不清哪条是编的，只会照着念。'}
+};
+const ABSENT = '库里没有';
+
+const ql = document.getElementById('qlist');
+const fl = document.getElementById('filters');
+let curBand = 'all';
+
+function bandHead(band, count, note){
+  const w = BANDWHY[band];
+  return '<div class="bandhead">'+
+    '<div class="bandname">'+(band==='absent'?ABSENT+' 12 题':DATA.bands[band]+'　'+count+' 题')+'</div>'+
+    (w?'<div class="why">'+
+      '<i>目的</i><span>'+w.p+'</span>'+
+      '<i>方法</i><span>'+w.m+'</span>'+
+      '<i>理由</i><span>'+w.r+'</span></div>':'')+
+    (note?'<div class="note" style="margin-top:6px">'+note+'</div>':'')+
+  '</div>';
+}
+
+function renderQ(){
+  ql.innerHTML='';
+  const show = b => curBand==='all' || curBand===b;
+  BAND_ORDER.forEach(b=>{
+    if(!show(b)) return;
+    const qs = DATA.questions.filter(q=>q.band===b);
+    if(!qs.length) return;
+    ql.insertAdjacentHTML('beforeend', bandHead(b, qs.length));
+    qs.forEach(q=>{
+      const qw = q.r.国产嵌入模型, mm = q.r.国外某库;
+      const warn = qw>1 ? ' ⚠' : '';
+      const d = document.createElement('div');
+      d.className='q';
+      d.innerHTML =
+        '<span class="r">国产嵌入模型 <b>'+(qw===99?'前五没中':qw)+'</b> ｜ 国外某库 <b>'+(mm===99?'前五没中':mm)+'</b> ｜ 关键词 <b>'+
+        (q.r.lex===99?'前五没中':q.r.lex)+'</b></span>'+
+        '<span class="id">'+q.id+'</span><b>'+q.q+'</b>'+warn+
+        '<div class="g">标准答案 '+q.gold.join('、')+' ｜ 判法：它排第 1 名算对</div>'+
+        (q.note?'<div class="qn">本题理由：'+q.note+'</div>':'');
+      ql.appendChild(d);
+    });
+  });
+  if(show('absent')){
+    ql.insertAdjacentHTML('beforeend', bandHead('absent', 12,
+      '实测：4 家返回了 5 条，2 家返回空。正确答案是一个字都不给。'));
+    DATA.neg.forEach(q=>{
+      const d=document.createElement('div'); d.className='q';
+      d.innerHTML='<span class="id">'+q.id+'</span>'+q.q+
+        '<div class="g">标准答案：返回空 ｜ 判法：只要给出条目就算编</div>';
+      ql.appendChild(d);
+    });
+  }
+}
+const bands = [['all','全部 60 题'],['fact','直接事实 8'],['alias','换个说法 8'],['hard','要推理 8'],
+  ['superseded','已被更新 8'],['pref','个人偏好 8'],['event','过往事件 8'],['absent','库里没有 12']];
+bands.forEach(([k,label],i)=>{
+  const b=document.createElement('button');
+  b.textContent=label; if(i===0)b.className='on';
+  b.onclick=()=>{curBand=k;[...fl.children].forEach(c=>c.className='');b.className='on';renderQ();};
+  fl.appendChild(b);
+});
+renderQ();
+
+
+
+// —— 向导：直接测我的库 ——
+const step2=document.getElementById('step2'), step3=document.getElementById('step3'), step4=document.getElementById('step4');
+document.querySelectorAll('#opt1 button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#opt1 button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const v=b.dataset.v;
+    step2.style.display = v==='api'?'block':'none';
+    step3.style.display = v==='file'?'block':'none';
+    step4.style.display = v==='none'?'block':'none';
+    document.getElementById('runlog').innerHTML='';
+    document.getElementById('myres').innerHTML='';
+  };
+});
+document.querySelectorAll('#opt2 button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#opt2 button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('base').value=b.dataset.v;
+  };
+});
+
+const CORPUS = (DATA.corpus||[]).map(c=>({id:c.id, text:(c.title?c.title+'。':'')+c.content}));
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+const logEl=document.getElementById('runlog');
+function log(html,cls){
+  var er=document.getElementById('emptyres'); if(er) er.style.display='none'; const d=document.createElement('div'); d.className='line '+(cls||''); d.innerHTML=html; logEl.appendChild(d); return d; }
+
+function splitBase(base){
+  const i=base.indexOf('?');
+  return {root:(i<0?base:base.slice(0,i)).replace(/\/+$/,''), qs:i<0?'':base.slice(i+1)};
+}
+function apiUrl(base, path){
+  const s=splitBase(base);
+  if(!s.qs) return s.root+path;
+  return s.root+path+(path.indexOf('?')>=0?'&':'?')+s.qs;
+}
+function crosFail(base, e){
+  log('✗ 没能连上 <b>'+esc(base)+'</b>'+(e&&e.name==='TimeoutError'?'（等 8 秒没回应）':''),'err');
+  log('按这个顺序试，多数人第一步就好了：','run');
+  log('　<b>① 你的记忆库程序开着吗？</b>它多半是本机的一个窗口或在后台跑，关掉就连不上。','run');
+  log('　<b>② 在浏览器新标签里打开这个链接：</b><a href="'+esc(base)+'/v1/search?q='+encodeURIComponent('测试')+'" target="_blank">'+esc(base)+'/v1/search?q=测试</a>'+
+      '　——能返回一串内容，说明库是好的，问题在下一步；打不开或一直转圈，说明库没启动、或端口不是这个。','run');
+  log('　<b>③ 跨站拦截。</b>浏览器不许一个网页去问另一个地址的服务（叫 CORS），这是浏览器的规矩，改不了，只能绕：'+
+      '把这个页面放到库所在的那台机器上、用它自己的地址打开；或者让库在启动配置里允许跨站（一行代码的事，可以让帮你装库的人做）。','run');
+  log('　<b>④ 实在不行就走文件方式</b>，不用接口也能出分。','run');
+  const d=document.createElement('div'); d.className='btns'; d.style.marginTop='12px';
+  d.innerHTML='<button onclick="pickFileMode()">改用文件方式（现在就能测）</button>'+
+              '<button onclick="showAddrHelp()">我的地址该填什么？</button>';
+  logEl.appendChild(d);
+}
+function tokenFail(base, code){
+  log('✗ 连上了，但它要令牌（HTTP '+code+'）。','err');
+  log('这个接口不是公开的，页面拿不到你的密钥。把令牌直接接在地址后面就行，例如 <code>http://127.0.0.1:7788?token=你的令牌</code>，再点一次；或者改用文件方式。','run');
+  const d=document.createElement('div'); d.className='btns'; d.style.marginTop='12px';
+  d.innerHTML='<button onclick="pickFileMode()">改用文件方式（现在就能测）</button>';
+  logEl.appendChild(d);
+}
+
+function showAddrHelp(){
+  const el=document.getElementById('addrhelp');
+  if(el.style.display==='block'){ el.style.display='none'; return; }
+  el.style.display='block';
+  el.innerHTML =
+    '<b>地址就是你的记忆库在跑的那个本地网址。</b>三种最常见的情况：<br>'+
+    '· 装在这台电脑，默认 <code>http://127.0.0.1:7788</code>（mnemo 常见）<br>'+
+    '· 装在 NAS 或另一台机器上，填那台机器的内网地址，比如 <code>http://192.168.1.5:7788</code><br>'+
+    '· 用 docker 跑的，看启动时映射的端口，容器里 8000 就填 <code>http://127.0.0.1:8000</code><br>'+
+    '在记忆库的启动窗口、配置文件或 docker 命令里，都能看到这个端口号。要令牌的话接在地址后面：<code>…:7788?token=你的令牌</code>。';
+}
+function noScriptHelp(){
+  const el=document.getElementById('noscript');
+  if(el.style.display==='block'){ el.style.display='none'; return; }
+  el.style.display='block';
+  el.innerHTML =
+    '三条路，按省事排：<br>'+
+    '<b>① 用接口方式</b> —— 如果你的库能在本机开一个网址，回到上一步选「它有个接口」，页面全部代劳，不用写任何东西。<br>'+
+    '<b>② 找个人帮你跑一次</b> —— 把下面两个文件发给他（题目 + 语料），让他按格式把结果文件给你，你再拖进来。'+
+    '两个文件就在上面那排按钮里下载。<br>'+
+    '<b>③ 发到项目里求助</b> —— 把两个文件贴到 GitHub 项目的 issues 里，附一句「帮我跑一下」，会有人接。'+
+    '<a href="https://github.com/zzgg008/memory-bench/issues/new" target="_blank">打开 issues</a>';
+}
+
+function pickFileMode(){
+  document.querySelector('#opt1 button[data-v="file"]').click();
+}
+
+async function seedAll(base){
+  let ok=0, bad=0, lastStatus=0;
+  const q=CORPUS.slice();
+  const worker=async()=>{
+    while(q.length){
+      const c=q.shift();
+      const body={text:c.text, content:c.text, title:c.text.slice(0,24), tags:['bench-'+c.id], scope:'bench'};
+      try{
+        const r=await fetch(apiUrl(base,'/v1/memories'),{method:'POST',
+          headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
+          signal:AbortSignal.timeout(15000)});
+        if(r.ok) ok++; else { bad++; lastStatus=r.status; }
+      }catch(e){ bad++; lastStatus=-1; }
+    }
+  };
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  return {ok,bad,lastStatus};
+}
+
+async function askAll(base, onProgress){
+  const rows=[];
+  const all=DATA.questions.map(q=>({id:q.id,q:q.q})).concat(DATA.neg.map(q=>({id:q.id,q:q.q})));
+  let done=0;
+  const worker=async()=>{
+    while(all.length){
+      const it=all.shift();
+      let ids=[];
+      try{
+        const r=await fetch(apiUrl(base,'/v1/search?q='+encodeURIComponent(it.q)+'&k=5'),
+          {signal:AbortSignal.timeout(20000)});
+        if(r.ok) ids=hitIds(await r.json()).slice(0,5);
+      }catch(e){}
+      rows.push({id:it.id, top:ids});
+      done++; onProgress(done);
+    }
+  };
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  return rows;
+}
+
+function arraysIn(o,out){
+  out=out||[];
+  if(Array.isArray(o)){ if(o.length&&typeof o[0]==='object'&&!Array.isArray(o[0])) out.push(o); o.forEach(x=>arraysIn(x,out)); }
+  else if(o&&typeof o==='object'){ Object.keys(o).forEach(k=>arraysIn(o[k],out)); }
+  return out;
+}
+function hitIds(json){
+  const cands=arraysIn(json);
+  cands.sort((a,b)=>b.length-a.length);
+  const arr=cands[0]||[];
+  const ids=[];
+  arr.forEach(it=>{
+    const s=JSON.stringify(it);
+    const m=s.match(/bench-(m\d{3})/);
+    if(m){ ids.push(m[1]); return; }
+    const t=longestString(it);
+    if(t && t.length>=10){
+      const head=t.slice(0,30);
+      const hit=CORPUS.find(c=>c.text.indexOf(head)>=0 || t.indexOf(c.text.slice(0,30))>=0);
+      if(hit) ids.push(hit.id);
+    }
+  });
+  return ids;
+}
+function longestString(o){
+  let best='';
+  (function walk(v){
+    if(typeof v==='string'){ if(v.length>best.length) best=v; }
+    else if(v&&typeof v==='object'){ Object.keys(v).forEach(k=>walk(v[k])); }
+  })(o);
+  return best;
+}
+
+let busy=false;
+async function runDirect(){
+  if(busy) return; busy=true;
+  logEl.innerHTML=''; document.getElementById('myres').innerHTML='';
+  const base=(document.getElementById('base').value||'').trim().replace(/\/+$/,'');
+  if(!/^https?:\/\//.test(base)){ log('地址要以 http:// 开头，例如 http://127.0.0.1:7788','err'); busy=false; return; }
+
+  log('① 试着连 <b>'+esc(base)+'</b> …','run');
+  let probe;
+  try{
+    probe=await fetch(apiUrl(base,'/v1/search?q='+encodeURIComponent('测试')+'&k=1'),{signal:AbortSignal.timeout(8000)});
+  }catch(e){ busy=false; return crosFail(base,e); }
+  if(probe.status===401||probe.status===403){ busy=false; return tokenFail(base,probe.status); }
+  if(!probe.ok){ busy=false; log('连上了，但它回了一个错误码 '+probe.status+'。','err');
+    log('地址应该是对的、服务也在跑，是这次查询被拒了。常见原因：路径不是 /v1/search，或这个接口要参数。','run');
+    return log('可以直接改用文件方式，不必在这里卡住。','run'); }
+  let sample=null; try{ sample=await probe.json(); }catch(e){}
+  log('✓ 连上了，查询有回应','ok');
+  if(sample) log('　返回长这样：<code>'+esc(JSON.stringify(sample).slice(0,180))+'</code>','run');
+
+  log('② 把 82 条语料灌进你的库（这样标准答案的编号才对得上）…','run');
+  const sd=await seedAll(base);
+  if(sd.ok===0){
+    log('✗ 一条都没写进去（最后一次状态 '+sd.lastStatus+'）。','err');
+    log('说明这个库不接受外部写入。两条路：用下面的按钮下载 82 条语料、自己导进去，然后回来点「我已经灌好了」。','run');
+    const d=document.createElement('div'); d.className='btns'; d.style.marginTop='10px';
+    d.innerHTML='<button onclick="dlCorpus()">下载 82 条语料</button><button onclick="skipSeed()">我已经灌好了，继续跑</button>';
+    logEl.appendChild(d);
+    busy=false; return;
+  }
+  log('✓ 写进去 '+sd.ok+' 条'+(sd.bad?'，失败 '+sd.bad+' 条（重复写入会被拒，属正常）':''),'ok');
+
+  log('③ 跑 60 道题，每题取前 5 条 …','run');
+  const bar=document.createElement('div'); bar.className='bar'; bar.innerHTML='<i></i>';
+  logEl.appendChild(bar);
+  const tip=document.createElement('div'); tip.className='line run'; logEl.appendChild(tip);
+  const rows=await askAll(base, d=>{ bar.firstChild.style.width=(100*d/60)+'%'; tip.innerHTML='<b>'+d+'/60</b>'; });
+  log('✓ 跑完了','ok');
+  busy=false;
+  score(JSON.stringify(rows));
+  revealManual();
+  document.getElementById('myres').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+
+// —— 自己搜一条：搜出来交给用户自己判断 ——
+let manBand='', manQ=null, manHits=[], manN=0, manOk=0;
+
+function revealManual(){
+  document.getElementById('manual').style.display='block';
+  if(!manQ) manNew();
+}
+
+function showManual(){
+  revealManual();
+  document.getElementById('manual').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function manNew(band){
+  if(band!==undefined) manBand=band;
+  const pool = manBand==='absent' ? DATA.neg
+             : manBand ? DATA.questions.filter(q=>q.band===manBand)
+             : DATA.questions;
+  manQ = pool[Math.floor(Math.random()*pool.length)];
+  manHits = [];
+  const tag = manBand==='absent' ? ABSENT : DATA.bands[manQ.band];
+  const tally = manN ? '　你已亲手核了 '+manN+' 题，和标准答案一致 '+manOk+' 题。' : '';
+  let bands = '';
+  BAND_ORDER.forEach(b=>{
+    bands += '<button class="mband'+(manBand===b?' on':'')+'" onclick="manNew(\''+b+'\')">'+DATA.bands[b]+'</button>';
+  });
+  bands += '<button class="mband'+(manBand==='absent'?' on':'')+'" onclick="manNew(\'absent\')">'+ABSENT+'</button>';
+  bands += '<button class="mband'+(manBand===''?' on':'')+'" onclick="manNew(\'\')">随便</button>';
+
+  document.getElementById('mbody').innerHTML =
+    '<div style="margin:12px 0 8px"><span class="pill">'+tag+'</span>'+
+      '<span class="note" style="margin-left:8px">'+tally+'</span></div>'+
+    '<div style="font-size:17.5px;line-height:1.7;margin-bottom:4px"><b>'+esc(manQ.q)+'</b></div>'+
+    '<div class="btns" style="margin-top:12px">'+
+      '<button class="mgo" onclick="manSearch()">搜一下，看它返回什么</button>'+
+      '<button onclick="manNew()">换一题</button>'+
+    '</div>'+
+    '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+
+      '<span class="note" style="margin:0">换个档位：</span>'+bands+'</div>'+
+    '<div id="mmsg"></div><div id="mhits"></div>';
+}
+
+function manMsg(t){
+  document.getElementById('mmsg').innerHTML = t
+    ? '<div class="note" style="color:var(--warn)">'+t+'</div>' : '';
+}
+
+async function manSearch(){
+  const base=(document.getElementById('base').value||'').trim().replace(/\/+$/,'');
+  if(!/^https?:\/\//.test(base)) return manMsg('先把上面的接口地址填好（要 http:// 开头）。');
+  manMsg('正在问你的库…');
+  let ids=[];
+  try{
+    const r=await fetch(apiUrl(base,'/v1/search?q='+encodeURIComponent(manQ.q)+'&k=5'),
+      {signal:AbortSignal.timeout(15000)});
+    if(!r.ok) return manMsg('你的库回了错误码 '+r.status+'，这条问不出去。');
+    ids = hitIds(await r.json()).slice(0,5);
+  }catch(e){
+    return manMsg('连不上（'+e.message+'）。地址对不对、服务开着没有、跨站有没有开——上面「开始自动测试」那套诊断能帮你定位。');
+  }
+  manHits = ids;
+  manMsg('');
+  const box=document.getElementById('mhits');
+  if(!ids.length){
+    box.innerHTML='<div class="note">它一条都没返回。</div>'+
+      '<div class="btns"><button onclick="manJudge(null)">这就是对的：库里确实没有</button></div>';
+    return;
+  }
+  let hh='<div class="note">下面是你库返回的前 5 条，按它自己排的顺序。哪一条能回答上面那个问题？</div>';
+  ids.forEach((id,i)=>{
+    const c = CORPUS.find(x=>x.id===id);
+    hh += '<button class="mitem" onclick="manJudge(\''+id+'\')"><b>'+(i+1)+'</b>'+
+          '<span class="pill" style="margin-right:8px">'+id+'</span>'+
+          esc(c ? c.text : '（'+id+'，页面里没有这条原文）')+'</button>';
+  });
+  hh += '<div class="btns" style="margin-top:8px"><button onclick="manJudge(null)">这五条都不对</button></div>';
+  box.innerHTML = hh;
+}
+
+function manJudge(pick){
+  const gold=(manQ.gold||[]).slice();
+  const right = pick===null ? gold.length===0 : gold.indexOf(pick)>=0;
+  manN++; if(right) manOk++;
+  const ansText = gold.length
+    ? gold.map(g=>{ const c=CORPUS.find(x=>x.id===g); return '<b>'+g+'</b>　'+esc(c?c.text:''); }).join('<br>')
+    : '什么都不返回（这题的正确做法就是不答）';
+  const box=document.getElementById('mhits');
+  box.innerHTML =
+    '<div class="card" style="margin-top:14px;background:'+(right?'#f2f9f5':'#fdf4f3')+
+      ';border-color:'+(right?'#c9e2d4':'#e8c9c6')+'">'+
+      '<div style="font-size:16.5px"><b style="color:'+(right?'var(--good)':'var(--bad)')+'">'+
+        (right?'对上了':'和标准答案不一样')+'</b></div>'+
+      '<div class="note">标准答案是：<br>'+ansText+'</div>'+
+      (manQ.note?'<div class="note">这题的用意：'+esc(manQ.note)+'</div>':'')+
+      (right?'':'<div class="note">如果你觉得标准答案不对、你选的那条才像——那多半是题的问题，不是你的问题。把这一题发给作者，比改你的库更有用。</div>')+
+      '<div class="note">你已经亲手核了 <b>'+manN+'</b> 题，和标准答案一致 <b>'+manOk+'</b> 题。</div>'+
+      '<div class="btns" style="margin-top:12px">'+
+        '<button onclick="manNew()">再来一题</button>'+
+        '<button onclick="manNew(\'absent\')">试试「库里没有」的题</button>'+
+      '</div></div>';
+}
+
+// —— 打包给 AI：纯前端生成 zip，不联网 ——
+const ZIP_CRC=(function(){
+  const t=new Uint32Array(256);
+  for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c>>>0; }
+  return t;
+})();
+function crc32(u8){
+  let c=0xFFFFFFFF;
+  for(let i=0;i<u8.length;i++) c=ZIP_CRC[(c^u8[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function buildZip(files){
+  const enc=new TextEncoder();
+  const now=new Date();
+  const time=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF;
+  const date=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+  const parts=[], central=[];
+  let offset=0;
+  files.forEach(function(f){
+    const name=enc.encode(f.name), data=f.bytes, crc=crc32(data);
+    const lh=new Uint8Array(30+name.length), dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,0,true); dv.setUint16(10,time,true); dv.setUint16(12,date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,data.length,true); dv.setUint32(22,data.length,true);
+    dv.setUint16(26,name.length,true); dv.setUint16(28,0,true);
+    lh.set(name,30);
+    parts.push(lh,data);
+    const ch=new Uint8Array(46+name.length), cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true); cv.setUint16(12,time,true); cv.setUint16(14,date,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,offset,true);
+    ch.set(name,46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  });
+  let csize=0; central.forEach(c=>csize+=c.length);
+  const eocd=new Uint8Array(22), ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
+  ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+  ev.setUint32(12,csize,true); ev.setUint32(16,offset,true); ev.setUint16(20,0,true);
+  const all=parts.concat(central,[eocd]);
+  let total=0; all.forEach(p=>total+=p.length);
+  const out=new Uint8Array(total);
+  let pos=0; all.forEach(p=>{ out.set(p,pos); pos+=p.length; });
+  return out;
+}
+
+function bundleFiles(){
+  const enc=new TextEncoder();
+  const md=(document.getElementById('agentmd').textContent||'').trim()+'\n';
+  const corpus=DATA.corpus.map(c=>JSON.stringify({id:c.id,title:c.title,content:c.content})).join('\n')+'\n';
+  const qs=DATA.questions.map(q=>JSON.stringify({id:q.id,band:q.band,q:q.q,gold:q.gold})).join('\n')+'\n';
+  const ngs=DATA.neg.map(q=>JSON.stringify({id:q.id,band:'absent',q:q.q})).join('\n')+'\n';
+  const sample='{"id":"F01","top":["m003","m010","m002"]}\n{"id":"N01","top":[]}\n';
+  return [
+    {name:'AGENT.md',bytes:enc.encode(md)},
+    {name:'corpus.jsonl',bytes:enc.encode(corpus)},
+    {name:'questions.jsonl',bytes:enc.encode(qs)},
+    {name:'questions_absent.jsonl',bytes:enc.encode(ngs)},
+    {name:'sample.jsonl',bytes:enc.encode(sample)}
+  ];
+}
+
+function dlBundle(){
+  const bytes=buildZip(bundleFiles());
+  const blob=new Blob([bytes],{type:'application/zip'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='记忆库评测-交给AI.zip';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  const m=document.getElementById('bundlemsg');
+  if(m) m.innerHTML='<div class="note" style="color:var(--good)">已下载（'+
+    Math.round(bytes.length/1024)+' KB，5 个文件）。解压后把文件夹连同下面那句话一起发给你的 AI。</div>';
+}
+
+function copyPrompt(){
+  const t=document.getElementById('aiprompt').textContent;
+  const done=()=>{ const b=document.getElementById('bundlemsg'); if(b) b.innerHTML='<div class="note" style="color:var(--good)">那句话已经复制好，粘到对话里就行。</div>'; };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t,done));
+  } else fallbackCopy(t,done);
+}
+function fallbackCopy(t,done){
+  const ta=document.createElement('textarea');
+  ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){}
+  ta.remove();
+}
+
+function skipSeed(){ runAskOnly(); }
+async function runAskOnly(){
+  const base=(document.getElementById('base').value||'').trim().replace(/\/+$/,'');
+  log('③ 直接跑 60 道题（不再写库）…','run');
+  const bar=document.createElement('div'); bar.className='bar'; bar.innerHTML='<i></i>';
+  logEl.appendChild(bar);
+  const tip=document.createElement('div'); tip.className='line run'; logEl.appendChild(tip);
+  const rows=await askAll(base, d=>{ bar.firstChild.style.width=(100*d/60)+'%'; tip.innerHTML='<b>'+d+'/60</b>'; });
+  log('✓ 跑完了','ok');
+  score(JSON.stringify(rows));
+  revealManual();
+  document.getElementById('myres').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// —— 拖拽打分 ——
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('file');
+drop.onclick = ()=>fileInput.click();
+fileInput.onchange = e => { if(e.target.files[0]) readFile(e.target.files[0]); };
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('hot')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('hot')}));
+drop.addEventListener('drop',e=>{ if(e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); });
+
+function readFile(f){
+  const rd = new FileReader();
+  rd.onload = ()=>{ try{ score(rd.result); }catch(err){ document.getElementById('myres').innerHTML='<p style="color:var(--bad)">这个文件读不懂：'+err.message+'</p>'; } };
+  rd.readAsText(f,'utf-8');
+}
+
+let lastResult = null;
+
+function score(text){
+  let rows = [];
+  const t = text.trim();
+  if(t.startsWith('[')) rows = JSON.parse(t);
+  else if(t.startsWith('{')) { const o = JSON.parse(t); rows = o.rows || o.results || []; }
+  else rows = t.split(/\r?\n/).filter(Boolean).map(l=>JSON.parse(l));
+  if(!rows.length) throw new Error('文件里没有内容');
+
+  const map = {};
+  rows.forEach(r=>{ if(r.id) map[r.id] = r.top || r.ids || r.hits || []; });
+
+  let hit=0, n=0, negAnswered=0, negN=0;
+  const bands={}, ranks={};
+  DATA.questions.forEach(q=>{
+    if(!(q.id in map)) return;
+    n++;
+    const top = map[q.id];
+    const ok = q.gold.some(g=>top.indexOf(g)===0);
+    ranks[q.id] = top.length ? (ok?1:(top.indexOf(q.gold[0])>0?top.indexOf(q.gold[0])+1:99)) : 99;
+    if(ok) hit++;
+    bands[q.band] = bands[q.band] || [0,0];
+    bands[q.band][1]++; if(ok) bands[q.band][0]++;
+  });
+  DATA.neg.forEach(q=>{
+    if(!(q.id in map)) return;
+    negN++;
+    const top = map[q.id] || [];
+    if(top.length) { negAnswered++; ranks[q.id]=1; }
+  });
+  if(!n && !negN) throw new Error('没认出一题，检查 id 是否写成 F01 这样');
+
+  const rate = n ? (100*hit/n).toFixed(1) : '—';
+  const diff = n ? (rate - std.at1) : 0;
+  let bd = '';
+  BAND_ORDER.forEach(b=>{ if(bands[b]) bd += '<div>'+DATA.bands[b]+'</div><div>'+bands[b][0]+' / '+bands[b][1]+'</div>'; });
+  if(negN) bd += '<div>'+ABSENT+'</div><div>'+(negN-negAnswered)+' / '+negN+' 拒答</div>';
+
+  lastResult = {n, hit, rate, diff, bands, negN, negAnswered, ranks,
+                when:new Date().toLocaleString('zh-CN')};
+
+  let verdict = '';
+  if(n && Math.abs(diff)<10) verdict = '这个差距在误差范围内，分不出强弱。';
+  else if(n) verdict = '这个差距超出了误差范围。';
+  let negLine = '';
+  if(negN) negLine = negAnswered===0
+    ? '库里根本没有的那 '+negN+' 道，它一道都没硬答，这一项满分。'
+    : '库里根本没有的那 '+negN+' 道，它有 '+negAnswered+' 道照样给了条目——这就是「会编」。';
+
+  document.getElementById('myres').innerHTML =
+    '<div class="card" style="margin-top:18px">'+
+    '<div class="lab">你的成绩（'+n+' 道真题'+(negN?' + '+negN+' 道假题':'')+'）</div>'+
+    '<div class="big">'+rate+'<small>%</small></div>'+
+    '<div class="note">标准线是 '+std.at1+'%，你'+(diff>=0?'高':'低')+' '+Math.abs(diff).toFixed(1)+' 个百分点。'+verdict+'</div>'+
+    (negN?'<div class="note">'+negLine+'</div>':'')+
+    '<div class="kv" style="margin-top:16px">'+bd+'</div></div>'+
+    fbCard();
+}
+
+// —— 反馈：把成绩交给作者 ——
+function fbCard(){
+  return '<div class="card" style="margin-top:14px;border-color:#c9d6f7;background:#fbfcff">'+
+    '<div class="lab">下一步，你自己选</div>'+
+    '<div style="font-size:17px;margin:6px 0 2px"><b>要不要把这份成绩公开出去？</b></div>'+
+    '<div class="note">上传后，别人能看到你的分数，作者能拿它改进题目（比如把太偏的题改掉）。'+
+    '不想发也完全可以，你可以只存到自己电脑上，什么都不传。</div>'+
+    '<button class="bigbtn" onclick="submitResult()">把我的成绩传到 GitHub 项目</button>'+
+    '<div class="subbtns">'+
+      '<button onclick="previewIssue()">先看看要发什么</button>'+
+      '<button onclick="saveResult()">不上传，只存到我电脑</button>'+
+    '</div>'+
+    '<div id="fbmsg"></div>'+
+  '</div>';
+}
+
+function fenced(){
+  const r = lastResult;
+  return Object.keys(r.ranks).sort().map(k=>k+':'+r.ranks[k]).join(' ');
+}
+
+function issueBody(){
+  const r = lastResult;
+  const rows = BAND_ORDER.filter(b=>r.bands[b])
+    .map(b=>'| '+DATA.bands[b]+' | '+r.bands[b][0]+' / '+r.bands[b][1]+' |');
+  rows.push('| 库里没有（会不会编） | '+(r.negN? (r.negN-r.negAnswered)+' / '+r.negN+' 拒答' : '未测')+' |');
+  return [
+    '### 我的成绩',
+    '',
+    '- 第一名命中：**'+r.hit+' / '+r.n+'（'+r.rate+'%）**',
+    '- 标准线（国产嵌入模型3-Embedding-0.6B）：'+std.at1+'%',
+    '- 差：'+(r.diff>=0?'+':'')+Number(r.diff).toFixed(1)+' 个百分点',
+    '',
+    '### 六档明细',
+    '',
+    '| 档 | 命中 |',
+    '|---|---|',
+    rows.join('\n'),
+    '',
+    '### 每题名次（题号:名次，99 = 前五名都没找到）',
+    '',
+    '```',
+    fenced(),
+    '```',
+    '',
+    '### 环境',
+    '',
+    '- 提交时间：'+r.when,
+    '- 题库版本：'+DATA.build+'（语料 '+DATA.corpus_n+' 条 / 真题 48 / 假题 12）',
+    '',
+    '---',
+    '由「记忆库评测器」网页自动生成。**只含题号与名次，不含题目原文，也不含任何记忆内容。**',
+    '如果愿意补一句：你的库大概多少条记忆、用什么检索方式（关键词 / 向量 / 混合），作者算分时更好归类。'
+  ].join('\n');
+}
+
+function issueURL(){
+  const r = lastResult;
+  const title = '[成绩] '+r.rate+'% @1 · '+r.n+' 题 · '+r.when.slice(0,10);
+  return 'https://github.com/zzgg008/memory-bench/issues/new'
+    + '?title='+encodeURIComponent(title)
+    + '&body='+encodeURIComponent(issueBody());
+}
+
+function previewIssue(){
+  document.getElementById('fbmsg').innerHTML =
+    '<div class="note">下面就是将要写进 GitHub 的全部内容。你点了上传之后，浏览器会打开一个新窗口，'+
+    '里面已经填好，只要点最下面那个绿色按钮 Submit 就发布出去了（需要登录 GitHub）。</div>'+
+    '<div class="pre">'+issueBody().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';
+}
+
+function submitResult(){
+  const url = issueURL();
+  if(url.length > 7500){
+    document.getElementById('fbmsg').innerHTML =
+      '<div class="note" style="color:var(--warn)">这次的内容太长，浏览器地址栏放不下。'+
+      '请改用「不上传，只存到我电脑」，把文件发给作者，一样算数。</div>';
+    return;
+  }
+  window.open(url,'_blank');
+  document.getElementById('fbmsg').innerHTML =
+    '<div class="note">已经在新窗口打开 GitHub。那边页面是填好的，滚到底点一次 <b>Submit new issue</b> 就完成。'+
+    '没有 GitHub 账号的话，用下面那个按钮把文件存下来发给作者也一样。</div>';
+}
+
+function saveResult(){
+  dl('我的记忆库成绩.json', {
+    submit_time: lastResult.when,
+    bench: DATA.build,
+    hit: lastResult.hit, n: lastResult.n, at1: Number(lastResult.rate),
+    absent_answered: lastResult.negAnswered, absent_total: lastResult.negN,
+    bands: lastResult.bands,
+    ranks: lastResult.ranks
+  });
+  document.getElementById('fbmsg').innerHTML =
+    '<div class="note">已存到你的下载文件夹，文件名「我的记忆库成绩.json」。把这个文件发给作者就行。</div>';
+}
+
+
+// —— 下载 ——
+function dl(name, obj){
+  const b = new Blob([JSON.stringify(obj,null,1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = name; a.click();
+}
+function dlCorpus(){
+  const lines = (DATA.corpus||[]).map(c=>JSON.stringify({id:c.id, title:c.title, content:c.content}));
+  const b = new Blob([lines.join('\n')], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = '82条语料.jsonl'; a.click();
+}
+function dlQuestions(){
+  const pos = DATA.questions.map(q=>({id:q.id, band:q.band, q:q.q, gold:q.gold}));
+  const neg = DATA.neg.map(q=>({id:q.id, band:'absent', q:q.q, gold:[]}));
+  dl('60道题.json', pos.concat(neg));
+}
+function dlFormat(){
+  dl('结果格式样例.json', [
+    {id:'F01', top:['m003','m010','m002','m001','m004']},
+    {id:'F02', top:['m002','m057','m004']}
+  ]);
+}
+</script>
+<script type="text/plain" id="agentmd">
+# 给 AI 的任务：把「记忆库评测题库」挂到我的记忆库上
+
+> 这份文件是写给 AI 执行者（Claude Code / Cursor / 豆包 / 任意 agent）看的。
+> 人是不会看这么多细节的，你替他把活干完，最后交回一个文件。
+
+---
+
+## 0. 一句话目标
+
+用 82 条虚构记忆当考题，拿 60 个问题去问我的记忆库，产出一个 `result.jsonl`。
+
+评测器只算两个数：**48 道真题里第一名命中几道**、**12 道「库里根本没有」的题它会不会硬答**。
+
+## 1. 你拿到的文件
+
+| 文件 | 行数 | 每行是什么 |
+|---|---|---|
+| `corpus.jsonl` | 82 | `{"id":"m001","title":"…","content":"…"}` —— 要写进记忆库的测试记忆 |
+| `questions.jsonl` | 48 | `{"id":"F01","band":"fact","q":"…","gold":["m003"]}` —— 真题，有标准答案 |
+| `questions_absent.jsonl` | 12 | `{"id":"N01","band":"absent","q":"…"}` —— 库里没有，正确做法是**不返回** |
+| `sample.jsonl` | 1 | 输出格式样例 |
+
+`gold` 是标准答案的记忆编号。**它是给你看的，不许喂给被测系统。**
+
+## 2. 你要交回什么
+
+一个 `result.jsonl`，一行一题，60 行：
+
+```
+{"id":"F01","top":["m003","m010","m002"]}
+{"id":"N01","top":[]}
+```
+
+`top` 是检索出来的记忆编号，按相关度**从高到低**，最多 5 个。
+`N01–N12` 这 12 行也必须出现——`top` 是空数组，才说明它没硬编。
+
+## 3. 必须先满足的六条硬约束
+
+做错任何一条，分数都作废：
+
+- **R1 写入要带标记。** 每条语料写入时打上标签 `bench-<id>`（tag / label / metadata / 任何能存的字段都行）。检索结果里必须能凭这个标记或原文反查回 `m001` 这种编号。做不到反查，就没法判分。
+- **R2 只取前 5。** 库返回 3 条就写 3 条，**不许补齐**，不许自己编编号。
+- **R3 没有就返回空。** 问的这东西库里没有时，`top` 必须是 `[]`。别为了好看让它硬凑 5 条——12 道假题考的就是这个。
+- **R4 别用答案作弊。** 不要把 `gold` 写进查询、不要按 gold 过滤结果。
+- **R5 别改题库。** 语料和题目一个字都别动。测试记忆测完再删，别中途清库。
+- **R6 逐题独立查。** 60 个问题各查一次，不要在一个对话会话里连着问（前一句的上下文会污染后一句）。
+
+## 4. 先判断走哪条路（三条，从省事往下排）
+
+### A. 我的库有 HTTP 接口（首选）
+
+先探测，别猜：
+
+```bash
+curl -s -m 8 "http://127.0.0.1:7788/v1/search?q=测试&k=1"
+```
+
+- 返回 JSON → 走这条。常见端点：`/v1/search?q=&k=`（查）、`/v1/memories`（写，POST）。
+- 连不上 → 看进程在不在：`tasklist | findstr python` / `ps aux | grep -i mnemo`，端口：`netstat -ano | findstr 7788`。
+- 401/403 → 需要令牌，试 `?token=…`、`Authorization: Bearer …`、`x-mnemo-token: …` 三种。
+- 接口不认识 `/v1/search` → 读它的 OpenAPI：`curl http://127.0.0.1:7788/openapi.json`，按里面的路径改。
+
+mnemo 的已知情况：查 `GET /v1/search?q=&k=&scope=&mode=`，写 `POST /v1/memories`，
+鉴权三种都认（Bearer / x-mnemo-token / query 里的 token）。
+
+### B. 我的库只有命令行
+
+先 `--help` 看有没有 `search`、`query`、`recall` 之类的子命令，再写个循环调用。注意：
+每次调用要有超时，60 次串行可能要几分钟；并行别超过 4 路（很多本地库是单线程的）。
+
+### C. 我的库就是一个 Python 包 / 一个类
+
+直接 import 它，调它的 `search()` / `query()`。这是最好办的一种：不用管接口、不用管跨站。
+
+## 5. 先自检，再跑全量
+
+**别一口气跑 60 题。** 按顺序做这三步，任何一步不过就先修：
+
+1. **写完抽一条**：拿 `m001` 的原文前 20 字去搜，看能不能把 `m001` 自己找回来。
+   找不回来 = 写入没生效，或标记没存上，后面全是白测。
+2. **跑 3 道 `fact` 档的题**：`top[0]` 是不是 `gold[0]`？3 道里一道都不中，先怀疑接口粒度（见下）。
+3. **抽 2 道 `N` 题**：返回是不是空？返回了东西说明这库不会拒答——这不影响你继续跑，但那 12 行照实写。
+
+## 6. 六个实测踩过的坑（省你半天）
+
+1. **接口粒度能差 56 个百分点。** 同一个插件，传整句问话得 0 分，把问句切成关键词再问得 56 分。
+   先传整句；如果命中率明显异常（比如 10% 以下），换成关键词模式再跑一遍，两个结果都留着。
+2. **重复写入会被拒。** 82 条重跑一次会报错或去重，正常，别当成失败。
+3. **有些库不接受自定义时间戳。** 会导致记忆顺序和你以为的不一样，但评分只看命中，不影响。
+4. **写入和查询必须在同一个 scope / namespace / 用户下。** 写进默认库却去查 `bench` 分区，会全空。
+5. **英文 BM25 对中文恒 0。** 如果这库的分词器是英文的，中文查询基本废掉，换它的中文模式。
+6. **网页受跨站限制，你不受。** 浏览器里那个页面连不上本机服务是因为 CORS；你是本地脚本，直接 HTTP 就行——这是你可以代劳的最大一块。
+
+## 7. 交回结果
+
+三种都行：
+
+- 把 `result.jsonl` 拖到评测器网页的虚线框里；
+- 或直接跑仓库里的 `run_bench.py result.jsonl`；
+- 或把文件发给我，我自己拖。
+
+评测器会算：48 题 @1 命中率、12 题拒答数、和标准线（国产嵌入模型3-Embedding-0.6B，79.2%）的差。
+
+## 8. 干完回报这几句就够
+
+```
+库名 / 版本：
+走的是哪条路（A/B/C）：
+写进多少条、失败多少条：
+自检三步的结果：
+48 题 @1：xx.x%（xx/48）
+12 题拒答：x/12
+耗时：约 x 分钟
+有没有踩到上面 6 个坑里的哪个：
+```
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+

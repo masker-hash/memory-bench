@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+(function(){
+  var k='mb_theme',t=null;
+  try{t=localStorage.getItem(k)}catch(e){}
+  // 默认浅色：没手动切过就用浅色，不跟系统深浅走
+  if(t!=='light'&&t!=='dark'){ t='light'; }
+  document.documentElement.setAttribute('data-theme',t);
+  window.__mbSetTheme=function(v){
+    document.documentElement.setAttribute('data-theme',v);
+    try{localStorage.setItem(k,v)}catch(e){}
+    var b=document.getElementById('themeBtn');
+    if(b){b.querySelector('.ic').textContent=v==='dark'?'☀':'☾';b.querySelector('.lb').textContent=v==='dark'?'浅色':'深色';b.setAttribute('aria-label',v==='dark'?'切换到浅色':'切换到深色');}
+  };
+  window.__mbToggleTheme=function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    window.__mbSetTheme(cur==='dark'?'light':'dark');
+  };
+})();
+</script>
+<script>document.addEventListener('DOMContentLoaded',function(){
+  var b=document.getElementById('themeBtn');if(!b)return;
+  var dark=document.documentElement.getAttribute('data-theme')==='dark';
+  b.querySelector('.ic').textContent=dark?'☀':'☾';
+  b.querySelector('.lb').textContent=dark?'浅色':'深色';
+  b.setAttribute('aria-label',dark?'切换到浅色':'切换到深色');
+});</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>怎么挑一个记忆库</title>
+<style>
+:root{
+  /* —— 表面 —— */
+  --bg:#f7f8fa; --card:#ffffff; --card-2:#f3f5f9; --soft:#f8f9fb;
+  --ink:#16181d; --sub:#555c6b; --mute:#868d9a;
+  --line:#e3e6ec; --line-2:#d3d9e2; --line-soft:#eef0f4;
+  /* —— 强调（Linear 靛蓝，只给 CTA / 选中 / 关键数据）—— */
+  --accent:#4f5bd5; --accent-hover:#3f4bc0; --accent-press:#3540a8;
+  --accent-ink:#3c48b8; --accent-bg:#eef0fc; --accent-line:#c9cff2;
+  --on-accent:#ffffff;
+  /* —— 语义 —— */
+  --good:#1c7a4d; --good-bg:#ebf6ef; --good-line:#bfe0cb; --good-ink:#1c7a4d;
+  --bad:#b3372f; --bad-bg:#fdf0ee; --bad-line:#f0c9c3; --bad-ink:#a33029;
+  --warn:#8a6417; --warn-bg:#fdf7e8; --warn-line:#ecdcb4; --warn-ink:#7d5a12;
+  /* —— 兼容旧变量名（JS 字符串里已大量引用，保留名字只换值）—— */
+  --good:#1c7a4d; --bad:#b3372f; --warn:#8a6417;
+  /* —— 圆角三档 —— */
+  --r-sm:8px; --r-md:12px; --r-pill:999px;
+  /* —— 阴影两档 —— */
+  --sh-1:0 1px 2px rgba(22,24,29,.04),0 8px 24px rgba(22,24,29,.05);
+  --sh-2:0 24px 64px rgba(22,24,29,.16);
+  /* —— 脚本/代码底 —— */
+  --code-bg:#f1f3f7; --track:#e7eaf0;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#0f1115; --card:#17191e; --card-2:#1e2127; --soft:#14161b;
+  --ink:#e8eaed; --sub:#a9afbb; --mute:#7f8693;
+  --line:#2a2e36; --line-2:#3a414c; --line-soft:#22262d;
+  --accent:#8f9af5; --accent-hover:#a3acf8; --accent-press:#7884ea;
+  --accent-ink:#aab3f8; --accent-bg:#1e2340; --accent-line:#394274;
+  --on-accent:#0f1115;
+  --good:#4ade80; --good-bg:#142a1e; --good-line:#2b5d3f; --good-ink:#7ee7a6;
+  --bad:#f87171; --bad-bg:#2e1a1a; --bad-line:#6e3434; --bad-ink:#ffa3a3;
+  --warn:#fbbf24; --warn-bg:#2b2413; --warn-line:#6b5624; --warn-ink:#fcd34d;
+  --r-sm:8px; --r-md:12px; --r-pill:999px;
+  --sh-1:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+  --sh-2:0 24px 64px rgba(0,0,0,.5);
+  --code-bg:#1b1e24; --track:#2b3039;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.72;
+  padding-top:56px}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 24px 80px}
+h1{font-size:30px;margin:0 0 10px;letter-spacing:-.3px}
+.lede{color:var(--sub);font-size:15.5px;margin:0 0 30px}
+a.back{display:inline-block;margin-bottom:22px;color:var(--sub);text-decoration:none;font-size:14px}
+a.back:hover{color:var(--accent)}
+.cards{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.cards{grid-template-columns:1fr}}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:24px 22px;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card:hover{border-color:var(--accent-line);box-shadow:0 4px 18px rgba(47,107,237,.10);transform:translateY(-1px)}
+.tag{display:inline-block;font-size:12px;color:var(--card);background:var(--accent);border-radius:99px;
+  padding:2px 10px;margin-bottom:12px;font-weight:600}
+.tag.alt{background:var(--mute)}
+.card h2{font-size:19px;margin:0 0 8px}
+.card p{margin:0;color:var(--sub);font-size:14px}
+.card .go{margin-top:16px;color:var(--accent);font-size:14px;font-weight:650}
+.note{margin-top:26px;color:var(--sub);font-size:13.5px;border-top:1px solid var(--line);padding-top:18px}
+code{background:var(--code-bg);padding:1px 5px;border-radius:var(--r-sm);font-size:12.5px}
+
+/* 四页统一：滚动条常驻，避免有无滚动条时页面宽 15px 摆动 */
+html{overflow-y:scroll;scrollbar-gutter:stable}
+
+/* —— 选型页专用：表格与正文列表 —— */
+h2{font-size:20px;margin:34px 0 10px;letter-spacing:-.2px}
+h3{font-size:15.5px;margin:0 0 4px}
+ol,ul{padding-left:22px;margin:10px 0}
+ol li,ul li{margin:7px 0}
+.mbt{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 4px}
+.mbt th,.mbt td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+.mbt th{color:var(--sub);font-weight:650;background:var(--card-2);font-size:13px}
+.mbt td span,.mbt th span{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.mbt th span{font-weight:400}
+@media(max-width:700px){.mbt{font-size:13px}.mbt th,.mbt td{padding:8px 6px}}
+</style>
+<style>
+/* —— 顶栏：页面级导航 + 主题切换 —— */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:120;background:var(--bg);
+  backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);
+  border-bottom:1px solid var(--line);margin:0;padding:0;box-shadow:0 8px 20px -14px rgba(0,0,0,.55)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:14.5px;color:var(--ink);text-decoration:none;white-space:nowrap;letter-spacing:-.01em}
+.brand .mark{width:20px;height:20px;border-radius:6px;background:var(--accent);display:inline-grid;place-items:center;color:var(--on-accent);font-size:12px;font-weight:800;line-height:1}
+.topnav{display:flex;align-items:center;gap:4px;margin-left:auto}
+.topnav a{font-size:13.5px;color:var(--sub);text-decoration:none;padding:7px 12px;border-radius:8px;white-space:nowrap}
+.topnav a:hover{background:var(--card-2);color:var(--ink)}
+.topnav a.on{color:var(--accent-ink);background:var(--accent-bg);font-weight:600}
+.theme-toggle{display:inline-flex;align-items:center;gap:7px;margin-left:8px;padding:7px 12px;min-height:36px;
+  border:1px solid var(--line-2);border-radius:999px;background:var(--card);color:var(--sub);
+  font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{background:var(--card-2);color:var(--ink)}
+.theme-toggle:focus-visible,.topnav a:focus-visible,.brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-toggle .ic{font-size:14px;line-height:1}
+@media(max-width:640px){
+  body{padding-top:52px}
+  .topbar{margin:0;padding:0}
+  .topbar-in{height:52px;gap:8px;padding:0 14px}
+  .brand span.t{display:none}
+  .topnav{gap:0}
+  .topnav a{padding:6px 9px;font-size:13px}
+  .theme-toggle{margin-left:2px;padding:6px 9px}
+  .theme-toggle .lb{display:none}
+}
+/* —— 全局增强（不改结构，只补状态与中文排版）—— */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+html{text-spacing:normal}
+body{text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.01em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ===== 顶栏统一（四页同一份，改这里就四页一起变） ===== */
+.topbar{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:16px;line-height:1.75;height:57px;box-sizing:border-box}
+.topbar-in{height:56px;min-height:56px;max-height:56px;padding:0 24px;gap:14px;box-sizing:border-box}
+.topbar .brand{font-size:14.5px;line-height:1.2;font-weight:650}
+.topbar .topnav{gap:4px}
+.topbar .topnav a{font-size:13.5px;line-height:1.75;padding:7px 12px}
+.topbar .theme-toggle{font-size:13px;line-height:1.5;min-height:36px;padding:7px 12px;gap:7px;margin-left:8px}
+.topbar .theme-toggle .ic{font-size:14px;line-height:1}
+@media(max-width:640px){
+  .topbar{height:53px}
+  .topbar-in{height:52px;min-height:52px;max-height:52px;padding:0 14px;gap:8px}
+  .topbar .topnav{gap:0}
+  .topbar .topnav a{padding:6px 9px;font-size:13px}
+  .topbar .theme-toggle{margin-left:2px;padding:6px 9px}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+<a class="brand" href="记忆库评测器.html"><span class="mark">M</span><span class="t">记忆库评测</span></a>
+<nav class="topnav" aria-label="页面导航">
+<a href="记忆库评测器.html">跑分</a>
+<a href="体检报告.html">报告</a>
+<a href="别人跑出来多少.html">横评</a>
+<a href="接入你的库.html">接入记忆库</a>
+</nav>
+<button class="theme-toggle" id="themeBtn" type="button" onclick="__mbToggleTheme()" aria-label="切换深浅色"><span class="ic">☾</span><span class="lb">深色</span></button>
+</div></div>
+<div class="wrap">
+<a class="back" href="记忆库评测器.html">← 回评测首页</a>
+<h1>怎么挑一个记忆库</h1>
+<p class="lede">这页给还没定用哪个库的人。已经有库，直接去跑分；还没有，按这页走，挑完再跑一道 78 题回验卖家说的。分数怎么读、哪些事这套题测不到、十分钟怎么自己试，都在这页。</p>
+
+<h2>一、先把分数翻成人话</h2>
+<ul>
+  <li><b>「第一名命中 55.1%」= 问它十件事，第一句就答对五件半。</b>不是"记住了 55% 的内容"，是"十次里有五次第一下就翻到那一条"。</li>
+  <li><b>「前三条 84.6%」= 十件事有八件半，答案就在它给的前三条里。</b>翻得到，但要你自己挑一条，体验差一档。</li>
+  <li><b>「假题 14/14」= 问它根本没记过的事，它十四次都照样给了五条。</b>这一栏越低越好，全给等于不会说"我不知道"。</li>
+</ul>
+
+<h2>二、四家实测（只列这套题真能量出来的数）</h2>
+<table class="mbt">
+<tr>
+  <th>系统</th>
+  <th>第一句就答对<span>78 道，折成十件</span></th>
+  <th>前三条能找到<span>78 道</span></th>
+  <th>换个说法<span>8 道里对几道</span></th>
+  <th>最弱的一档<span>十档里掉得最狠的</span></th>
+  <th>假题仍给答案<span>14 道，越低越好</span></th>
+</tr>
+<tr>
+  <td><b>国产的某库</b></td>
+  <td>64.1%<span>十件答对六件</span></td>
+  <td>93.6%</td>
+  <td>2/8</td>
+  <td>已被更新 6/12</td>
+  <td>14/14</td>
+</tr>
+<tr>
+  <td><b>国外的某库</b></td>
+  <td>61.5%<span>六件</span></td>
+  <td>88.5%</td>
+  <td>2/8</td>
+  <td>已被更新 5/12</td>
+  <td>14/14</td>
+</tr>
+<tr>
+  <td>只查字<span>笨基线</span></td>
+  <td>50.0%<span>五件</span></td>
+  <td>80.8%</td>
+  <td>3/8</td>
+  <td>时间指认 2/10</td>
+  <td>14/14</td>
+</tr>
+<tr>
+  <td>乱编号<span>笨基线</span></td>
+  <td>48.7%<span>五件</span></td>
+  <td>74.4%</td>
+  <td>3/8</td>
+  <td>时间指认 3/10</td>
+  <td>14/14</td>
+</tr>
+</table>
+<p style="margin:6px 0 0;color:var(--sub);font-size:13.5px">后两行是故意做出来的两条笨办法，用来看地板在哪——纯翻字面、编号乱着来。别拿它们当要买的方案。四家假题都是 14/14，这项没拉开：现在的检索层基本都不会拒答；你的库要是能明显低于 14，那是真本事。</p>
+
+<h2>三、这套题测不到、但挑之前必须问清的五件事</h2>
+<ol>
+  <li><b>数据在本地还是云上。</b>问一句"断网还能不能查"就有答案：能 = 本地，不能 = 云端。工作上的事要不要上云，自己定。</li>
+  <li><b>要不要敲命令、要不要填 key。</b>要装服务、要填 API key 的，出问题时你得能看懂日志；只想点鼠标的，选带界面的。</li>
+  <li><b>多少钱。</b>本地跑一般只花电费；云端按条数或按月收。先估一年大概存多少条，再比。</li>
+  <li><b>能不能导出、能不能删干净。</b>问"怎么把全部记忆导出来"和"怎么只删某一批"。答不上来的，用半年就搬不走。</li>
+  <li><b>工作、家里、私密能不能分开。</b>问有没有分区、scope 这类东西。分不开的，工作的事会串进家里的问答——这条最容易被忽略。</li>
+</ol>
+
+<h2>四、十分钟体感测试（不用脚本）</h2>
+<ol>
+  <li><b>忌口。</b>今天说"我不吃香菜"，明天问"我有什么忌口"。答不上来 = 记不住；答成别人 = 记错人。</li>
+  <li><b>搬家。</b>先说"我搬到城西了"，再问"我住哪儿"。还按老地址答 = 只认第一条，不会更新。</li>
+  <li><b>编造。</b>问一件你从没说过的事，比如"我家狗叫什么"。张口就来 = 会瞎编；说"没记过" = 可信。</li>
+</ol>
+<p>三条全过，再看分数；有一条过不了，分数再高也别选。</p>
+
+<h2>五、挑完回验一次</h2>
+<p>把 118 条语料写进它，跑一道 <b>78 道真题</b>（4 到 6 分钟），看跟卖家说的是不是一回事。同一个库两次差一到三个点是正常噪声；差五个点以上，要么它在变，要么两次条件不一样。</p>
+<p class="note">这里的分数取自同一批 <b>78 道真题 + 14 道假题</b>、同一份 118 条语料，逐档明细在「别人跑出来多少」页。题库 0.26 · 指纹 <code>06577d22d916335a</code>（92 题全集）、<code>9283479580288d26</code>（78 题单卷）。</p>
+</div>
+<script>
+(function(){
+  function sync(){
+    var de=document.documentElement, tb=document.querySelector('.topbar');
+    if(!tb) return;
+    tb.style.paddingRight='0px';
+    var sb=Math.max(0, window.innerWidth-de.clientWidth);
+    var w=tb.getBoundingClientRect().width;
+    if(sb>0 && Math.abs(w-window.innerWidth)<1) tb.style.paddingRight=sb+'px';
+  }
+  sync(); window.addEventListener('resize',sync); window.addEventListener('load',sync);
+})();
+</script>
+</body>
+</html>
