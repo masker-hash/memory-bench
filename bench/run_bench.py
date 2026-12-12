@@ -51,16 +51,17 @@ BANDS = ['fact', 'alias', 'hard', 'superseded', 'pref', 'event',
          'time', 'multi', 'longdoc', 'count', 'expire', 'conflict']
 ABSENT = _data(os.path.join('v2', 'questions_absent.jsonl'), 'questions_absent.jsonl')
 
-# 0.23 之后新加的 16 道。「老口径 62」= 78 道真题里摘掉这一批，和网页、判分器同一套规则。
-NEW_IDS = {'LD01', 'LD02', 'LD03', 'LD04', 'M05', 'M06', 'M07', 'M08',
-           'C01', 'C02', 'EX01', 'EX02', 'CF01', 'CF02', 'T09', 'T10'}
+# 0.30 补的 4 道 + 轮换换进的 16 道，共 20 道。「老口径 62」= 82 道删掉这 20 道，和网页、判分器同一套规则。
+NEW_IDS = {'LD05', 'LD06', 'CF03', 'CF04',
+           'HO03', 'HO04', 'HO06', 'HO07', 'HO08', 'HO10', 'HO11', 'HO12',
+           'HO14', 'HO15', 'HO17', 'HO18', 'HO19', 'HO23', 'HO24', 'HO26'}
 BAND_ORDER = ['fact', 'alias', 'hard', 'superseded', 'pref', 'event',
               'time', 'multi', 'longdoc', 'conflict']
 
 
 def pick_qset(questions, qset):
-    """按网页同一套规则挑这一轮要问哪几道（12 快测 / 62 老口径 / 78 真题 / 92 全量）。"""
-    if qset in (78, 92):
+    """按网页同一套规则挑这一轮要问哪几道（12 快测 / 62 内部老口径 / 82 真题 / 96 全量）。"""
+    if qset in (82, 96):
         return questions
     if qset == 62:
         return [q for q in questions if q['id'] not in NEW_IDS]
@@ -283,9 +284,12 @@ def evaluate(rank_fn, corpus, questions, k=5, top_show=0):
 
 
 def summarize(rows, lat):
-    n = len(rows)
-    hit = lambda k: sum(1 for r in rows if r['rank'] <= k)
-    mrr = sum(1.0 / r['rank'] if r['rank'] <= 5 else 0.0 for r in rows) / max(1, n)
+    # 假题不进真题的分子分母（否则 14 道假题会把 @1 抬起来，判分器那边也不这么算）。
+    real = [r for r in rows if r['band'] != 'absent']
+    fake = [r for r in rows if r['band'] == 'absent']
+    n = len(real)
+    hit = lambda k: sum(1 for r in real if r['rank'] <= k)
+    mrr = sum(1.0 / r['rank'] if r['rank'] <= 5 else 0.0 for r in real) / max(1, n)
     bands = {}
     for b in BANDS:
         sub = [r for r in rows if r['band'] == b]
@@ -303,7 +307,9 @@ def summarize(rows, lat):
             'mrr@5': round(mrr, 3),
             'p50_ms': round(lat_sorted[len(lat_sorted) // 2], 2) if lat_sorted else None,
             'p90_ms': round(lat_sorted[int(len(lat_sorted) * 0.9)], 2) if lat_sorted else None,
-            'bands': bands}
+            'bands': bands,
+            'absent': {'n': len(fake), 'rejected': sum(1 for r in fake if r['rank'] == 1)},
+            'rows_n': len(rows)}
 
 
 def fmt_table(res_by_backend):
@@ -447,8 +453,9 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None):
         ids = rank_fn(q['q'])
         lat.append((time.perf_counter() - t) * 1000)
         ids = [back.get(x, x) for x in ids][:k]
+        # 判法照判分器：拒答（一条没给）才算对；给了条目就是硬答，记 99 不计命中。
         rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'],
-                     'rank': (1 if ids else 99), 'top': ids[:3], 'gold': []})
+                     'rank': (1 if not ids else 99), 'top': ids[:3], 'gold': []})
     return rows, lat
 
 
@@ -615,8 +622,8 @@ def main():
     ap.add_argument('--results', help='--backend results 时：你的结果文件（JSON 或 CSV）')
     ap.add_argument('--cmd', help='--backend cmd 时：每条题跑一次的命令，问句用 {q} 占位')
     ap.add_argument('--k', type=int, default=8)
-    ap.add_argument('--set', type=int, default=78, choices=[12, 62, 78, 92], dest='qset',
-                    help='问几道：12 快测 / 62 老口径 / 78 真题（默认，横评就是这个口径）/ 92 连 14 道假题一起问')
+    ap.add_argument('--set', type=int, default=82, choices=[12, 62, 82, 96], dest='qset',
+                    help='问几道：12 快测 / 62 老口径（内部复测）/ 82 真题（默认，横评就是这个口径）/ 96 连 14 道假题一起问')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--print-config', action='store_true',
                     help='只打印这次要用的参数（题量、k、写入顺序指纹、对方的 embedder）然后退出，不写库、不跑题')
@@ -626,7 +633,7 @@ def main():
     a = ap.parse_args()
 
     corpus = load_jsonl(CORPUS)
-    qs_all = load_jsonl(QUESTIONS)             # 自检始终看全 78 道，不受 --set 影响
+    qs_all = load_jsonl(QUESTIONS)             # 自检始终看全 82 道，不受 --set 影响
     questions = pick_qset(qs_all, a.qset)
     absent = load_jsonl(ABSENT) if a.qset >= 92 else []
     if not a.quiet and a.qset != 78:

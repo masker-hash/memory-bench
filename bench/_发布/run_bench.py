@@ -51,9 +51,10 @@ BANDS = ['fact', 'alias', 'hard', 'superseded', 'pref', 'event',
          'time', 'multi', 'longdoc', 'count', 'expire', 'conflict']
 ABSENT = _data(os.path.join('v2', 'questions_absent.jsonl'), 'questions_absent.jsonl')
 
-# 0.23 之后新加的 16 道。「老口径 62」= 78 道真题里摘掉这一批，和网页、判分器同一套规则。
-NEW_IDS = {'LD01', 'LD02', 'LD03', 'LD04', 'M05', 'M06', 'M07', 'M08',
-           'C01', 'C02', 'EX01', 'EX02', 'CF01', 'CF02', 'T09', 'T10'}
+# 0.30 补的 4 道 + 轮换换进的 16 道，共 20 道。「老口径 62」= 82 道删掉这 20 道，和网页、判分器同一套规则。
+NEW_IDS = {'LD05', 'LD06', 'CF03', 'CF04',
+           'HO03', 'HO04', 'HO06', 'HO07', 'HO08', 'HO10', 'HO11', 'HO12',
+           'HO14', 'HO15', 'HO17', 'HO18', 'HO19', 'HO23', 'HO24', 'HO26'}
 BAND_ORDER = ['fact', 'alias', 'hard', 'superseded', 'pref', 'event',
               'time', 'multi', 'longdoc', 'conflict']
 
@@ -626,7 +627,7 @@ def main():
     a = ap.parse_args()
 
     corpus = load_jsonl(CORPUS)
-    qs_all = load_jsonl(QUESTIONS)             # 自检始终看全 78 道，不受 --set 影响
+    qs_all = load_jsonl(QUESTIONS)             # 自检始终看全 82 道，不受 --set 影响
     questions = pick_qset(qs_all, a.qset)
     absent = load_jsonl(ABSENT) if a.qset >= 92 else []
     if not a.quiet and a.qset != 78:

@@ -21,9 +21,9 @@ else:
     SRC  = os.path.join(ROOT, "v2")
     SITE = os.path.join(ROOT, "..", "..", "repo", "mnemo", "bench_site", "v2")
 WEB   = os.path.join(BASE, "web")
-FP_EXPECT = "06577d22d916335a"
+FP_EXPECT = "6d0223bcbb976c93"
 BAND10 = [("fact",8),("alias",8),("hard",8),("superseded",12),("pref",8),
-          ("event",8),("time",10),("multi",10),("longdoc",4),("conflict",2)]
+          ("event",8),("time",10),("multi",10),("longdoc",6),("conflict",4)]
 
 ok_n = 0
 bad = []
@@ -55,7 +55,7 @@ print("=" * 62)
 # ---------- 1. 题库 ----------
 print("\n[1] 题库 questions.jsonl")
 qs = jl(os.path.join(SRC, "questions.jsonl"))
-line("行数 78", len(qs) == 78, "实际 %d" % len(qs))
+line("行数 82", len(qs) == 82, "实际 %d" % len(qs))
 
 def band10(b):
     return {"count":"multi", "expire":"superseded"}.get(b, b)
@@ -69,9 +69,9 @@ for name, want in BAND10:
 
 multi_gold = sum(1 for q in qs if len(q.get("gold") or []) >= 2)
 has_needs  = sum(1 for q in qs if q.get("needs"))
-line("多答案题 14 道", multi_gold == 14, "实际 %d" % multi_gold)
+line("多答案题 16 道", multi_gold == 16, "实际 %d" % multi_gold)
 line("带 needs 的题 7 道", has_needs == 7, "实际 %d" % has_needs)
-line("多跳合计 21 道", multi_gold + has_needs == 21, "实际 %d" % (multi_gold + has_needs))
+line("多跳合计 23 道", multi_gold + has_needs == 23, "实际 %d" % (multi_gold + has_needs))
 ids = [q["id"] for q in qs]
 line("id 不重复", len(ids) == len(set(ids)), "共 %d 个" % len(ids))
 
@@ -199,7 +199,8 @@ else:
 # ---------- 6. 文档里的指纹 ----------
 print("\n[6] 文档里的指纹")
 import re
-ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748"}
+ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748",
+           "6d0223bcbb976c93", "1e396f9ed8b4aa7c", "3013026d453ff212"}
 for fn in ["AGENT.md", "README.md", "LICENSE", "发布说明.md"]:
     p = os.path.join(BASE, fn)
     if not os.path.exists(p):
@@ -234,5 +235,5 @@ if bad:
     print("这些改完再发，别带着旧数据出门。")
 else:
     print("全部 %d 项通过，可以发。" % ok_n)
-    print("（92 题口径的指纹应该是 %s，判分器自检会打出来，顺手对一下）" % FP_EXPECT)
+    print("（96 题口径的指纹应该是 %s，判分器自检会打出来，顺手对一下）" % FP_EXPECT)
 print("=" * 62)

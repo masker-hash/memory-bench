@@ -10,7 +10,7 @@
 用法：
   python 判分.py --selftest                      自带合成答案，验判分口径
   python 判分.py --answers 某人的答案.json        判一份答案
-  python 判分.py --answers a.json --set 92        连 14 道假题一起判
+  python 判分.py --answers a.json --set 96        连 14 道假题一起判
   python 判分.py --answers a.json --json          机器可读
   python 判分.py --answers a.json --out 成绩.json  存成能上榜的格式
 
@@ -32,7 +32,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE / "v2"
-EXPECT_FP = "06577d22d916335a"          # 92 题（78 真题 + 14 假题）的指纹
+EXPECT_FP = "6d0223bcbb976c93"          # 96 题（82 真题 + 14 假题）的指纹
 BAND_ORDER = ["fact", "alias", "hard", "superseded", "pref", "event", "time", "multi",
               "longdoc", "count", "expire", "conflict"]
 
@@ -172,9 +172,11 @@ def peek_meta(path: Path) -> dict:
 
 
 # ---------------------------------------------------------------- 判分
-# 0.23 之后新加的 16 道。「老口径 62」就是 78 道真题里把这一批摘掉，跟网页同一套规则。
-NEW_IDS = {"LD01", "LD02", "LD03", "LD04", "M05", "M06", "M07", "M08",
-           "C01", "C02", "EX01", "EX02", "CF01", "CF02", "T09", "T10"}
+# 0.30 补的 4 道 + 轮换换进的 16 道，共 20 道。「老口径 62」= 82 道里摘掉这 20 道，
+# 跟网页同一套规则；0.30 换题后 62 集构成变了，指纹也就跟着变了（见 CHANGELOG）。
+NEW_IDS = {"LD05", "LD06", "CF03", "CF04",
+           "HO03", "HO04", "HO06", "HO07", "HO08", "HO10", "HO11", "HO12",
+           "HO14", "HO15", "HO17", "HO18", "HO19", "HO23", "HO24", "HO26"}
 BAND_ORDER = ["fact", "alias", "hard", "superseded", "pref", "event",
               "time", "multi", "longdoc", "conflict"]
 # 打印用：题库本身是 12 档，页面上把 count / expire 并进前两档，命令行照实排
@@ -185,10 +187,10 @@ BAND_ALL = ["fact", "alias", "hard", "superseded", "pref", "event",
 def pick_qset(questions, qset):
     """按网页同一套规则挑「这一轮要判哪几道」。
 
-    以前 grade 收下 qset 却没用它，--set 12 / 62 都拿 78 道去算，
-    报出来的分子分母全是 78 口径的，和页面、和横评都对不上。
+    以前 grade 收下 qset 却没用它，--set 12 / 62 都拿全套去算，
+    报出来的分子分母全是全套口径的，和页面、和横评都对不上。
     """
-    if qset in (78, 92):
+    if qset in (82, 96):
         return questions
     if qset == 62:
         return [q for q in questions if q["id"] not in NEW_IDS]
@@ -248,7 +250,7 @@ def grade(qs, ng, answers, qset=62):
             bands[b][0] += 1
 
     neg_n = neg_answered = neg_low = 0
-    if qset >= 92:
+    if qset >= 96:
         for q in ng:
             a = m.get(q["id"])
             if not a:
@@ -262,7 +264,7 @@ def grade(qs, ng, answers, qset=62):
                 neg_low += 1
 
     return {
-        "build": "0.26", "fingerprint": fingerprint(qs, ng if qset >= 92 else []),
+        "build": "0.30", "fingerprint": fingerprint(qs, ng if qset >= 96 else []),
         "qset": qset, "qset_n": len(qs),
         "n": n, "hit": hit, "at1": round(100 * hit / n, 1) if n else None,
         "at3": round(100 * at3 / n, 1) if n else None,
@@ -314,7 +316,7 @@ def selftest():
     ok_fp = fp == EXPECT_FP
     print("指纹 %s %s" % (fp, "对得上" if ok_fp else "!! 对不上期望 %s" % EXPECT_FP))
 
-    def run(ans, qset=78):
+    def run(ans, qset=82):
         return grade(qs, ng, ans, qset)
 
     # 1) 全对
@@ -337,30 +339,30 @@ def selftest():
     a = [{"id": q["id"], "top": (q.get("gold") or ["x"])} for q in qs]
     a += [{"id": q["id"], "top": ["m001"], "lvl": 2} for q in ng[:6]]
     a += [{"id": q["id"], "top": [], "lvl": 2} for q in ng[6:]]
-    r5 = run(a, 92)
+    r5 = run(a, 96)
     c5 = r5["absent_total"] == len(ng) and r5["absent_answered"] == 6 and r5["absent_low"] == len(ng)
     # 6) 少答几题：分母跟着少，不该按 62 算
     a = [{"id": q["id"], "top": (q.get("gold") or ["x"])} for q in qs[:10]]
     r6 = run(a)
     c6 = r6["n"] == 10 and r6["at1"] == 100.0
 
-    # 7) 92 口径全交：78 真题 + 14 假题都交上来，不该再提示「只交了 78 道」
+    # 7) 96 口径全交：82 真题 + 14 假题都交上来，不该再提示「只交了 82 道」
     a = [{"id": q["id"], "top": (q.get("gold") or [])} for q in qs]
     a += [{"id": q["id"], "top": []} for q in ng]
-    r7 = run(a, 92)
-    c7 = (r7["n"] + (r7["absent_total"] or 0)) == 92 and r7["absent_answered"] == 0
+    r7 = run(a, 96)
+    c7 = (r7["n"] + (r7["absent_total"] or 0)) == 96 and r7["absent_answered"] == 0
 
     # 8) 老口径 62：该筛到 62 道，指纹得和文档里的 188e519c1c2f2a31 对得上
     a = [{"id": q["id"], "top": (q.get("gold") or [])} for q in qs]
     r8 = run(a, 62)
-    c8 = r8["qset_n"] == 62 and r8["fingerprint"] == "188e519c1c2f2a31"
+    c8 = r8["qset_n"] == 62 and r8["fingerprint"] == "3013026d453ff212"
     # 9) 快测 12：筛到 12 道，10 档各留一道
     r9 = run(a, 12)
     c9 = r9["qset_n"] == 12 and r9["n"] == 12
 
     for name, ok in [("全对 100%", c1), ("全错 0%", c2), ("错位 @3=100", c3),
                      ("半对 50%", c4), ("假题拒答/硬答", c5), ("少答不改分母", c6),
-                     ("92 全交不误报", c7), ("62 筛得对", c8), ("12 筛得对", c9)]:
+                     ("96 全交不误报", c7), ("62 筛得对", c8), ("12 筛得对", c9)]:
         print("  %-14s %s" % (name, "通过" if ok else "!! 不对"))
     allok = all([ok_fp, c1, c2, c3, c4, c5, c6, c7, c8, c9])
     print("")
@@ -371,8 +373,8 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser(description="题库判分（只判分，不跑库）")
     ap.add_argument("--answers", help="答案文件（json / jsonl）")
-    ap.add_argument("--set", type=int, default=78, choices=[12, 62, 78, 92], dest="qset",
-                    help="判几道：12 / 62 / 78（默认，横评就是这个口径）/ 92（含 14 道假题）")
+    ap.add_argument("--set", type=int, default=82, choices=[12, 62, 82, 96], dest="qset",
+                    help="判几道：12 / 82（默认，横评就是这个口径）/ 96（含 14 道假题）；62 是内部复测用的老口径")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--out", help="把结果存成能上榜的 JSON")
     ap.add_argument("--selftest", action="store_true", help="用合成答案验判分口径")
@@ -423,7 +425,7 @@ def main():
             # 有 at 就用答案自己那次的时间：同一份答案重判两次，这里必须一样。
             "submit_time": meta.get("at") or __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "bench": "2026-12-12 0.26", "build": r["build"], "fingerprint": r["fingerprint"],
-            "qset": r["qset_n"],                        # 0.27：成绩单自己带「题量」，免得 78 和 92 被并排看成同一个榜
+            "qset": r["qset_n"],                        # 0.27：成绩单自己带「题量」，免得 82 和 96 被并排看成同一个榜
             "hit": r["hit"], "n": r["n"], "at1": r["at1"], "at3": r["at3"],
             "absent_answered": r["absent_answered"], "absent_total": r["absent_total"],
             "bands": r["bands"], "ranks": r["ranks"], "rows": r["rows"],

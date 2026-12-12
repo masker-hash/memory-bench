@@ -451,11 +451,11 @@ var SECTIONS = [
   "how": "把整个库的时间整体推后一两年，看分数怎么变、哪些条目先老掉。"
  },
  {
-  "title": "题目体检：78 道里哪几道真在考人",
+  "title": "题目体检：82 道里哪几道真在考人",
   "how": "统计每道题在你库里有多少系统答对，太容易的题说明没有区分力。"
  },
  {
-  "title": "检验过程，和 92 道题的逐题账",
+  "title": "检验过程，和 96 道题的逐题账",
   "how": "逐题列出每道题的答案排第几，用来复查哪几道是蒙对的。"
  }
 ];
@@ -726,7 +726,7 @@ function openHist(i){
 
 /* ---------- 分项成绩图表 ---------- */
 var LEGACYBAND={F:'fact',A:'alias',H:'hard',S:'superseded',P:'pref',E:'event',T:'time',M:'multi'};
-var QID2BAND={"F01":"fact","F02":"fact","F03":"fact","F04":"fact","F05":"fact","F06":"fact","F07":"fact","F08":"fact","A01":"alias","A02":"alias","A03":"alias","A04":"alias","A05":"alias","A06":"alias","A07":"alias","A08":"alias","H01":"hard","H02":"hard","H03":"hard","H04":"hard","H05":"hard","H06":"hard","H07":"hard","H08":"hard","S01":"superseded","S02":"superseded","S03":"superseded","S04":"superseded","S05":"superseded","S06":"superseded","S07":"superseded","S08":"superseded","S09":"superseded","S10":"superseded","P01":"pref","P02":"pref","P03":"pref","P04":"pref","P05":"pref","P06":"pref","P07":"pref","P08":"pref","E01":"event","E02":"event","E03":"event","E04":"event","E05":"event","E06":"event","E07":"event","E08":"event","T01":"time","T02":"time","T03":"time","T04":"time","T05":"time","T06":"time","T07":"time","T08":"time","M01":"multi","M02":"multi","M03":"multi","M04":"multi","LD01":"longdoc","LD02":"longdoc","LD03":"longdoc","LD04":"longdoc","M05":"multi","M06":"multi","M07":"multi","M08":"multi","C01":"multi","C02":"multi","EX01":"superseded","EX02":"superseded","CF01":"conflict","CF02":"conflict","T09":"time","T10":"time","N01":"absent","N02":"absent","N03":"absent","N04":"absent","N05":"absent","N06":"absent","N07":"absent","N08":"absent","N09":"absent","N10":"absent","N11":"absent","N12":"absent","N13":"absent","N14":"absent"};
+var QID2BAND={"A01":"alias","A02":"alias","A03":"alias","A04":"alias","A05":"alias","A06":"alias","A07":"alias","A08":"alias","C02":"count","CF01":"conflict","CF02":"conflict","CF03":"conflict","CF04":"conflict","E01":"event","E03":"event","E04":"event","E06":"event","E07":"event","EX01":"expire","EX02":"expire","F02":"fact","F04":"fact","F05":"fact","F07":"fact","H01":"hard","H02":"hard","H03":"hard","H04":"hard","H07":"hard","H08":"hard","HO03":"fact","HO04":"fact","HO06":"pref","HO07":"pref","HO08":"event","HO10":"fact","HO11":"hard","HO12":"hard","HO14":"pref","HO15":"event","HO17":"event","HO18":"fact","HO19":"pref","HO23":"multi","HO24":"multi","HO26":"count","LD01":"longdoc","LD02":"longdoc","LD03":"longdoc","LD04":"longdoc","LD05":"longdoc","LD06":"longdoc","M01":"multi","M02":"multi","M03":"multi","M05":"multi","M06":"multi","M08":"multi","P01":"pref","P03":"pref","P05":"pref","P08":"pref","S01":"superseded","S02":"superseded","S03":"superseded","S04":"superseded","S05":"superseded","S06":"superseded","S07":"superseded","S08":"superseded","S09":"superseded","S10":"superseded","T01":"time","T02":"time","T03":"time","T04":"time","T05":"time","T06":"time","T07":"time","T08":"time","T09":"time","T10":"time"};
 var BANDORDER=['fact','alias','hard','superseded','pref','event','time','multi','longdoc','conflict'];
 var BANDNAME={fact:'直接事实',alias:'换个说法',hard:'要推理',superseded:'已被更新',pref:'个人偏好',
   event:'过往事件',time:'时间指认',multi:'跨条聚合',longdoc:'长文取细节',count:'计数与排除',
@@ -815,7 +815,7 @@ function bandHTML(ranks, mt){
     return '<button class="hrow" type="button" data-h="'+i+'">'
       +'<span class="hd">'+fmtTs(h.ts)+'</span>'
       +'<span class="hr">'+(h.rate!=null?Number(h.rate).toFixed(1)+'%':'—')+'</span>'
-      +'<span class="hn">'+(h.n?(h.n>78?('78 真 + '+(h.n-78)+' 假'):(h.n+' 题')):'')+'</span><span class="hgo">›</span></button>';
+      +'<span class="hn">'+(h.n?(h.n>82?('82 真 + '+(h.n-82)+' 假'):(h.n+' 题')):'')+'</span><span class="hgo">›</span></button>';
   }).join('');
   Array.prototype.forEach.call(box.querySelectorAll('.hrow'),function(el){
     el.addEventListener('click',function(){ openHist(+el.dataset.h); });
