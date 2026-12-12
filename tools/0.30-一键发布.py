@@ -11,6 +11,7 @@ import json
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -32,8 +33,8 @@ def sh(args, mask=None):
     return r.returncode, out
 
 
-def api(path, token, payload=None, method="GET", raw=None, ctype=None):
-    url = "https://api.github.com" + path
+def api(path, token, payload=None, method="GET", raw=None, ctype=None, host="https://api.github.com"):
+    url = host + path
     data = None
     headers = {"Authorization": "token " + token, "User-Agent": "bench-release",
                "Accept": "application/vnd.github+json"}
@@ -100,16 +101,24 @@ def main():
     print("=== 4/5 建 Release ===")
     try:
         rel = api("/repos/%s/releases" % REPO, token, {
-            "tag_name": TAG, "name": title, "body": text, "draft": False, "prerelease": False})
+            "tag_name": TAG, "name": title, "body": text, "draft": False, "prerelease": False},
+            method="POST")
     except urllib.error.HTTPError as e:
-        print("建 Release 失败：%s %s" % (e.code, e.read().decode()[:300]))
-        return 1
+        if e.code == 422:   # 这个 tag 已经有 Release 了，接着往下传附件
+            print("这个 tag 已经有 Release，读出来继续：")
+            rel = api("/repos/%s/releases/tags/%s" % (REPO, TAG), token)
+        else:
+            print("建 Release 失败：%s %s" % (e.code, e.read().decode()[:300]))
+            return 1
     print("Release：%s" % rel.get("html_url"))
     rid = rel["id"]
 
     print("=== 5/5 传 zip ===")
-    up = api("/repos/%s/releases/%s/assets?name=%s" % (REPO, rid, ZIP.name), token,
-             raw=ZIP.read_bytes(), method="POST", ctype="application/zip")
+    # 附件名用纯 ASCII：中文名到 GitHub 会被吃掉大半（实测「记忆库评测题库-0.30.zip」变成「-0.30.zip」）
+    name = urllib.parse.quote("memory-bench-0.30.zip")
+    up = api("/repos/%s/releases/%s/assets?name=%s" % (REPO, rid, name), token,
+             raw=ZIP.read_bytes(), method="POST", ctype="application/zip",
+             host="https://uploads.github.com")
     print("附件：%s（%d 字节）" % (up.get("browser_download_url"), up.get("size", 0)))
     print("\n发完了。剩下开公开榜、把链接贴出去这两件是人来做。")
     return 0
