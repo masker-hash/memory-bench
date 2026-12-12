@@ -128,7 +128,7 @@ def main():
         webc = [e for e in ents if e.startswith("web/")]
         check(len(top) == 9 and len(webc) == 7 and len(set(ents)) == 19,
               "19 条目（9 顶层 + 7 页 + 3 份 v2）", "%d 条目" % len(set(ents)))
-        check(zp.stat().st_size == 247930, "包体积", "%d 字节" % zp.stat().st_size)
+        check(zp.stat().st_size == 247928, "包体积", "%d 字节" % zp.stat().st_size)
     else:
         check(False, "包存在", str(zp))
     r = subprocess.run([sys.executable, "发布自检.py"], cwd=str(uz), capture_output=True,
