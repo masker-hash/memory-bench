@@ -279,7 +279,7 @@ def evaluate(rank_fn, corpus, questions, k=5, top_show=0):
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:3], 'gold': golds})
+                     'top': ids[:5], 'gold': golds})
     return rows, lat
 
 
@@ -460,7 +460,7 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:3], 'gold': q['gold']})
+                     'top': ids[:5], 'gold': q['gold']})
     # 假题：库里根本没有的信息。
     # 2026-12-12（0.30）：这一维的判法必须跟接口一起说清 ——
     #   search 档：只记「给没给条目」。search 天生返回前 k 条，给条目是接口性质，不是答错；
@@ -481,7 +481,7 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
         lat.append((time.perf_counter() - t) * 1000)
         ids = [back.get(x, x) for x in ids][:k]
         rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'], 'mode': 'search',
-                     'rank': 99, 'top': ids[:3], 'gold': []})
+                     'rank': 99, 'top': ids[:5], 'gold': []})
     return rows, lat
 
 
@@ -528,7 +528,7 @@ def external_backend(answers, questions, k):
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:3], 'gold': q['gold']})
+                     'top': ids[:5], 'gold': q['gold']})
         lat.append(0.0)
     missing = [q['id'] for q in questions if q['id'] not in answers]
     if missing:
@@ -591,7 +591,7 @@ def cmd_backend(cmd, questions, k):
             if g in ids:
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
-                     'top': ids[:3], 'gold': q['gold']})
+                     'top': ids[:5], 'gold': q['gold']})
     return rows, lat
 
 
