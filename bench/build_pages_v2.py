@@ -47,7 +47,7 @@ JS = r"""<script id="tgtjs">
 /* ===== 横评：默认只跟 标准线 比；可加内置系统，也可粘 GitHub 地址读别人的成绩单；最多 5 个 ===== */
 const MAXT = 5, LSKEY = 'memorybench_targets_v1';
 const CUSTOM = {};
-let TARGETS = ['国产嵌入模型'];
+let TARGETS = ['sys1'];
 try {
   const s = JSON.parse(localStorage.getItem(LSKEY) || '[]');
   if (Array.isArray(s)) {
@@ -106,7 +106,7 @@ function renderTgt(){
     if (!s) return;
     const d = me ? (me.rate - s.at1) : null;
     const dTxt = d === null ? '—' : (d >= 0 ? '+' : '') + Number(d).toFixed(1) + ' 个百分点';
-    rows += '<tr><td>' + s.name + (k === '国产嵌入模型' ? '<div class="note" style="margin:2px 0 0">标准线</div>' : '') +
+    rows += '<tr><td>' + s.name + (k === 'sys1' ? '<div class="note" style="margin:2px 0 0">标准线</div>' : '') +
             (s.gh ? '<div class="note" style="margin:2px 0 0">' + s.gh + '</div>' : '') +
             '</td><td class="num">' + s.at1 + '%</td><td class="num">' + dTxt + '</td><td class="num">' +
             (s.hard || '—') + '</td></tr>';
@@ -158,8 +158,8 @@ html = re.sub(r'const DATA = \{.*?\};\n', 'const DATA = ' + DJ + ';\n', html, co
 html = patch(html, [
     ("这 82 条语料灌进你的库", "这 116 条语料灌进你的库"),
     ("下载 82 条语料（要先灌进你的库）", "下载 116 条语料（要先灌进你的库）"),
-    ("<b>79.2%</b>（48 道真题里第一名命中 38 道，国产嵌入模型3-Embedding-0.6B 本机跑）",
-     "<b>83.3%</b>（48 道真题里第一名命中 40 道，国产嵌入模型3-Embedding-0.6B 本机跑）"),
+    ("<b>79.2%</b>（48 道真题里第一名命中 38 道，Sys13-Embedding-0.6B 本机跑）",
+     "<b>83.3%</b>（48 道真题里第一名命中 40 道，Sys13-Embedding-0.6B 本机跑）"),
     ("说明 + 82 条语料 + 60 道题", "说明 + 116 条语料 + 60 道题"),
     ("AGENT.md + 82 条语料 + 60 道题", "AGENT.md + 116 条语料 + 60 道题"),
     ("七个系统跑同一套题：<b>56.2% 到 83.3%</b>，标准线 79.2%。其中有四对互相<b>分不出高下</b>。",

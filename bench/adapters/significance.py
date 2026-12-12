@@ -15,8 +15,8 @@ correct = {}
 for name, rows in detail.items():
     correct[name] = {r["id"]: r["rank"] == 1 for r in rows}
 
-r = json.load(open(r"F:\Temp\dsh-root\国外某库\国外某库_result.json", encoding="utf-8"))
-correct["国外某库"] = {x["id"]: x["rank"] == 1 for x in r["rows"]}
+r = json.load(open(r"F:\Temp\dsh-root\sys2\sys2_result.json", encoding="utf-8"))
+correct["Sys2"] = {x["id"]: x["rank"] == 1 for x in r["rows"]}
 
 r = json.load(open(r"F:\Temp\dsh-root\dshbench\ltm_result.json", encoding="utf-8"))
 correct["dsh-ltm"] = {x["id"]: x["rank"] == 1 for x in r["rows"]}
@@ -58,9 +58,9 @@ print("\n配对 McNemar（精确二项，双侧）")
 print(f"{'A vs B':<28}{'A对B错':>8}{'A错B对':>8}{'差':>5}{'p':>9}  结论")
 print("-" * 78)
 pairs = [
-    ("国外某库", "lex"),
-    ("国外某库", "dsh-ltm"),
-    ("国外某库", "engine-kw"),
+    ("Sys2", "lex"),
+    ("Sys2", "dsh-ltm"),
+    ("Sys2", "engine-kw"),
     ("lex", "dsh-ltm"),
     ("lex", "engine-kw"),
     ("dsh-ltm", "engine-kw"),

@@ -3,7 +3,7 @@
 
 用法：
   python band_v2.py            # 只有词面两个基线的分档
-  python band_v2.py --国产嵌入模型     # 再加 国产嵌入模型 的分档与假题打分
+  python band_v2.py --sys1     # 再加 Sys1 的分档与假题打分
 """
 import argparse, json, os, sys, time
 
@@ -31,7 +31,7 @@ def bands(rows, tag):
 
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--国产嵌入模型", action="store_true")
+ap.add_argument("--sys1", action="store_true")
 a = ap.parse_args()
 
 data = {n: load(n) for n in ("v1", "v2")}
@@ -44,10 +44,10 @@ for n in ("v1", "v2"):
         rows, _ = R.evaluate(lambda q, f=fn: f(q), corpus, qs, k=5)
         bands(rows, tag)
 
-if a.国产嵌入模型:
+if a.sys1:
     import torch, torch.nn.functional as F
     from transformers import AutoTokenizer, AutoModel
-    M = r"F:\AI-WORK\记忆库\models\国产嵌入模型3-emb-0.6b"
+    M = r"F:\AI-WORK\记忆库\models\sys13-emb-0.6b"
     tok = AutoTokenizer.from_pretrained(M, padding_side="left")
     model = AutoModel.from_pretrained(M, dtype=torch.float32).eval()
     torch.set_num_threads(os.cpu_count() or 4)
@@ -72,8 +72,8 @@ if a.国产嵌入模型:
             ids = [corpus[j]["id"] for j in sim[i].argsort(descending=True)[:5].tolist()]
             rows.append({"id": q["id"], "band": q["band"],
                          "rank": min([ids.index(g) + 1 for g in q["gold"] if g in ids], default=99)})
-        print(f"\n[{n}] 国产嵌入模型3-Embedding-0.6B")
-        bands(rows, "国产嵌入模型")
+        print(f"\n[{n}] Sys13-Embedding-0.6B")
+        bands(rows, "sys1")
         pos = sorted(float(sim[i].max()) for i in range(len(qs)))
         ng = sorted(float(sneg[k].max()) for k in range(len(neg)))
         print(f"  真题最高分 {pos[0]:.3f}–{pos[-1]:.3f}（中位 {pos[len(pos)//2]:.3f}）")

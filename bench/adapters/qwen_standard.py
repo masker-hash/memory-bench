@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""标准线：国产嵌入模型3-Embedding-0.6B 在这套 60 题上的表现。
+"""标准线：Sys13-Embedding-0.6B 在这套 60 题上的表现。
 
 它的作用不是"当选手"，是当**合格线 + 题目体检**：
-  - 连 国产嵌入模型 都检索不到的题，多半是题目本身有问题（问法太刁、金标不在语料里、或文字重合太少）
-  - 国产嵌入模型 的分数区间，给别人的系统一个"到什么程度算正常"的参照
+  - 连 Sys1 都检索不到的题，多半是题目本身有问题（问法太刁、金标不在语料里、或文字重合太少）
+  - Sys1 的分数区间，给别人的系统一个"到什么程度算正常"的参照
 """
 import os, sys, json, time
 os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
@@ -14,9 +14,9 @@ import torch.nn.functional as F
 from transformers import AutoTokenizer, AutoModel
 import run_bench as R
 
-MODEL = r"F:\AI-WORK\记忆库\models\国产嵌入模型3-emb-0.6b"
+MODEL = r"F:\AI-WORK\记忆库\models\sys13-emb-0.6b"
 BENCH = r"F:\AI-WORK\记忆库\题库-外挂\bench"
-OUT = r"F:\AI-WORK\记忆库\题库-外挂\bench\results\国产嵌入模型_standard.json"
+OUT = r"F:\AI-WORK\记忆库\题库-外挂\bench\results\sys1_standard.json"
 
 TASK = "Given a user question about their personal life, retrieve the memory passage that answers it"
 
@@ -36,7 +36,7 @@ def encode(texts, batch=8):
     for i in range(0, len(texts), batch):
         chunk = texts[i:i + batch]
         inp = tok(chunk, padding=True, truncation=True, max_length=256, return_tensors="pt")
-        h = model(**inp).last_hidden_state[:, -1]          # 国产嵌入模型3 用最后一个 token 做句向量
+        h = model(**inp).last_hidden_state[:, -1]          # Sys13 用最后一个 token 做句向量
         out.append(F.normalize(h, p=2, dim=1))
         print(f"  {i + len(chunk)}/{len(texts)}", end="\r", flush=True)
     print()
@@ -71,13 +71,13 @@ for k, q in enumerate(pos):
 
 n = len(rows)
 h = lambda k: sum(1 for x in rows if x["rank"] <= k)
-print(f"\n[标准线 国产嵌入模型3-Embedding-0.6B] @1={h(1)}/{n}={100*h(1)/n:.1f}%  @3={100*h(3)/n:.1f}%  @5={100*h(5)/n:.1f}%")
+print(f"\n[标准线 Sys13-Embedding-0.6B] @1={h(1)}/{n}={100*h(1)/n:.1f}%  @3={100*h(3)/n:.1f}%  @5={100*h(5)/n:.1f}%")
 for b in ["fact", "alias", "hard", "superseded", "pref", "event"]:
     s = [x for x in rows if x["band"] == b]
     print(f"  {b:11s} {sum(1 for x in s if x['rank']==1)}/{len(s)}")
 
 miss = [x for x in rows if x["rank"] > 1]
-print(f"\n连 国产嵌入模型 都挂的题（{len(miss)} 条，疑似题目本身有问题）：")
+print(f"\n连 Sys1 都挂的题（{len(miss)} 条，疑似题目本身有问题）：")
 for x in miss:
     print(f"  {x['id']} {x['band']:10s} rank={x['rank']:2d} score={x['score']:.3f} 「{x['q']}」")
 
@@ -88,7 +88,7 @@ print(f"负样本 top1 分：{min(neg_s):.3f}–{max(neg_s):.3f}（均 {sum(neg_
 sep = sum(1 for s in neg_s if s < min(pos_s))
 print(f"负样本落在正样本最低分以下的：{sep}/{len(neg_s)}")
 
-json.dump({"model": "国产嵌入模型/国产嵌入模型3-Embedding-0.6B", "rows": rows,
+json.dump({"model": "Sys1/Sys13-Embedding-0.6B", "rows": rows,
            "neg": [{"id": neg[k]["id"], "score": round(neg_s[k], 3)} for k in range(len(neg))],
            "at": time.strftime("%Y-%m-%d %H:%M")},
           open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

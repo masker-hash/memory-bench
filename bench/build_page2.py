@@ -24,26 +24,26 @@ pos = jl(os.path.join(BENCH, "questions.jsonl"))
 neg = jl(os.path.join(BENCH, "questions_absent.jsonl"))
 
 bench = json.load(open(os.path.join(RES, "bench.json"), encoding="utf-8"))
-国外某库 = {x["id"]: x for x in json.load(open(r"F:\Temp\dsh-root\国外某库\国外某库_result.json", encoding="utf-8"))["rows"]}
+sys2 = {x["id"]: x for x in json.load(open(r"F:\Temp\dsh-root\sys2\sys2_result.json", encoding="utf-8"))["rows"]}
 ltm = {x["id"]: x for x in json.load(open(r"F:\Temp\dsh-root\dshbench\ltm_result.json", encoding="utf-8"))["rows"]}
 eng = {x["id"]: x for x in json.load(open(r"F:\Temp\dsh-root\eng\engine_kw.json", encoding="utf-8"))["C"]}
 
-qpath = os.path.join(RES, "国产嵌入模型_standard.json")
-国产嵌入模型 = json.load(open(qpath, encoding="utf-8")) if os.path.exists(qpath) else None
-qw = {x["id"]: x for x in 国产嵌入模型["rows"]} if 国产嵌入模型 else {}
+qpath = os.path.join(RES, "sys1_standard.json")
+sys1 = json.load(open(qpath, encoding="utf-8")) if os.path.exists(qpath) else None
+qw = {x["id"]: x for x in sys1["rows"]} if sys1 else {}
 
-ranks = {"lex": {}, "vec": {}, "hybrid": {}, "国外某库": {}, "ltm": {}, "engine": {}, "国产嵌入模型": {}}
+ranks = {"lex": {}, "vec": {}, "hybrid": {}, "sys2": {}, "ltm": {}, "engine": {}, "sys1": {}}
 for sysname, rows in bench["detail"].items():
     for r in rows:
         ranks[sysname][r["id"]] = r["rank"]
-for k, v in 国外某库.items():
-    ranks["国外某库"][k] = v["rank"]
+for k, v in sys2.items():
+    ranks["sys2"][k] = v["rank"]
 for k, v in ltm.items():
     ranks["ltm"][k] = v["rank"]
 for k, v in eng.items():
     ranks["engine"][k] = v["rank"]
 for k, v in qw.items():
-    ranks["国产嵌入模型"][k] = v["rank"]
+    ranks["sys1"][k] = v["rank"]
 
 questions = []
 for q in pos:
@@ -63,10 +63,10 @@ def at(k):
 
 
 SYSTEMS = [
-    {"key": "国产嵌入模型", "name": "标准线 · 国产嵌入模型3-Embedding-0.6B", "hard": "12/12",
+    {"key": "sys1", "name": "标准线 · Sys13-Embedding-0.6B", "hard": "12/12",
      "note": "阿里通义开源的嵌入模型，本机跑，不连服务器。它不拒答（只要问题就返回 5 条），但分数完全可分：假题最高 0.469，真题最低 0.495，加一条阈值就能全拒。它的定位是合格线，不是冠军。", "std": True},
-    {"key": "国外某库", "name": "国外某库", "hard": "12/12",
-     "note": "国外某库ai 2.2.1，关掉了默认的 LLM 抽取（infer=False），这样一条语料还是一条记忆、标准答案不会错位。代价：测的是它的向量层，不是它开箱的样子。实测把阈值设到 0.51，假题 12 道全拒、真题一道不掉。"},
+    {"key": "sys2", "name": "Sys2", "hard": "12/12",
+     "note": "sys2ai 2.2.1，关掉了默认的 LLM 抽取（infer=False），这样一条语料还是一条记忆、标准答案不会错位。代价：测的是它的向量层，不是它开箱的样子。实测把阈值设到 0.51，假题 12 道全拒、真题一道不掉。"},
     {"key": "lex", "name": "内置基线 · 关键词", "hard": "12/12",
      "note": "纯字面匹配（BM25 变体），中文不分词，按字和二元组算。代表「最土但最稳」那一类做法。它对假题也照样返回 5 条，只是分数偏低（假题 5.4，真题 14.3）。"},
     {"key": "vec", "name": "内置基线 · 假向量", "hard": "12/12",
@@ -78,12 +78,12 @@ SYSTEMS = [
 ]
 
 sig = [
-    ("国外某库", "关键词基线", 5, 3, 0.727),
-    ("国外某库", "dsh-ltm", 8, 2, 0.109),
+    ("Sys2", "关键词基线", 5, 3, 0.727),
+    ("Sys2", "dsh-ltm", 8, 2, 0.109),
     ("关键词基线", "dsh-ltm", 4, 0, 0.125),
     ("dsh-ltm", "记忆星云", 10, 3, 0.092),
     ("关键词基线", "记忆星云", 14, 3, 0.013),
-    ("国外某库", "记忆星云", 16, 3, 0.004),
+    ("Sys2", "记忆星云", 16, 3, 0.004),
 ]
 
 DATA = {

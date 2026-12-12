@@ -184,7 +184,7 @@ code{background:#f2f1ec;padding:1px 6px;border-radius:5px;font-size:13px}
 <div class="step" id="step4" style="display:none">
 <div class="qq">② 你不需要测，先知道合格线在哪</div>
 <div class="kv" style="margin-top:8px">
-  <div>合格线</div><div><b>79.2%</b>（48 道真题里第一名命中 38 道，国产嵌入模型3-Embedding-0.6B 本机跑）</div>
+  <div>合格线</div><div><b>79.2%</b>（48 道真题里第一名命中 38 道，Sys13-Embedding-0.6B 本机跑）</div>
   <div>及格线以下</div><div>说明检索这一层还没做对，先修检索，别急着加功能</div>
   <div>及格线上 4 道题内</div><div>统计上和合格线分不出差别，别拿这个说“更强”</div>
   <div>会不会编</div><div>12 道假题里它仍然给答案的数量；这一项比准确率更要紧</div>
@@ -209,7 +209,7 @@ code{background:#f2f1ec;padding:1px 6px;border-radius:5px;font-size:13px}
 <h2>二、别人跑出来多少</h2>
 <div class="cards">
   <div class="card">
-    <div class="lab">标准线 · 国产嵌入模型3-Embedding-0.6B</div>
+    <div class="lab">标准线 · Sys13-Embedding-0.6B</div>
     <div class="big" id="c1">—</div>
     <div class="note" id="c1n">阿里官方嵌入模型在本地的原始效果。它是「合格线」，不是冠军。</div>
   </div>
@@ -266,7 +266,7 @@ code{background:#f2f1ec;padding:1px 6px;border-radius:5px;font-size:13px}
 <details class="pane">
 <summary><span class="pbtn">60 道题，一道一道看</span></summary>
 <div class="inner">
-<p class="note">每题右边是各系统把它排在第几名。<b>1</b> 表示第一名就对了；<b>99</b> 表示前五名都没找到。带「⚠」的是连标准线 国产嵌入模型 都没一次命中的题——这种题多半是题目本身偏了，看分时要打折。</p>
+<p class="note">每题右边是各系统把它排在第几名。<b>1</b> 表示第一名就对了；<b>99</b> 表示前五名都没找到。带「⚠」的是连标准线 Sys1 都没一次命中的题——这种题多半是题目本身偏了，看分时要打折。</p>
 <div class="btns" id="filters"></div>
 <div id="qlist"></div>
 </div>
@@ -302,13 +302,13 @@ code{background:#f2f1ec;padding:1px 6px;border-radius:5px;font-size:13px}
 <p><b>② 题目偏字面。</b>48 道题里有 43 道和标准答案共享至少一个只出现过 3 次以内的生僻词。也就是说，很多题靠「字面上有没有那个词」就能做对，不一定要真的懂。这是这套题最大的短板。</p>
 <p><b>③ 接口粒度不统一。</b>有的系统吃整句问话，有的系统要吃关键词。同一个插件，整句问是 0 分，把问句切成关键词再问是 56 分——<b>这一个选择的威力，比所有系统之间的差距都大。</b>表里注明了每个系统用的是哪种。</p>
 <p><b>④ 速度不可比。</b>各家库的大小差几十倍，延迟放一起没有意义，所以这张表干脆不列速度。</p>
-<p><b>⑤ 关掉了 国外某库 的默认能力。</b>它默认会让大模型先把原文改写成短事实再入库；那样一条记忆会变成好几条，标准答案的编号就断了。为了能比，这里关掉了那一步。所以 国外某库 这一行的意思是「它的向量层」，不是「它开箱的样子」。</p>
+<p><b>⑤ 关掉了 Sys2 的默认能力。</b>它默认会让大模型先把原文改写成短事实再入库；那样一条记忆会变成好几条，标准答案的编号就断了。为了能比，这里关掉了那一步。所以 Sys2 这一行的意思是「它的向量层」，不是「它开箱的样子」。</p>
 <p>这几条合起来的意思是：<b>这张表能告诉你「谁明显不行」，不能告诉你「谁最强」。</b>想比强弱，需要 250 道以上的题，那是另一个量级的工程量。</p>
 
 <h3>标准线是怎么定的</h3>
-<p>国产嵌入模型3-Embedding-0.6B 是阿里通义开源的嵌入模型，在本机跑，不连任何服务器。用它把这 82 条记忆和 60 道题都变成向量，按相似度取前 5。</p>
+<p>Sys13-Embedding-0.6B 是阿里通义开源的嵌入模型，在本机跑，不连任何服务器。用它把这 82 条记忆和 60 道题都变成向量，按相似度取前 5。</p>
 <p>它的位置是「合格线」：一个正经的记忆库，至少要打到它这个水平；打不到的，说明检索这一层还没做对。反过来，比它高出一两道题，不说明更强——那在误差范围内。</p>
-<p>它同时是「题目体检器」：连 国产嵌入模型 都没一次命中的 10 道题，被标成 ⚠。这些题不是谁的错，是题本身问得太偏，后续应该改写。</p>
+<p>它同时是「题目体检器」：连 Sys1 都没一次命中的 10 道题，被标成 ⚠。这些题不是谁的错，是题本身问得太偏，后续应该改写。</p>
 <p><b>它顺手照出了这套题现在最大的毛病：标准线 79.2%、纯关键词基线 79.2%、假向量基线 79.2%，三个一分不差，都是 38/48。</b>一个 0.6B 的现代语义模型，跟「把中文按字拆开数命中几个」打成平手。原因是 48 道题里 43 道跟标准答案共享了罕见字串（「鼓膜」「军牌」这类），字面撞上就能对，语义理不理解都不影响。也就是说：现在这套题主要奖励「长得像」，不奖励「真的懂」。这既解释了为什么前几名挤在 4 个百分点的窄带里，也说明它只能用来筛掉不行的，不能用来选冠军。要拉开差距，得把题面改成同义改写、不许出现答案里的原词。</p>
 </div>
 </details>
@@ -415,12 +415,12 @@ function renderQ(){
     if(!qs.length) return;
     ql.insertAdjacentHTML('beforeend', bandHead(b, qs.length));
     qs.forEach(q=>{
-      const qw = q.r.国产嵌入模型, mm = q.r.国外某库;
+      const qw = q.r.sys1, mm = q.r.sys2;
       const warn = qw>1 ? ' ⚠' : '';
       const d = document.createElement('div');
       d.className='q';
       d.innerHTML =
-        '<span class="r">国产嵌入模型 <b>'+(qw===99?'前五没中':qw)+'</b> ｜ 国外某库 <b>'+(mm===99?'前五没中':mm)+'</b> ｜ 关键词 <b>'+
+        '<span class="r">Sys1 <b>'+(qw===99?'前五没中':qw)+'</b> ｜ Sys2 <b>'+(mm===99?'前五没中':mm)+'</b> ｜ 关键词 <b>'+
         (q.r.lex===99?'前五没中':q.r.lex)+'</b></span>'+
         '<span class="id">'+q.id+'</span><b>'+q.q+'</b>'+warn+
         '<div class="g">标准答案 '+q.gold.join('、')+' ｜ 判法：它排第 1 名算对</div>'+
@@ -970,7 +970,7 @@ function issueBody(){
     '### 我的成绩',
     '',
     '- 第一名命中：**'+r.hit+' / '+r.n+'（'+r.rate+'%）**',
-    '- 标准线（国产嵌入模型3-Embedding-0.6B）：'+std.at1+'%',
+    '- 标准线（Sys13-Embedding-0.6B）：'+std.at1+'%',
     '- 差：'+(r.diff>=0?'+':'')+Number(r.diff).toFixed(1)+' 个百分点',
     '',
     '### 六档明细',
@@ -1165,7 +1165,7 @@ mnemo 的已知情况：查 `GET /v1/search?q=&k=&scope=&mode=`，写 `POST /v1/
 - 或直接跑仓库里的 `run_bench.py result.jsonl`；
 - 或把文件发给我，我自己拖。
 
-评测器会算：48 题 @1 命中率、12 题拒答数、和标准线（国产嵌入模型3-Embedding-0.6B，79.2%）的差。
+评测器会算：48 题 @1 命中率、12 题拒答数、和标准线（Sys13-Embedding-0.6B，79.2%）的差。
 
 ## 8. 干完回报这几句就够
 

@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""国外某库 (国外某库ai 2.2.1) 在 82 条语料 / 48 题上的同口径跑分。
+"""Sys2 (sys2ai 2.2.1) 在 82 条语料 / 48 题上的同口径跑分。
 
 关键约束（决定了这个数能不能和 mnemo 放同一张表）：
 - infer=False：入库不做 LLM 抽取，一条语料 = 一条记忆，金标 id 不断
 - 嵌入用本地 bge-small-zh-v1.5（和 mnemo 同一个模型，512 维）
-- 只换检索实现：国外某库 的 qdrant 向量检索 + 它的默认打分
+- 只换检索实现：Sys2 的 qdrant 向量检索 + 它的默认打分
 """
 import sys, json, time, os, shutil
 
@@ -16,19 +16,19 @@ import numpy as np
 import torch
 from transformers import AutoTokenizer, AutoModel
 
-import 国外某库.utils.factory as factory
-from 国外某库 import Memory
-from 国外某库.configs.embeddings.base import BaseEmbedderConfig
+import sys2.utils.factory as factory
+from sys2 import Memory
+from sys2.configs.embeddings.base import BaseEmbedderConfig
 
 MODEL_DIR = r"F:\AI-WORK\记忆库\models\bge-small-zh-v1.5"
 _BANK = (sys.argv[1] if len(sys.argv) > 1 else "v1")
 BENCH = (r"F:\AI-WORK\记忆库\题库-外挂\bench" if _BANK == "v1" else os.path.join(r"F:\AI-WORK\记忆库\题库-外挂\bench", _BANK))
-WORK = r"F:\Temp\dsh-root\国外某库"
+WORK = r"F:\Temp\dsh-root\sys2"
 DIM = 512
 
 
 class BgeLocal:
-    """最小可用的 bge 嵌入器，接口对齐 国外某库 EmbeddingBase。"""
+    """最小可用的 bge 嵌入器，接口对齐 sys2 EmbeddingBase。"""
 
     def __init__(self, cfg=None):
         self.config = cfg or BaseEmbedderConfig()
@@ -90,7 +90,7 @@ def main():
 
     m = build_memory()
 
-    # 注：国外某库 OSS 的 add() 不接受 timestamp 参数，无法通过时间戳做对照；
+    # 注：Sys2 OSS 的 add() 不接受 timestamp 参数，无法通过时间戳做对照；
     # 排序层无时间衰减（utils/scoring.py：score = semantic + bm25 + entity）。
     t0 = time.time()
     id2mid = {}
@@ -131,7 +131,7 @@ def main():
     h = lambda k: sum(1 for r in rows if r["rank"] <= k)
     mrr = sum(1 / r["rank"] for r in rows if r["rank"] <= 5) / n
     lat.sort()
-    print(f"\n[国外某库 + bge-small infer=False] @1={h(1)}/{n}={100*h(1)/n:.1f}%  @3={100*h(3)/n:.1f}%  @5={100*h(5)/n:.1f}%  MRR={mrr:.3f}")
+    print(f"\n[Sys2 + bge-small infer=False] @1={h(1)}/{n}={100*h(1)/n:.1f}%  @3={100*h(3)/n:.1f}%  @5={100*h(5)/n:.1f}%  MRR={mrr:.3f}")
     print(f"  平均返回 {sum(r['got'] for r in rows)/n:.1f} 条 | p50={lat[n//2]:.1f}ms  p95={lat[int(n*0.95)]:.1f}ms")
     for b in ["fact", "alias", "hard", "superseded", "pref", "event", "time", "multi"]:
         s = [r for r in rows if r["band"] == b]
@@ -142,9 +142,9 @@ def main():
         if r["rank"] > 1:
             print(f"  {r['id']} {r['band']} rank={r['rank']} top={r['top']}")
 
-    out = os.path.join(WORK, ("国外某库_result.json" if _BANK == "v1"
-                              else "国外某库_result_v2.json" if _BANK == "v2"
-                              else "国外某库_result_%s.json" % _BANK))
+    out = os.path.join(WORK, ("sys2_result.json" if _BANK == "v1"
+                              else "sys2_result_v2.json" if _BANK == "v2"
+                              else "sys2_result_%s.json" % _BANK))
     json.dump({"rows": rows, "add_s": add_s}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("\nDONE ->", out)
 

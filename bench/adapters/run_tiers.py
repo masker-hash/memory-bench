@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """噪声分档跑分：同一套 62 道题，在 118 / 318 / 1118 条语料的池子里各跑一遍。
 
-跑四个东西：关键词基线、假向量基线、两者融合、国产嵌入模型3-Embedding-0.6B（及格线）。
+跑四个东西：关键词基线、假向量基线、两者融合、Sys13-Embedding-0.6B（及格线）。
 同时记每题平均检索耗时（池子越大越慢，这个数本身就是结论的一半）。
 
 用法：
     python run_tiers.py          # 只跑三个免费基线（几秒）
-    python run_tiers.py --国产嵌入模型   # 加上 国产嵌入模型（慢，约 5 到 10 分钟）
+    python run_tiers.py --sys1   # 加上 Sys1（慢，约 5 到 10 分钟）
 """
 import io
 import json
@@ -36,12 +36,12 @@ def rank_of(ids_ranked, gold):
 
 
 def main():
-    use_国产嵌入模型 = "--国产嵌入模型" in sys.argv
+    use_sys1 = "--sys1" in sys.argv
     model = tok = None
-    if use_国产嵌入模型:
+    if use_sys1:
         import torch
         from transformers import AutoModel, AutoTokenizer
-        md = r"F:\AI-WORK\记忆库\models\国产嵌入模型3-emb-0.6b"
+        md = r"F:\AI-WORK\记忆库\models\sys13-emb-0.6b"
         tok = AutoTokenizer.from_pretrained(md, padding_side="left")
         model = AutoModel.from_pretrained(md, torch_dtype=torch.float32).eval()
         torch.set_num_threads(os.cpu_count() or 4)
@@ -87,7 +87,7 @@ def main():
             res[tag] = {"at1": 100.0 * hits / len(qs), "hit": hits, "n": len(qs),
                         "ms": round(ms, 1), "bands": {k: v[0] for k, v in per.items()}}
 
-        if use_国产嵌入模型:
+        if use_sys1:
             t0 = time.time()
             D = enc(docs, batch=8)
             Q = enc([q["q"] for q in qs], batch=8, prefix="Instruct: " + TASK + "\nQuery: ")
@@ -101,12 +101,12 @@ def main():
                 per[q["band"]] = per.get(q["band"], [0, 0])
                 per[q["band"]][1] += 1
                 per[q["band"]][0] += r == 1
-            res["国产嵌入模型"] = {"at1": 100.0 * hits / len(qs), "hit": hits, "n": len(qs),
+            res["sys1"] = {"at1": 100.0 * hits / len(qs), "hit": hits, "n": len(qs),
                            "ms": round(ms_all, 1), "bands": {k2: v2[0] for k2, v2 in per.items()}}
 
         out[tier] = {"label": label, "corpus": len(corpus), **res}
         print("\n%s（%s，%d 条）" % (tier, label, len(corpus)))
-        for tag in ("lex", "vec", "hybrid", "国产嵌入模型"):
+        for tag in ("lex", "vec", "hybrid", "sys1"):
             if tag in res:
                 print("   %-7s @1 %5.1f%%  (%d/%d)  每题 %5.1f ms  time %d/8 multi %d/4" % (
                     tag, res[tag]["at1"], res[tag]["hit"], res[tag]["n"], res[tag]["ms"],

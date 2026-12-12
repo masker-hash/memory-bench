@@ -2,8 +2,8 @@
 """逐题体检：把 62 道题按「五家系统谁对谁错」分成三类，找出送分题、废题和真正有区分力的题。
 
 输入（都已存在，不重跑模型）：
-  results/国产嵌入模型_v2.json                     {题号: 名次}
-  F:\\Temp\\dsh-root\\国外某库\\国外某库_result_v2.json   rows[{id,rank}]
+  results/sys1_v2.json                     {题号: 名次}
+  F:\\Temp\\dsh-root\\sys2\\sys2_result_v2.json   rows[{id,rank}]
   results/mnemo_v2_result.jsonl             {id, top[]}（按 gold 算名次）
   关键词 / 假向量：现场用 run_bench 重算（秒级）
 
@@ -22,11 +22,11 @@ import numpy as np
 
 B = r"F:\AI-WORK\记忆库\题库-外挂\bench"
 V2 = os.path.join(B, "v2")
-EXT = r"F:\Temp\dsh-root\国外某库\国外某库_result_v2.json"
+EXT = r"F:\Temp\dsh-root\sys2\sys2_result_v2.json"
 sys.path.insert(0, B)
 import run_bench as R  # noqa: E402
 
-SYS = ["标准线", "国外某库", "Z.mnemo", "只查字", "乱编号"]
+SYS = ["标准线", "Sys2", "Z.mnemo", "只查字", "乱编号"]
 BAND_CN = {"fact": "直接事实", "alias": "换个说法", "hard": "要推理", "superseded": "已被更新",
            "pref": "个人偏好", "event": "过往事件", "time": "时间指认", "multi": "跨条聚合"}
 
@@ -50,13 +50,13 @@ def main():
 
     ranks = {s: {} for s in SYS}
 
-    # 国产嵌入模型
-    for k, v in json.load(io.open(os.path.join(B, "results", "国产嵌入模型_v2.json"), encoding="utf-8")).items():
+    # Sys1
+    for k, v in json.load(io.open(os.path.join(B, "results", "sys1_v2.json"), encoding="utf-8")).items():
         ranks["标准线"][k] = int(v)
 
-    # 国外某库
+    # Sys2
     for r in json.load(io.open(EXT, encoding="utf-8"))["rows"]:
-        ranks["国外某库"][r["id"]] = int(r["rank"])
+        ranks["Sys2"][r["id"]] = int(r["rank"])
 
     # Z.mnemo
     for r in load(os.path.join(B, "results", "mnemo_v2_result.jsonl")):

@@ -7,7 +7,7 @@ import os
 B = r"F:\AI-WORK\记忆库\题库-外挂\bench"
 P = os.path.join(B, "别人跑出来多少.html")
 RES = os.path.join(B, "results")
-EXT = r"F:\Temp\dsh-root\国外某库"
+EXT = r"F:\Temp\dsh-root\sys2"
 COLS = ["v2", "v2_noise200", "v2_noise1000"]
 HEADS = ["118 条", "318 条", "1118 条"]
 T = json.load(io.open(os.path.join(RES, "tiers.json"), encoding="utf-8"))
@@ -25,8 +25,8 @@ def mnemo_at1(tier):
     return 100.0 * hit / len(QS)
 
 
-def 国外某库_at1(tier):
-    p = os.path.join(EXT, "国外某库_result_v2.json" if tier == "v2" else "国外某库_result_%s.json" % tier)
+def sys2_at1(tier):
+    p = os.path.join(EXT, "sys2_result_v2.json" if tier == "v2" else "sys2_result_%s.json" % tier)
     rows = {r["id"]: r["top"] for r in json.load(io.open(p, encoding="utf-8"))["rows"]}
     hit = sum(1 for q in QS if gold_hit(rows.get(q["id"], []), q["gold"]))
     return 100.0 * hit / len(QS)
@@ -49,18 +49,18 @@ def main():
         s = s[:s.index(head)] + s[s.index(anchor):]
         print("旧的一节已剪掉")
 
-    国产嵌入模型 = [T[c]["国产嵌入模型"]["at1"] for c in COLS]
+    sys1 = [T[c]["sys1"]["at1"] for c in COLS]
     lex = [T[c]["lex"]["at1"] for c in COLS]
     vec = [T[c]["vec"]["at1"] for c in COLS]
-    国外某库 = [国外某库_at1(c) for c in COLS]
+    sys2 = [sys2_at1(c) for c in COLS]
     mnemo = [mnemo_at1(c) for c in COLS]
-    sec = [T[c]["国产嵌入模型"]["ms"] / 1000.0 for c in COLS]
+    sec = [T[c]["sys1"]["ms"] / 1000.0 for c in COLS]
 
     table = ('<table class="cmp" style="margin:10px 0 6px"><thead><tr><th>系统</th>'
              + "".join('<th style="text-align:right">%s</th>' % h for h in HEADS)
              + "</tr></thead><tbody>"
-             + row("标准线（及格线）", 国产嵌入模型)
-             + row("国外某库（国外开源）", 国外某库)
+             + row("标准线（及格线）", sys1)
+             + row("Sys2（国外开源）", sys2)
              + row("Z.mnemo（我做的）", mnemo)
              + row("笨办法一 · 只查字", lex)
              + row("笨办法二 · 乱编号", vec)
@@ -74,13 +74,13 @@ def main():
 </div>
 <p>加的噪声不是乱码，是<b>同话题的近邻记录</b>：老周家的路由器、小许家换洗床单的频率、陈姐家的物业费、阿亮换的手机……主语全是别人，数值和真题的真值故意都不一样，不会凭空造出第二个正确答案。这正是真实记忆库的样子——你说的每件事，周围都堆着一堆长得像的。</p>
 """ + table + """
-<p><b>① 受伤最大的是语义检索。</b>国产嵌入模型 从 %.1f%% 掉到 %.1f%%，一口气掉 %.1f 个百分点；国外某库 掉 %.1f，Z.mnemo 掉 %.1f。而<b>笨办法一（只查字）反而更抗</b>（%.1f → %.1f）——因为噪声里没有真正的答案句，字面命中不怕旁边挤。</p>
-<p><b>② 伤害来自「邻居密度」，不是「总量」。</b>318 到 1118 又多塞了 800 条，国产嵌入模型 一分没掉（%.1f → %.1f），Z.mnemo 掉 %.1f。第一档那 200 条是把每个话题都围了 8 个邻居，后面 800 条只是把同样的事再来一遍。</p>
-<p><b>③ 代价是变慢。</b>国产嵌入模型 每题 %.2f 秒 → %.2f 秒 → %.2f 秒（同一台机器，纯 CPU）。国外某库 和 Z.mnemo 把索引建在本地，到 1118 条还都是几十毫秒级，慢得没那么明显。</p>
+<p><b>① 受伤最大的是语义检索。</b>Sys1 从 %.1f%% 掉到 %.1f%%，一口气掉 %.1f 个百分点；Sys2 掉 %.1f，Z.mnemo 掉 %.1f。而<b>笨办法一（只查字）反而更抗</b>（%.1f → %.1f）——因为噪声里没有真正的答案句，字面命中不怕旁边挤。</p>
+<p><b>② 伤害来自「邻居密度」，不是「总量」。</b>318 到 1118 又多塞了 800 条，Sys1 一分没掉（%.1f → %.1f），Z.mnemo 掉 %.1f。第一档那 200 条是把每个话题都围了 8 个邻居，后面 800 条只是把同样的事再来一遍。</p>
+<p><b>③ 代价是变慢。</b>Sys1 每题 %.2f 秒 → %.2f 秒 → %.2f 秒（同一台机器，纯 CPU）。Sys2 和 Z.mnemo 把索引建在本地，到 1118 条还都是几十毫秒级，慢得没那么明显。</p>
 <p class="note">所以「118 条太小」这个质疑是对的，但它削的是<b>语义那一层</b>，不是字面；而且削得最狠的一刀发生在「同类记录变密」的时候，不是「记录变多」的时候。想让分好看，光扩容没用，得让库分得清「我」和「老周」。</p>
 
-""" % (国产嵌入模型[0], 国产嵌入模型[1], 国产嵌入模型[0] - 国产嵌入模型[1], 国外某库[0] - 国外某库[1], mnemo[0] - mnemo[1],
-       lex[0], lex[2], 国产嵌入模型[1], 国产嵌入模型[2], mnemo[1] - mnemo[2],
+""" % (sys1[0], sys1[1], sys1[0] - sys1[1], sys2[0] - sys2[1], mnemo[0] - mnemo[1],
+       lex[0], lex[2], sys1[1], sys1[2], mnemo[1] - mnemo[2],
        sec[0], sec[1], sec[2])
 
     s = s.replace(anchor, block + anchor)
@@ -91,8 +91,8 @@ def main():
     if old4 in s:
         s = s.replace(old4, new4)
     io.open(P, "w", encoding="utf-8", newline="\n").write(s)
-    print("写好：国产嵌入模型 %s 国外某库 %s mnemo %s" % (
-        [round(v, 1) for v in 国产嵌入模型], [round(v, 1) for v in 国外某库], [round(v, 1) for v in mnemo]))
+    print("写好：sys1 %s sys2 %s mnemo %s" % (
+        [round(v, 1) for v in sys1], [round(v, 1) for v in sys2], [round(v, 1) for v in mnemo]))
 
 
 if __name__ == "__main__":
