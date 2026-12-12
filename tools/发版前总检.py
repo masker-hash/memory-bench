@@ -86,6 +86,14 @@ def main():
     check(bool(seqs) and set(seqs) == {FPSEQ},
           "写入顺序指纹（两轮结果文件 env.corpus_fp 一致）", "、".join(str(x) for x in seqs))
 
+    print("=== 一（续）、题库体检 ===")
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "题库体检.py")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    line = ((r.stdout or "").strip().splitlines() or [""])[-1]
+    ck_line = [x for x in (r.stdout or "").splitlines() if x.startswith("通过 ")]
+    check(r.returncode == 0, "题库体检（编号/答案/分档/语料/假题全过）",
+          ck_line[-1] if ck_line else line)
+
     print("=== 二、脚本 ===")
     r = subprocess.run([sys.executable, "判分.py", "--selftest"], cwd=str(uz if uz.exists() else BENCH),
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
