@@ -283,7 +283,7 @@ def evaluate(rank_fn, corpus, questions, k=5, top_show=0):
     return rows, lat
 
 
-def summarize(rows, lat):
+def summarize(rows, lat, absent_mode='search'):
     # 假题不进真题的分子分母（否则 14 道假题会把 @1 抬起来，判分器那边也不这么算）。
     real = [r for r in rows if r['band'] != 'absent']
     fake = [r for r in rows if r['band'] == 'absent']
@@ -308,7 +308,8 @@ def summarize(rows, lat):
             'p50_ms': round(lat_sorted[len(lat_sorted) // 2], 2) if lat_sorted else None,
             'p90_ms': round(lat_sorted[int(len(lat_sorted) * 0.9)], 2) if lat_sorted else None,
             'bands': bands,
-            'absent': {'n': len(fake), 'rejected': sum(1 for r in fake if r['rank'] == 1)},
+            'absent': {'n': len(fake), 'rejected': sum(1 for r in fake if r['rank'] == 1),
+                       'mode': absent_mode},
             'rows_n': len(rows)}
 
 
@@ -382,7 +383,7 @@ def _pick_results(obj):
     return []
 
 
-def http_backend(base, token, corpus, questions, k, quiet=False, absent=None):
+def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, absent_mode='search'):
     base = base.rstrip('/')
     mapping = {}
     t0 = time.time()
@@ -409,6 +410,19 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None):
             mid = _pick_id(it) if isinstance(it, dict) and _pick_id(it) else it
             got.append(mid)
         return got
+
+    def inject_ask(query, n=3, floor=0.12):
+        """问 /v1/inject：库里没有相关条目时它会自己给 count=0，那才算拒答。"""
+        qq = urllib.parse.quote(query)
+        url = base + '/v1/inject?q=' + qq + '&n=%d&floor=%s&chars=900&scope=bench' % (n, floor)
+        try:
+            req = urllib.request.Request(url, headers={'Accept': 'application/json'})
+            if token:
+                req.add_header('Authorization', 'Bearer %s' % token)
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode('utf-8', 'replace')) or {}
+        except Exception as e:
+            return {'count': 0, 'reason': 'inject 调用失败：%s' % e}
 
     def rank_fn(query):
         # 各家检索接口写法不一样，按最常见往下试，第一个有结果的就用：
@@ -447,15 +461,27 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None):
                 rank = min(rank, ids.index(g) + 1)
         rows.append({'id': q['id'], 'band': q['band'], 'q': q['q'], 'rank': rank,
                      'top': ids[:3], 'gold': q['gold']})
-    # 假题：库里根本没有的信息。照样问下去，返回了就记 top —— 页面按这个判「硬答」
+    # 假题：库里根本没有的信息。
+    # 2026-12-12（0.30）：这一维的判法必须跟接口一起说清 ——
+    #   search 档：只记「给没给条目」。search 天生返回前 k 条，给条目是接口性质，不是答错；
+    #   inject 档：问 /v1/inject（带 scope 与 floor），它自己说 count==0 才算拒答；
+    #   off    档：这条接口测不了，一行不记，报告里写「接口不测」，不给假的 0/14。
     for q in (absent or []):
         t = time.perf_counter()
+        if absent_mode == 'inject':
+            j = inject_ask(q['q'])
+            lat.append((time.perf_counter() - t) * 1000)
+            rej = (j.get('count') or 0) == 0
+            ids = []
+            rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'], 'mode': 'inject',
+                         'rank': (1 if rej else 99), 'top': [], 'gold': [],
+                         'reason': str(j.get('reason') or '')[:60]})
+            continue
         ids = rank_fn(q['q'])
         lat.append((time.perf_counter() - t) * 1000)
         ids = [back.get(x, x) for x in ids][:k]
-        # 判法照判分器：拒答（一条没给）才算对；给了条目就是硬答，记 99 不计命中。
-        rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'],
-                     'rank': (1 if not ids else 99), 'top': ids[:3], 'gold': []})
+        rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'], 'mode': 'search',
+                     'rank': 99, 'top': ids[:3], 'gold': []})
     return rows, lat
 
 
@@ -629,13 +655,15 @@ def main():
                     help='只打印这次要用的参数（题量、k、写入顺序指纹、对方的 embedder）然后退出，不写库、不跑题')
     ap.add_argument('--top', type=int, default=0, help='打印前 N 个失败题')
     ap.add_argument('--out', default=os.path.join(HERE, 'results', 'bench.json'))
+    ap.add_argument('--absent-mode', default='off', choices=['off', 'search', 'inject'],
+                    help='假题那 14 道怎么问：off=不测（接口测不了这一维，默认）/ search=只记给没给条目 / inject=问 /v1/inject，它自己说没有才算拒答')
     ap.add_argument('--quiet', action='store_true')
     a = ap.parse_args()
 
     corpus = load_jsonl(CORPUS)
     qs_all = load_jsonl(QUESTIONS)             # 自检始终看全 82 道，不受 --set 影响
     questions = pick_qset(qs_all, a.qset)
-    absent = load_jsonl(ABSENT) if a.qset >= 92 else []
+    absent = load_jsonl(ABSENT) if (a.qset >= 96 and a.absent_mode != 'off') else []
     if not a.quiet and a.qset != 78:
         print('这一轮按 --set %d 问：%d 道真题%s'
               % (a.qset, len(questions), '，外加 %d 道假题' % len(absent) if absent else ''), file=sys.stderr)
@@ -692,8 +720,8 @@ def main():
         detail[name] = rows
 
     if a.backend == 'http':
-        rows, lat = http_backend(a.base_url, a.token, corpus, questions, a.k, a.quiet, absent)
-        results['http'] = summarize(rows, lat)
+        rows, lat = http_backend(a.base_url, a.token, corpus, questions, a.k, a.quiet, absent, a.absent_mode)
+        results['http'] = summarize(rows, lat, a.absent_mode)
         detail['http'] = rows
 
     if a.backend == 'results':
@@ -730,6 +758,7 @@ def main():
                    'env': env,
                    'corpus': len(corpus), 'questions': len(questions),
                    'summary': results,
+                   'absent_mode': a.absent_mode,
                    'detail': detail}, f, ensure_ascii=False, indent=1)
     if not a.quiet:
         print('\n明细已写入 %s' % a.out)

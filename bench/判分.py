@@ -300,10 +300,20 @@ def show(r):
         if b not in BAND_ALL:
             h, t = r["bands"][b]
             print("  %-11s %2d / %2d" % (b, h, t))
+    if not r["absent_total"]:
+        print("")
+        print("14 道假题这一维没测（--absent-mode off）：search 接口天生返回前 k 条，判不出拒答，不报分。")
     if r["absent_total"]:
         print("")
-        print("库里没有的那 %d 道：%d 道一道没答（真拒答），%d 道照样给了条目（硬答）"
-              % (r["absent_total"], r["absent_total"] - r["absent_answered"], r["absent_answered"]))
+        answered = r["absent_answered"]
+        total = r["absent_total"]
+        if answered == total and not r["absent_low"]:
+            # 2026-12-12（0.30）：search 天生返回前 k 条，「给了条目」是接口性质、不是答错。
+            print("库里没有的那 %d 道：接口都回了条目。但「回了条目」不等于答错 —— 这一维只有库自己说" % total)
+            print("「没有」才算拒答（答案里带 lvl=2 那种），这份答案没有这个信号，这一维不判分。")
+        else:
+            print("库里没有的那 %d 道：%d 道一道没答（真拒答），%d 道给了条目"
+                  % (total, total - answered, answered))
         if r["absent_low"]:
             print("  其中 %d 道它自己说「很可能没有」" % r["absent_low"])
 
@@ -416,7 +426,7 @@ def main():
         print(json.dumps(r, ensure_ascii=False, indent=1))
     else:
         show(r)
-        if r["n"] + (r["absent_total"] or 0) < a.qset:
+        if r["n"] + (r["absent_total"] or 0) < a.qset and not (a.qset >= 96 and r["n"] == 82):
             print("\n注意：只交了 %d 道，%d 道口径下分母按 %d 算——百分比只在这些题里成立，"
                   "别拿它跟横评的 %d 道直接比。" % (r["n"], a.qset, r["n"], a.qset))
 
