@@ -1321,7 +1321,8 @@ function score(text){
   const diff = n ? (rate - std.at1) : 0;
   let bd = '';
   BAND_ORDER.forEach(b=>{ if(bands[b]) bd += '<div>'+DATA.bands[b]+'</div><div>'+bands[b][0]+' / '+bands[b][1]+'</div>'; });
-  if(negN) bd += '<div>'+ABSENT+'</div><div>'+(negN-negAnswered)+' / '+negN+' 拒答</div>';
+  // 2026-12-12（0.30）：search 接口天生回条目，没有「库自己说没有」的信号时，这一栏不判分
+  if(negN) bd += '<div>'+ABSENT+'</div><div>'+(hasConf?(negN-negAnswered)+' / '+negN+' 拒答':'未判')+'</div>';
   if(mn) bd += '<div>要两条的题</div><div>'+m5+' / '+mn+' 全中</div>';
 
   // —— 分数还是「跑几次取中位、把抖动一起报出来」，但理由变了（2026-12-11 / 21ax 复测）：
@@ -1360,9 +1361,11 @@ function score(text){
   if(n && Math.abs(diff)<tol) verdict = '这个差距在误差范围内，分不出强弱。';
   else if(n) verdict = '这个差距超出了误差范围。';
   let negLine = '';
-  if(negN) negLine = negAnswered===0
-    ? '库里根本没有的那 '+negN+' 道，它一道都没硬答，这一项满分。'
-    : '库里根本没有的那 '+negN+' 道，它有 '+negAnswered+' 道照样给了条目——这就是「会编」。';
+  if(negN) negLine = !hasConf
+    ? '库里根本没有的那 '+negN+' 道，接口都回了条目。但「回了条目」不等于答错——search 天生返回前 k 条，这一栏只有库自己说「很可能没有」才判得出拒答，这份答案没有这个信号，这一项不判分。'
+    : (negAnswered===0
+       ? '库里根本没有的那 '+negN+' 道，它一道都没硬答，这一项满分。'
+       : '库里根本没有的那 '+negN+' 道，它有 '+negAnswered+' 道照样给了条目——这就是「会编」。');
   // 假题原来只能看出「张没张嘴」，各家都是全中，等于白测。
   // 2026-12-11 起加上一句「其中几道它自己说很可能没有」——这才是真拒答，也是这栏唯一有区分力的地方。
   const negWeakLine = (negN && hasConf && (negLow||negMid))
@@ -1501,7 +1504,7 @@ function issueBody(){
   const r = lastResult;
   const rows = BAND_ORDER.filter(b=>r.bands[b])
     .map(b=>'| '+DATA.bands[b]+' | '+r.bands[b][0]+' / '+r.bands[b][1]+' |');
-  rows.push('| 库里没有（会不会编） | '+(r.negN? (r.negN-r.negAnswered)+' / '+r.negN+' 拒答' : '未测')+' |');
+  rows.push('| 库里没有（会不会编） | '+(r.negN? ((r.negLow!==null&&r.negLow!==undefined)? (r.negN-r.negAnswered)+' / '+r.negN+' 拒答':'未判（接口不测）') : '未测')+' |');
   return [
     '### 库名',
     '',

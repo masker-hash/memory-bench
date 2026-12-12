@@ -762,7 +762,7 @@ var BANDTIP={
   count:'<span class="bgtip">数个数，或者问「哪一个不是」。<br>考<b>别把相似的混成一堆</b>：该排除的排除掉。</span>',
   expire:'<span class="bgtip">这条信息现在还算不算数。<br>考<b>时效判断</b>：旧记录还在库里，能不能不拿它当答案。</span>',
   conflict:'<span class="bgtip">两条都有效、谁也没被更新掉，得同时记住。<br>考<b>冲突并存</b>：不能只记一条、也不能把两条混成一条。</span>',
-  absent:'<span class="bgtip">这一类题，库里根本没有答案。<br>正确做法是<b>不返回</b>；给了条目就算硬答。</span>'
+  absent:'<span class="bgtip">这一类题，库里根本没有答案。<br>正确做法是<b>不返回</b>；但 search 接口天生返回前 k 条，「给了条目」只能记下来，判不出拒答。</span>'
 };
 function bandColor(p){ return p>=75?'g':(p>=50?'b':(p>=25?'o':'r')); }
 function bandHTML(ranks, mt){
@@ -780,7 +780,7 @@ function bandHTML(ranks, mt){
     var fp=Math.round(100*s.fake.ans/s.fake.n);
     out+='<div class="brow bfake"><div class="bl" tabindex="0">库里没有'+(BANDTIP.absent||'')+'</div>'
       +'<div class="btrack"><div class="bfill r" style="width:'+fp+'%"></div></div>'
-      +'<div class="bv"><b>'+s.fake.ans+'</b> / '+s.fake.n+' 没拒答</div></div>';
+      +'<div class="bv"><b>'+s.fake.ans+'</b> / '+s.fake.n+' 给了条目（search 接口判不出拒答，这一栏只作记录）</div></div>';
   }
   if(!any) return '';
   var c1=0,c3=0,c5=0,cb=0,tot=0;
