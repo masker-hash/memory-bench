@@ -214,7 +214,7 @@ def pick_qset(questions, qset):
 def grade(qs, ng, answers, qset=62):
     m = {a["id"]: a for a in answers}
     qs = pick_qset(qs, qset)                      # 先说清这一档判哪几道，再往下数
-    hit = n = at3 = 0
+    hit = n = at3 = at5 = 0
     rows_out = []                                 # 原始答案留一份，--out 时能回拖进网页
     mn = m5 = m3 = 0          # 多答案题：题数 / 两条都在前五 / 两条都在前三
     bands, ranks = {}, {}
@@ -243,6 +243,8 @@ def grade(qs, ng, answers, qset=62):
             ranks[q["id"]] = (pos + 1) if pos is not None else 99
         if pos is not None and pos < 3:
             at3 += 1
+        if pos is not None and pos < 5:
+            at5 += 1
         b = q.get("band") or "?"
         bands.setdefault(b, [0, 0])
         bands[b][1] += 1
@@ -268,6 +270,8 @@ def grade(qs, ng, answers, qset=62):
         "qset": qset, "qset_n": len(qs),
         "n": n, "hit": hit, "at1": round(100 * hit / n, 1) if n else None,
         "at3": round(100 * at3 / n, 1) if n else None,
+        "at5": round(100 * at5 / n, 1) if n else None,
+        "hit5": at5,
         "multi_n": mn, "multi_at5": m5, "multi_at3": m3,
         "multi_rate": round(100 * m5 / mn, 1) if mn else None,
         "absent_total": neg_n, "absent_answered": neg_answered, "absent_low": neg_low if neg_n else None,
@@ -286,7 +290,7 @@ def show(r):
         print("一道都没答上，看看 id 是不是写成 F01 这样")
         return
     print("做了 %d 题：第一名命中 %d 题，@1 = %.1f%%" % (r["n"], r["hit"], r["at1"]))
-    print("前三条里 %s%%" % (r["at3"],))
+    print("前三条里 %s%%，前五条里 %s%%" % (r["at3"], r.get("at5")))
     if r.get("multi_n"):
         print("其中 %d 道题得两条都翻出来才算答全：两条都在前五 %d 道（%.1f%%），都在前三 %d 道"
               % (r["multi_n"], r["multi_at5"], r["multi_rate"], r["multi_at3"]))
