@@ -185,7 +185,7 @@ h1,h2,h3{letter-spacing:-.01em}
 <ul>
   <li><b>「第一名命中 74.4%」= 问它十件事，第一句就答对七件半。</b>不是"记住了 74% 的内容"，是"十次里有七次多第一下就翻到那一条"。</li>
   <li><b>「前三条 91.5%」= 十件事有九件，答案就在它给的前三条里。</b>翻得到，但要你自己挑一条，体验差一档。</li>
-  <li><b>「假题」这一栏第一次能量了：14 道全给条目，0 道拒答。</b>这版把 `/v1/inject` 的门限那条链跑通了（`count=0` 才算拒答），结果是「它从不拒答」。想靠调分数门槛救，试过——门槛 0.35 时假题只拦下 7 道，真题先误伤 20 道：假题的第一条相似度中位 0.36、真题 0.41，本来就分不开。所以这一栏写 <b>0/14</b>，不写成"判不出"。</li>
+  <li><b>「假题」这一栏我们自己量到了两层：硬拒答 0/14，软信号 8/14。</b>这版把 `/v1/inject` 的门限那条链跑通了（`count=0` 才算拒答），结果是「它从不拒答」。硬拒答是 `/v1/inject` 说 `count==0`（一次都没有）；软信号是检索结果第一条余弦低于 0.515 时标 `lvl=2`「很可能没有」，14 道假题里标出 8 道，代价是 4/82 真题也被标（其中三道答案仍在前两名）。之所以只能做软信号：门槛 0.515 时假题拦 9 道、真题误伤 4 道，再往上抬真题掉得比假题快。</li>
 </ul>
 
 <h2>二、四家实测（0.25 那批 78 道，新口径看横评页）</h2>
@@ -204,7 +204,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <td>93.6%</td>
   <td>2/8</td>
   <td>已被更新 6/12</td>
-  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">硬拒答 0 · 自曝 8</span></td>
+  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">这四家没这个信号</span></td>
 </tr>
 <tr>
   <td><b>国外的某库</b></td>
@@ -212,7 +212,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <td>88.5%</td>
   <td>2/8</td>
   <td>已被更新 5/12</td>
-  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">硬拒答 0 · 自曝 8</span></td>
+  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">这四家没这个信号</span></td>
 </tr>
 <tr>
   <td>只查字<span>笨基线</span></td>
@@ -220,7 +220,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <td>80.8%</td>
   <td>3/8</td>
   <td>时间指认 2/10</td>
-  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">硬拒答 0 · 自曝 8</span></td>
+  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">这四家没这个信号</span></td>
 </tr>
 <tr>
   <td>乱编号<span>笨基线</span></td>
@@ -228,7 +228,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <td>74.4%</td>
   <td>3/8</td>
   <td>时间指认 3/10</td>
-  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">硬拒答 0 · 自曝 8</span></td>
+  <td style="color:var(--sub)">回 14 条<br><span style="font-size:12px">这四家没这个信号</span></td>
 </tr>
 </table>
 <p style="margin:6px 0 0;color:var(--sub);font-size:13.5px">后两行是故意做出来的两条笨办法，用来看地板在哪——纯翻字面、编号乱着来。别拿它们当要买的方案。<b>这张表的数是 0.25 那批 78 道</b>（题库现在 82 道，新数在「别人跑出来多少」页）；<b>假题 14/14 只说明接口都回了条目，不等于它们不会编，这一栏这轮不判</b>。</p>
