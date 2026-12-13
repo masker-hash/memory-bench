@@ -26,7 +26,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "bench" / "_发布"
-RESULTS = ROOT / "bench" / "results" / "v30_k5_fresh_82.json"
+# 默认拿仓库里的 tools/基准数字.json 当标准：bench/results/ 是本地草稿、不进仓库，
+# 换台机器就没有那份文件，拿它当默认基准会「本机过、别人红」。要核某个具体结果文件用 --results。
+RESULTS = None
 
 # 现役五个 + 历史三个（历史指纹允许出现，但只能用来讲「别拿它比」）
 ALLOWED_FP = {

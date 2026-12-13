@@ -697,9 +697,9 @@ def main():
     ap.add_argument('--results', help='--backend results 时：你的结果文件（JSON 或 CSV）')
     ap.add_argument('--cmd', help='--backend cmd 时：每条题跑一次的命令，问句用 {q} 占位')
     ap.add_argument('--k', type=int, default=8)
-    ap.add_argument('--set', type=int, default=90, dest='qset',
+    ap.add_argument('--set', type=int, default=100, dest='qset',
                     help='问几道：12 快测 / 62 老口径（内部复测）/ 82 真题 / 96 连 14 道假题一起问；'
-                         '默认 90（现役）。也可以是正好等于题库题数的值，补题试跑用。')
+                         '默认 100（现役）。也可以是正好等于题库题数的值，补题试跑用。')
     ap.add_argument('--questions', default=None,
                     help='换一份题库文件来跑（默认 bench/v2/questions.jsonl）；补题试跑时不必改仓库白名单')
     ap.add_argument('--check', action='store_true')

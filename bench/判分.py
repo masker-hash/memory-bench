@@ -32,10 +32,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE / "v2"
-EXPECT_FP = "9fd8c72cb542dd2b"          # 104 题（90 真题 + 14 假题）的指纹；82/96 是摘掉 0.45 补的 8 道后算的老口径
+EXPECT_FP = "f432fa08196fdd3e"          # 114 题（100 真题 + 14 假题）的指纹；92/106 是摘掉 0.45 补的 8 道后算的老口径
 # 题面指纹：id|gold|q，**不含档位**。分数是拿题面测出来的，档位只是事后分组。
 # 所以这个值不变，旧成绩就能沿用；一变就必须重跑（0.51 补题那单就是靠它逼着重跑）。
-EXPECT_CONTENT_FP = "cdd083fe191bca7f"
+EXPECT_CONTENT_FP = "8c08203e993abf29"
 # 0.45 补的 8 道（跨条聚合 4 + 时间指认 4）。90 = 82 + 这 8 道；104 = 90 + 14 道假题。
 # 82 / 96 保留成「老口径」，按 id 把 8 道摘掉，历史分数还能对得上。
 NEW90_IDS = {"M09", "M10", "M11", "M12", "T11", "T12", "T13", "T14"}
@@ -195,7 +195,8 @@ def peek_meta(path: Path) -> dict:
 # ---------------------------------------------------------------- 判分
 # 0.30 补的 4 道 + 轮换换进的 16 道，共 20 道。「老口径 62」= 82 道里摘掉这 20 道，
 # 跟网页同一套规则；0.30 换题后 62 集构成变了，指纹也就跟着变了（见 CHANGELOG）。
-NEW_IDS = {"LD05", "LD06", "CF03", "CF04",
+NEW_IDS = {"S16", "S17", "C06", "C13", "EX12", "EX14", "EX15", "EX16", "CF06", "CF09",
+           "LD05", "LD06", "CF03", "CF04",
            "HO03", "HO04", "HO06", "HO07", "HO08", "HO10", "HO11", "HO12",
            "HO14", "HO15", "HO17", "HO18", "HO19", "HO23", "HO24", "HO26"}
 BAND_ORDER = ["fact", "alias", "hard", "superseded", "scope", "pref", "event",
@@ -212,9 +213,9 @@ def pick_qset(questions, qset):
     以前 grade 收下 qset 却没用它，--set 12 / 62 都拿全套去算，
     报出来的分子分母全是全套口径的，和页面、和横评都对不上。
     """
-    if qset in (90, 104):
+    if qset in (100, 114):
         return questions
-    if qset in (82, 96):
+    if qset in (92, 106):
         return [q for q in questions if q["id"] not in NEW90_IDS]
     if qset == 62:
         return [q for q in questions if q["id"] not in NEW_IDS and q["id"] not in NEW90_IDS]
@@ -276,7 +277,7 @@ def grade(qs, ng, answers, qset=62):
             bands[b][0] += 1
 
     neg_n = neg_answered = neg_low = 0
-    if qset >= 104:
+    if qset >= 114:
         for q in ng:
             a = m.get(q["id"])
             if not a:
@@ -290,7 +291,7 @@ def grade(qs, ng, answers, qset=62):
                 neg_low += 1
 
     return {
-        "build": "0.50", "fingerprint": fingerprint(qs, ng if qset >= 104 else []),
+        "build": "0.51", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
         "qset": qset, "qset_n": len(qs),
         "n": n, "hit": hit, "at1": round(100 * hit / n, 1) if n else None,
         "at3": round(100 * at3 / n, 1) if n else None,
@@ -360,7 +361,7 @@ def selftest():
     print("题面指纹 %s %s（不含档位；它不变，旧成绩才敢沿用）"
           % (cfp, "对得上" if ok_cfp else "!! 对不上期望 %s" % EXPECT_CONTENT_FP))
 
-    def run(ans, qset=90):
+    def run(ans, qset=100):
         return grade(qs, ng, ans, qset)
 
     # 1) 全对
@@ -383,30 +384,30 @@ def selftest():
     a = [{"id": q["id"], "top": (q.get("gold") or ["x"])} for q in qs]
     a += [{"id": q["id"], "top": ["m001"], "lvl": 2} for q in ng[:6]]
     a += [{"id": q["id"], "top": [], "lvl": 2} for q in ng[6:]]
-    r5 = run(a, 104)
+    r5 = run(a, 114)
     c5 = r5["absent_total"] == len(ng) and r5["absent_answered"] == 6 and r5["absent_low"] == len(ng)
     # 6) 少答几题：分母跟着少，不该按 62 算
     a = [{"id": q["id"], "top": (q.get("gold") or ["x"])} for q in qs[:10]]
     r6 = run(a)
     c6 = r6["n"] == 10 and r6["at1"] == 100.0
 
-    # 7) 104 口径全交：90 真题 + 14 假题都交上来，不该再提示少交
+    # 7) 114 口径全交：100 真题 + 14 假题都交上来，不该再提示少交
     a = [{"id": q["id"], "top": (q.get("gold") or [])} for q in qs]
     a += [{"id": q["id"], "top": []} for q in ng]
-    r7 = run(a, 104)
-    c7 = (r7["n"] + (r7["absent_total"] or 0)) == 104 and r7["absent_answered"] == 0
+    r7 = run(a, 114)
+    c7 = (r7["n"] + (r7["absent_total"] or 0)) == 114 and r7["absent_answered"] == 0
 
-    # 8) 老口径 62：该筛到 62 道，指纹得和文档里的 89fe45917be28247 对得上
+    # 8) 老口径 62：该筛到 62 道（0.51 补的 10 道也摘掉），指纹得和文档里的 458459dff9cf0e50 对得上
     a = [{"id": q["id"], "top": (q.get("gold") or [])} for q in qs]
     r8 = run(a, 62)
-    c8 = r8["qset_n"] == 62 and r8["fingerprint"] == "89fe45917be28247"
+    c8 = r8["qset_n"] == 62 and r8["fingerprint"] == "458459dff9cf0e50"
     # 9) 快测 12：筛到 12 道，10 档各留一道
     r9 = run(a, 12)
     c9 = r9["qset_n"] == 12 and r9["n"] == 12
 
     for name, ok in [("全对 100%", c1), ("全错 0%", c2), ("错位 @3=100", c3),
                      ("半对 50%", c4), ("假题拒答/硬答", c5), ("少答不改分母", c6),
-                     ("104 全交不误报", c7), ("62 筛得对", c8), ("12 筛得对", c9)]:
+                     ("114 全交不误报", c7), ("62 筛得对", c8), ("12 筛得对", c9)]:
         print("  %-14s %s" % (name, "通过" if ok else "!! 不对"))
     allok = all([ok_fp, ok_cfp, c1, c2, c3, c4, c5, c6, c7, c8, c9])
     print("")
@@ -417,8 +418,8 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser(description="题库判分（只判分，不跑库）")
     ap.add_argument("--answers", help="答案文件（json / jsonl）")
-    ap.add_argument("--set", type=int, default=90, choices=[12, 62, 82, 90, 96, 104], dest="qset",
-                    help="判几道：12 / 90（默认，横评就是这个口径）/ 104（含 14 道假题）；82 / 96 是老口径（90 里摘掉 0.45 补的 8 道）；62 是内部复测用的老集")
+    ap.add_argument("--set", type=int, default=100, choices=[12, 62, 92, 100, 106, 114], dest="qset",
+                    help="判几道：12 / 100（默认，横评就是这个口径）/ 114（含 14 道假题）；92 / 106 是老口径（100 里摘掉 0.45 补的 8 道）；62 是内部复测用的老集")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--out", help="把结果存成能上榜的 JSON")
     ap.add_argument("--selftest", action="store_true", help="用合成答案验判分口径")

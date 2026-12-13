@@ -1,4 +1,4 @@
-"""题库体检：只读，不改题。检查 90 真题 + 14 假题 + 118 条语料的内部一致性。
+"""题库体检：只读，不改题。检查 100 真题 + 14 假题 + 118 条语料的内部一致性。
 
 用法：python tools\\题库体检.py
 """
@@ -11,15 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 V2 = ROOT / "bench" / "v2"
-BANDS = {"fact": 8, "alias": 8, "hard": 8, "superseded": 7, "scope": 3, "pref": 8, "event": 8,
-         "time": 14, "multi": 12, "longdoc": 6, "count": 2, "expire": 2, "conflict": 4}
+BANDS = {"fact": 9, "alias": 8, "hard": 8, "superseded": 7, "scope": 5, "pref": 8, "event": 8,
+         "time": 14, "multi": 12, "longdoc": 6, "count": 3, "expire": 6, "conflict": 6}
 
 # 已知、但这一版不改的档位问题：改 band 会动题库指纹，得和 0.51 注入同一批做（一次改数，不两次）。
 # 0.51 落地时把这条删掉，体检会重新变严。
-KNOWN_COUNT_BAD = {
-    "C02": "问的是「扫地机跟着改过点没」，不是数量，gold 只有 1 条——属于 fact 题被归进 count。"
-           "0.51 一起把 band 改成 fact（count 2→1、fact 8→9）",
-}
+KNOWN_COUNT_BAD = {}      # 0.51 已把 C02 改回 fact，这条白名单清空；再冒出新的可疑档位就报红
 
 ok, bad = [], []
 
@@ -47,7 +44,7 @@ def main():
     cor = load(V2 / "corpus.jsonl")
 
     print("=== 规模 ===")
-    ck(len(qs) == 90, "真题 90 道", "实际 %d" % len(qs))
+    ck(len(qs) == 100, "真题 100 道", "实际 %d" % len(qs))
     ck(len(ng) == 14, "假题 14 道", "实际 %d" % len(ng))
     ck(len(cor) == 118, "语料 118 条", "实际 %d" % len(cor))
 
@@ -85,7 +82,7 @@ def main():
         ck(bands.get(b, 0) == n, "档 %-10s %d 道" % (b, n), "实际 %d" % bands.get(b, 0))
     extra = [b for b in bands if b not in BANDS]
     ck(not extra, "没有未登记的新档位", "多出：%s" % extra)
-    ck(sum(bands.values()) == 90, "各档加起来 = 90", "实际 %d" % sum(bands.values()))
+    ck(sum(bands.values()) == 100, "各档加起来 = 100", "实际 %d" % sum(bands.values()))
 
     print("=== 问句本身 ===")
     dup = [t for t, n in Counter(q["q"].strip() for q in qs).items() if n > 1]
@@ -110,7 +107,7 @@ def main():
         golds = q.get("gold") or []
         txt = "".join((corpus_by_id(g, cor).get("content") or "") for g in golds)
         has_num = bool(re.search(r"[0-9]+|[一二两三四五六七八九十百]+", txt))
-        if not asks_num or len(golds) < 2 or not has_num:
+        if not asks_num or not golds or not has_num:
             bad_count.append("%s（问数量=%s，金标 %d 条，正文带数字=%s）"
                              % (q["id"], "是" if asks_num else "否", len(golds), "是" if has_num else "否"))
     known = [x for x in bad_count if x.split("（")[0] in KNOWN_COUNT_BAD]

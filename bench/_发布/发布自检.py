@@ -22,8 +22,8 @@ else:
     SITE = os.path.join(ROOT, "..", "..", "repo", "mnemo", "bench_site", "v2")
 WEB   = os.path.join(BASE, "web")
 FP_EXPECT = "9fd8c72cb542dd2b"
-BAND10 = [("fact",8),("alias",8),("hard",8),("superseded",12),("pref",8),
-          ("event",8),("time",14),("multi",14),("longdoc",6),("conflict",4)]
+BAND10 = [("fact",9),("alias",8),("hard",8),("superseded",18),("pref",8),
+          ("event",8),("time",14),("multi",15),("longdoc",6),("conflict",6)]
 
 ok_n = 0
 bad = []
@@ -55,7 +55,7 @@ print("=" * 62)
 # ---------- 1. 题库 ----------
 print("\n[1] 题库 questions.jsonl")
 qs = jl(os.path.join(SRC, "questions.jsonl"))
-line("行数 90", len(qs) == 90, "实际 %d" % len(qs))
+line("行数 100", len(qs) == 100, "实际 %d" % len(qs))
 
 def band10(b):
     return {"count":"multi", "expire":"superseded", "scope":"superseded"}.get(b, b)
@@ -70,9 +70,9 @@ for name, want in BAND10:
 
 multi_gold = sum(1 for q in qs if len(q.get("gold") or []) >= 2)
 has_needs  = sum(1 for q in qs if q.get("needs"))
-line("多答案题 24 道", multi_gold == 24, "实际 %d" % multi_gold)
+line("多答案题 26 道", multi_gold == 26, "实际 %d" % multi_gold)
 line("带 needs 的题 7 道", has_needs == 7, "实际 %d" % has_needs)
-line("多跳合计 31 道", multi_gold + has_needs == 31, "实际 %d" % (multi_gold + has_needs))
+line("多跳合计 33 道", multi_gold + has_needs == 33, "实际 %d" % (multi_gold + has_needs))
 ids = [q["id"] for q in qs]
 line("id 不重复", len(ids) == len(set(ids)), "共 %d 个" % len(ids))
 

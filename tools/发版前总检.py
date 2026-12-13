@@ -23,9 +23,9 @@ REPO = Path(r"F:\AI-WORK\记忆库\repo")
 # 外部系统真名不进明文：这串是 base64，跑的时候还原，扫描照样扫
 import base64 as _b64
 FORBIDDEN = [ _b64.b64decode(x).decode() for x in ["cXdlbg==", "bWVtMA==", "emVw", "bGV0dGE=", "bWVtb3M=", "Y29nbmVl", "bWVtb2Jhc2U=", "Z3JhcGhpdGk="] ]
-FP90, FP104, FP82, FP96, FP62NEW, FPCORPUS, FPSEQ = "f408025d51db95a3", "9fd8c72cb542dd2b", "c3ab0eb736e9d709", "fa32bb1c8a2cd3a3", "89fe45917be28247", "1480203349817748", "638611d6"
+FP100, FP114, FP92, FP106, FP62NEW, FPCORPUS, FPSEQ = "08848daf322c07a6", "f432fa08196fdd3e", "819071c92cf38232", "cb5df8a890534926", "458459dff9cf0e50", "1480203349817748", "638611d6"
 # 题面指纹（id|gold|q，不含档位）：守的是"旧成绩还算不算数"，变了就必须重跑。
-FPCONTENT = "cdd083fe191bca7f"
+FPCONTENT = "8c08203e993abf29"
 
 ok = []
 bad = []
@@ -69,20 +69,20 @@ def main():
     print("=== 一、题库 ===")
     q1, q2 = BENCH / "v2" / "questions.jsonl", PUB / "v2" / "questions.jsonl"
     n = len(q1.read_text(encoding="utf-8").strip().splitlines())
-    check(n == 90, "questions.jsonl 是 90 行", "实际 %d 行" % n)
+    check(n == 100, "questions.jsonl 是 100 行", "实际 %d 行" % n)
     same3 = sha(q1) == sha(q2) == sha(REPO / "mnemo" / "bench_site" / "v2" / "questions.jsonl")
     check(same3, "三份 questions.jsonl 逐字节一致（bench / _发布 / 产品仓）")
     names = [p.name for p in uz.rglob("*")] if uz.exists() else []
     check(not any("holdout" in x for x in names), "包内没有 holdout（留出池）")
     qs, ng = g.load_bank()
-    # 口径（与 判分.py 一致）：82 = 真题集、不带假题；96 = 82 + 14 道假题；62 新集 = 82 里那 62 道、不带假题。
-    check(g.fingerprint(g.pick_qset(qs, 90), []) == FP90, "90 题指纹", g.fingerprint(g.pick_qset(qs, 90), []))
+    # 口径（与 判分.py 一致）：92/106 = 摘掉 0.45 那 8 道后的老口径；62 新集 = 再摘掉 0.30 与 0.51 补的题，剩那 62 道。
+    check(g.fingerprint(g.pick_qset(qs, 100), []) == FP100, "100 题指纹", g.fingerprint(g.pick_qset(qs, 100), []))
     # 题面指纹一起判：只重分档位时它不变，0.45 那次跑的成绩就还作数；一变就说明题面动了。
     cfp = g.content_fingerprint(qs, ng)
-    check(g.fingerprint(qs, ng) == FP104 and cfp == FPCONTENT,
-          "104 全量指纹，且题面指纹未变（旧成绩可沿用）",
+    check(g.fingerprint(qs, ng) == FP114 and cfp == FPCONTENT,
+          "114 全量指纹，且题面指纹未变（旧成绩可沿用）",
           "%s；题面 %s" % (g.fingerprint(qs, ng), cfp))
-    check(g.fingerprint(g.pick_qset(qs, 82), []) == FP82, "82 老口径指纹", g.fingerprint(g.pick_qset(qs, 82), []))
+    check(g.fingerprint(g.pick_qset(qs, 92), []) == FP92, "92 老口径指纹", g.fingerprint(g.pick_qset(qs, 92), []))
     check(g.fingerprint(g.pick_qset(qs, 62), []) == FP62NEW, "62 新集指纹",
           g.fingerprint(g.pick_qset(qs, 62), []))
     check(g.corpus_fingerprint() == FPCORPUS, "语料指纹", g.corpus_fingerprint())
@@ -118,7 +118,7 @@ def main():
     check(len(pick62) == 62, "内部复测档 --set 62 还能筛出 62 道", "实际 %d" % len(pick62))
     page = (PUB / "web" / "记忆库评测器.html").read_text(encoding="utf-8")
     check('data-v="62"' not in page, "跑分页没有 62 这个按钮")
-    check(all(('data-v="%d"' % k) in page for k in (12, 90, 104)), "跑分页保留了 12 / 90 / 104")
+    check(all(('data-v="%d"' % k) in page for k in (12, 100, 114)), "跑分页保留了 12 / 100 / 114")
 
     print("=== 三、页面 ===")
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "页面一致性检查.py")],

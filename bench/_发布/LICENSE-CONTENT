@@ -1,4 +1,4 @@
-本作品的内容部分（记忆库检索评测题，题库版本 0.50，发布包 0.50：题目、语料、README、AGENT.md、各页面正文）
+本作品的内容部分（记忆库检索评测题，题库版本 0.51，发布包 0.51：题目、语料、README、AGENT.md、各页面正文）
 采用 Creative Commons Attribution 4.0 International（CC BY 4.0）许可。
 代码部分（判分脚本、跑库脚本、页面里的脚本）另按 MIT 许可，见 `LICENSE`。
 
@@ -8,7 +8,7 @@
 
 但必须遵守：
   署名 —— 必须给出适当的署名，提供指向本许可的链接，并说明是否作了修改。
-          署名方式：注明「记忆库检索评测题 0.50，作者 masker-hash，
+          署名方式：注明「记忆库检索评测题 0.51，作者 masker-hash，
           来源 https://github.com/masker-hash/memory-bench」。
           不得以任何方式暗示作者为你或你的使用背书。
   无附加限制 —— 不得适用法律术语或技术措施，限制他人依本许可可享有的权利。
@@ -19,7 +19,7 @@
   https://creativecommons.org/licenses/by/4.0/legalcode.zh-Hans
   https://creativecommons.org/licenses/by/4.0/legalcode
 
-题库指纹（题库版本 0.50，往后改题即变）：
+题库指纹（题库版本 0.51，往后改题即变）：
   104 题全集（90 真题 + 14 假题）= 9fd8c72cb542dd2b
   90 题真题 = f408025d51db95a3
   老口径：96 题 = 6d0223bcbb976c93、82 题 = 1e396f9ed8b4aa7c、62 题 = 3013026d453ff212
