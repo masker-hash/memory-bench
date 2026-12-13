@@ -22,6 +22,8 @@
 - `tools/`：扩题、拆档、调参、发布等一次性脚本（`0.30-一键发布.py`、`0.50-拆档.py`、`0.51-候选题试跑.py`、`0.51-候选题体检.py`、`0.51-清单.py`、`t429_eval.py`、`t429_gate.py`、`合并0.30.py`、`同步站点.py`、`调参台.py`、`重建演示版.py`）
 - `adapters/`：0.30～0.51 期间造题、量假题、跑各家后端的实验脚本（29 个），其中 `collect_server.py` 是那套「收集服务」原型
 - 根目录：`build_page*.py`、`build_release.py`、`redact_check.py`、`serve_stub.py`、`备份记忆库.py`、`安装题库.py`、`fix_text_v2.py`
+- `bench-一次性脚本/`：0.30～0.34 那些「直接改 HTML 字符串」的打补丁脚本（`_add_manual.py`、`_newbie.py`、`_restructure.py`、`_split.py` 等 10 个）和它们依赖的 `page_template.html`。0.51 起七页由 `mbench emit-web` / `emit-list` 生成，这类补丁脚本一律不再用——改页面要改生成器，别改产物
+- 页面备份与上传小工具（`bench/_bak_*.html`、`bench/_upload_widget.html`、`bench/bench.html`）一直没入库，`.gitignore` 也不收——留在本机，不入库；要翻旧版用 `git log --follow` 看那七个页面文件
 
 ## 规矩
 
