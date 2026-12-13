@@ -16,7 +16,8 @@
 //! 2. 作废必须交代：withdrawn 写 `why`，superseded 写 `why` + `by`（指向一条存在的 active）；
 //! 3. active 的 `source` 必须存在**且已入库**——只在本机、没进 git 的文件，外人复算不了；
 //! 4. 按 `kind` 当场复算：`score100` 用判分器重跑、`band` 重算某档、`det` 查多遍一致、
-//!    `lines` 数行、`bytes` 量体积、`ratio` 验算术、`manual` 必须给出复算命令；
+//!    `multi` 重算多答案题、`det` 查多遍一致、`lines` 数行、`bytes` 量体积、`ratio` 验算术、
+//!    `manual` 必须给出复算命令；
 //! 5. `say` 里出现的百分数，必须在 `metrics` 里有对应值（防「说法改了、数字没改」）。
 //!
 //! 另加两条纪律：同一 `kind`+`source` 的两条 active 不许对同一个指标给出不同数值；
@@ -129,12 +130,32 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
     let path = root.join(src);
 
     match kind {
-        "score100" | "band" => {
+        "score100" | "band" | "multi" => {
             let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
             let ans = score::load_answers(&txt)?;
             let qset = c.get("qset").and_then(Value::as_u64).unwrap_or(100) as usize;
             let r = score::grade(&bank::questions(), &bank::absents(), &ans, qset)?;
-            if kind == "score100" {
+            if kind == "multi" {
+                // 多答案题的「前五全中」：multi_n 道多选题里，前五条把金标全捞到的有几道
+                let mut said = Vec::new();
+                for (k, got) in [
+                    ("multi_n", r.get("multi_n").and_then(Value::as_f64)),
+                    ("multi_at5", r.get("multi_at5").and_then(Value::as_f64)),
+                    ("multi_rate", r.get("multi_rate").and_then(Value::as_f64)),
+                ] {
+                    if let (Some(want), Some(g)) = (num(&m, k), got) {
+                        let tol = if k == "multi_rate" { 0.06 } else { 0.01 };
+                        if (want - g).abs() > tol {
+                            return Err(format!("{} 写 {:.1}，复算 {:.1}", k, want, g));
+                        }
+                        said.push(format!("{} {:.1}", k, g));
+                    }
+                }
+                if said.is_empty() {
+                    return Err("multi 类要给 multi_n / multi_at5 / multi_rate".into());
+                }
+                Ok(format!("复算 {}", said.join(" / ")))
+            } else if kind == "score100" {
                 let mut said = Vec::new();
                 for k in ["at1", "at3", "at5"] {
                     if let (Some(want), Some(got)) = (num(&m, k), r.get(k).and_then(Value::as_f64)) {

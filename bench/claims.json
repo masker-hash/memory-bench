@@ -203,6 +203,20 @@
    },
    "scope": "只当基线",
    "status": "active"
+  },
+  {
+   "id": "C-017",
+   "say": "100 题里多答案题 33 道，前五条把金标全捞到的 24 道，占 72.7%",
+   "kind": "multi",
+   "source": "bench/results/v51_100.json",
+   "qset": 100,
+   "metrics": {
+    "multi_n": 33,
+    "multi_at5": 24,
+    "multi_rate": 72.7
+   },
+   "scope": "0.51 现役题面 + 118 条语料",
+   "status": "active"
   }
  ]
 }
