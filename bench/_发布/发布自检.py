@@ -461,8 +461,21 @@ line("横评页的「假题门限」表与实测一致", not _problems3,
      "；".join(_problems3) if _problems3
      else "4 档、拦假 6/7/8/10、伤命中 0/0/2/13 逐个吻合")
 
-# ---------- 8.7 README 写的自检项数（含这一项） ----------
-print("\n[8.7] README 里的自检项数")
+# ---------- 8.7 横评页「假题加测：提过、就是没给细节」那一段 ----------
+# 这一段的全部意义就是「26% 而不是 50%」和「近邻型 28 道只拦 1 道」；
+# 数字被抹平（比如又写成「一半」）就等于把这轮的结论撤了。跟 Rust 版第 56 项同一套判定。
+print("\n[8.7] 横评页「假题加测」段")
+_tx4 = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
+_need = ["28", "10 / 38", "0.587", "0.5093", "1 / 28"]
+_miss4 = [_s for _s in _need if _s not in _tx4]
+if "能白拿一半假题" in _tx4:
+    _miss4.append("还留着「能白拿一半假题」这句（14 道口径的旧话，跟 26% 打架）")
+line("横评页的「假题加测」段与实测一致", not _miss4,
+     "；".join(_miss4) if _miss4
+     else "38 道假题 0.495 拦 10、近邻 28 道只拦 1、中位 0.587、最低 0.5093 都在")
+
+# ---------- 8.8 README 写的自检项数（含这一项） ----------
+print("\n[8.8] README 里的自检项数")
 _rmp = os.path.join(BASE, "README.md")
 rm = rd(_rmp) if os.path.exists(_rmp) else ""
 claimed = ok_n + 1

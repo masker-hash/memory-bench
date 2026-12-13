@@ -783,7 +783,37 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         t.ck("横评页的「假题门限」表与实测一致", good, &note);
     }
 
-    // 第五十六项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
+    // 第五十六项：横评页「加测：提过、就是没给细节」那一段的数。
+    // 这一段的全部意义就是「26% 而不是 50%」和「近邻型 28 道只拦 1 道」，
+    // 数字被抹平（比如又写成「一半」）就等于把这轮的结论撤了，所以逐个钉住。
+    {
+        let page = read(&base.join("web").join("别人跑出来多少.html")).unwrap_or_default();
+        let checks: [(&str, &str); 5] = [
+            ("", "28"),
+            ("", "10 / 38"),
+            ("", "0.587"),
+            ("", "0.5093"),
+            ("", "1 / 28"),
+        ];
+        let mut bad: Vec<String> = Vec::new();
+        for (_, s) in checks.iter() {
+            if !page.contains(s) {
+                bad.push(format!("页面上找不到「{}」", s));
+            }
+        }
+        if page.contains("能白拿一半假题") {
+            bad.push("还留着「能白拿一半假题」这句（14 道口径的旧话，跟 26% 打架）".to_string());
+        }
+        let good = bad.is_empty();
+        let note = if good {
+            "38 道假题 0.495 拦 10、近邻 28 道只拦 1、中位 0.587、最低 0.5093 都在".to_string()
+        } else {
+            bad.join("；")
+        };
+        t.ck("横评页的「假题加测」段与实测一致", good, &note);
+    }
+
+    // 第五十七项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
     // 认的是**包里那份** README（`_发布/README.md`），因为 Python 版自检也在同一个目录里跑，
     // 两边必须对同一个数说话。
