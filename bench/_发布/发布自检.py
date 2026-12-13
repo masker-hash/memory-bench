@@ -218,7 +218,7 @@ import re
 ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748",
            "1a1074834a8b87e2", "4a99dcde35991b42",
                          "6d0223bcbb976c93", "1e396f9ed8b4aa7c", "3013026d453ff212"}
-for fn in ["AGENT.md", "README.md", "LICENSE", "LICENSE-CONTENT", "NOTICE", "CITATION.cff", "发布说明.md"]:
+for fn in ["AGENT.md", "README.md", "收分.py", "LICENSE", "LICENSE-CONTENT", "NOTICE", "CITATION.cff", "发布说明.md"]:
     p = os.path.join(BASE, fn)
     if not os.path.exists(p):
         continue

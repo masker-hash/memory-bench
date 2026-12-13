@@ -31,7 +31,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-SRC = REPO / "bench" / "_发布"
+
+
+def _find_src():
+    # 两种放法都对：仓里在 tools/（旁边没有判分器），包里和判分器同级
+    for c in (HERE, REPO / "bench" / "_发布"):
+        if (c / "判分.py").exists():
+            return c
+    return REPO / "bench" / "_发布"
+
+
+SRC = _find_src()
 README = SRC / "README.md"
 
 FP_104 = "1a1074834a8b87e2"
