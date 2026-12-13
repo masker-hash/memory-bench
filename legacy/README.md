@@ -12,6 +12,7 @@
 | `tools/数字核对.py` | `mbench nums` |
 | `tools/打zip.py` | `mbench pack` |
 | `tools/收分.py` | `mbench collect` |
+| `bench/_发布/发布自检.py`（48 项） | `mbench selfcheck` |
 | `bench/adapters/audit_bench.py` | `mbench audit` |
 | `bench/adapters/make_page_v2.py`、`patch_pages_v22.py`、`build_pages_v2.py` | `mbench emit-web` / `emit-list` |
 | `bench/判分.py`（同名两份） | `mbench score`（口径一致，已逐题对齐） |

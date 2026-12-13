@@ -8,6 +8,7 @@ pub mod pack;
 pub mod pages;
 pub mod preflight;
 pub mod score;
+pub mod selfcheck;
 
 
 

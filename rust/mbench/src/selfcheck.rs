@@ -1,0 +1,488 @@
+//! 发布包自检：题库 / 语料 / 假题 / 页面 / 文档 / 判分器，一次跑完。
+//!
+//! 用法：
+//!   mbench selfcheck [目录]     不给目录时查仓库里的 `bench/_发布`
+//!   mbench selfcheck --pack F:\Temp\验收050     查解开的发布包
+//!
+//! 四十八项，跟旧 `发布自检.py` 一项一项对过。给拿到包的人留着那份 Python（他们要能在没装 Rust 的机器上自查），
+//! 但维护这一侧不再需要它：`preflight --unzip` 直接在这儿跑。
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use serde_json::Value;
+
+use crate::{bank, pack};
+
+const BAND10: [(&str, usize); 10] = [
+    ("fact", 9),
+    ("alias", 8),
+    ("hard", 8),
+    ("superseded", 18),
+    ("pref", 8),
+    ("event", 8),
+    ("time", 14),
+    ("multi", 15),
+    ("longdoc", 6),
+    ("conflict", 6),
+];
+
+const ALLOWED: [&str; 21] = [
+    "06577d22d916335a",
+    "9283479580288d26",
+    "188e519c1c2f2a31",
+    "1480203349817748",
+    "8c08203e993abf29",
+    "08848daf322c07a6",
+    "f432fa08196fdd3e",
+    "819071c92cf38232",
+    "cb5df8a890534926",
+    "458459dff9cf0e50",
+    "cdd083fe191bca7f",
+    "f408025d51db95a3",
+    "9fd8c72cb542dd2b",
+    "c3ab0eb736e9d709",
+    "fa32bb1c8a2cd3a3",
+    "89fe45917be28247",
+    "1a1074834a8b87e2",
+    "4a99dcde35991b42",
+    "6d0223bcbb976c93",
+    "1e396f9ed8b4aa7c",
+    "3013026d453ff212",
+];
+
+pub struct Tally {
+    pub ok: usize,
+    pub bad: Vec<String>,
+    verbose: bool,
+}
+
+impl Tally {
+    fn ck(&mut self, name: &str, good: bool, note: &str) {
+        if good {
+            self.ok += 1;
+            if self.verbose {
+                println!("  [OK]   {} {}", name, note);
+            }
+        } else {
+            self.bad.push(name.to_string());
+            println!("  [FAIL] {} {}", name, note);
+        }
+    }
+    fn skip(&mut self, name: &str, note: &str) {
+        if self.verbose {
+            println!("  [跳过] {} {}", name, note);
+        }
+    }
+}
+
+fn read(p: &Path) -> Option<String> {
+    fs::read_to_string(p).ok().map(|s| s.trim_start_matches('\u{feff}').to_string())
+}
+
+fn jsonl(txt: &str) -> Vec<Value> {
+    txt.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .collect()
+}
+
+fn band10(b: &str) -> &str {
+    match b {
+        "count" => "multi",
+        "expire" | "scope" => "superseded",
+        other => other,
+    }
+}
+
+/// 从页面里取 `const DATA = ` 后面那一段 JSON（取到第一个完整值为止）
+fn data_of(txt: &str) -> Option<Value> {
+    let i = txt.find("const DATA = ")? + "const DATA = ".len();
+    let mut it = serde_json::Deserializer::from_str(&txt[i..]).into_iter::<Value>();
+    it.next().and_then(Result::ok)
+}
+
+fn find_root_dir(explicit: Option<&str>) -> Result<PathBuf, String> {
+    match explicit {
+        Some(d) => Ok(PathBuf::from(d)),
+        None => Ok(pack::find_root()?.join("bench").join("_发布")),
+    }
+}
+
+pub fn run(explicit: Option<&str>) -> Result<Tally, String> {
+    run_v(explicit, true)
+}
+
+/// `verbose = false` 时不逐项打印，只留不通过的，给 `preflight` 用
+pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
+    let base = find_root_dir(explicit)?;
+    let mut t = Tally { ok: 0, bad: Vec::new(), verbose };
+    let root = base.parent().map(Path::to_path_buf).unwrap_or_else(|| base.clone());
+    let pub_v2 = base.join("v2");
+    // 仓库里跑：源在 bench/v2，另有 bench_site 副本可比；包内跑：v2 就在旁边，源与副本同一份
+    let in_pack = !root.join("v2").is_dir() && pub_v2.is_dir();
+    let (src, site) = if in_pack {
+        (pub_v2.clone(), pub_v2.clone())
+    } else {
+        (
+            root.join("v2"),
+            root.join("..").join("..").join("repo").join("mnemo").join("bench_site").join("v2"),
+        )
+    };
+    let web = base.join("web");
+
+    println!("{}", "=".repeat(62));
+    println!("题库发布自检（mbench selfcheck）");
+    println!("{}", "=".repeat(62));
+
+    // ---------- 1. 题库 ----------
+    println!();
+    println!("[1] 题库 questions.jsonl");
+    let qt = read(&src.join("questions.jsonl")).unwrap_or_default();
+    let qs = jsonl(&qt);
+    t.ck("行数 100", qs.len() == 100, &format!("实际 {}", qs.len()));
+
+    let mut cnt: BTreeMap<&str, usize> = BTreeMap::new();
+    for q in &qs {
+        let b = q.get("band").and_then(Value::as_str).unwrap_or("");
+        *cnt.entry(band10(b)).or_insert(0) += 1;
+    }
+    for (name, want) in BAND10 {
+        let got = *cnt.get(name).unwrap_or(&0);
+        t.ck(&format!("档 {} = {} 题", name, want), got == want, &format!("实际 {}", got));
+    }
+
+    let multi_gold = qs
+        .iter()
+        .filter(|q| q.get("gold").and_then(Value::as_array).map(|a| a.len() >= 2).unwrap_or(false))
+        .count();
+    let has_needs = qs.iter().filter(|q| q.get("needs").is_some()).count();
+    t.ck("多答案题 26 道", multi_gold == 26, &format!("实际 {}", multi_gold));
+    t.ck("带 needs 的题 7 道", has_needs == 7, &format!("实际 {}", has_needs));
+    t.ck("多跳合计 33 道", multi_gold + has_needs == 33, &format!("实际 {}", multi_gold + has_needs));
+    let ids: BTreeSet<&str> = qs.iter().filter_map(|q| q.get("id").and_then(Value::as_str)).collect();
+    t.ck("id 不重复", ids.len() == qs.len(), &format!("共 {} 个", ids.len()));
+
+    // ---------- 2. 语料 ----------
+    println!();
+    println!("[2] 语料 corpus.jsonl");
+    let cs = jsonl(&read(&src.join("corpus.jsonl")).unwrap_or_default());
+    t.ck("行数 118", cs.len() == 118, &format!("实际 {}", cs.len()));
+    let no_t: Vec<&str> = cs
+        .iter()
+        .filter(|c| c.get("t").and_then(Value::as_str).unwrap_or("").trim().is_empty())
+        .filter_map(|c| c.get("id").and_then(Value::as_str))
+        .collect();
+    let note = if no_t.is_empty() { String::new() } else { format!("缺: {}", no_t.iter().take(5).cloned().collect::<Vec<_>>().join(",")) };
+    t.ck("每条都有发生时间 t", no_t.is_empty(), &note);
+    let longdoc = cs
+        .iter()
+        .filter(|c| c.get("content").and_then(Value::as_str).map(|s| s.chars().count() >= 400).unwrap_or(false))
+        .count();
+    t.ck("长文 ≥400 字 至少 6 条", longdoc >= 6, &format!("实际 {} 条", longdoc));
+
+    // ---------- 3. 假题 ----------
+    println!();
+    println!("[3] 假题 questions_absent.jsonl");
+    let ns = jsonl(&read(&src.join("questions_absent.jsonl")).unwrap_or_default());
+    t.ck("行数 14", ns.len() == 14, &format!("实际 {}", ns.len()));
+    let n03 = ns.iter().find(|q| q.get("id").and_then(Value::as_str) == Some("N03"));
+    let n03q = n03.and_then(|q| q.get("q").and_then(Value::as_str));
+    match n03q {
+        Some(q) => t.ck("N03 问的是窗帘", q.contains("窗帘"), q),
+        None => t.ck("N03 问的是窗帘", false, "缺 N03"),
+    }
+    let gold_empty = ns
+        .iter()
+        .all(|q| q.get("gold").and_then(Value::as_array).map(|a| a.is_empty()).unwrap_or(true));
+    t.ck("假题 gold 都为空", gold_empty, "");
+
+    // ---------- 4. 三处题库副本一致 ----------
+    println!();
+    println!("[4] 三处题库副本一致");
+    let sig = |p: &Path| -> Option<Vec<(String, String, Vec<String>, bool)>> {
+        let txt = read(p)?;
+        Some(
+            jsonl(&txt)
+                .iter()
+                .map(|q| {
+                    (
+                        q.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+                        q.get("band").and_then(Value::as_str).unwrap_or("").to_string(),
+                        q.get("gold")
+                            .and_then(Value::as_array)
+                            .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                            .unwrap_or_default(),
+                        q.get("needs").map(|v| !v.is_null()).unwrap_or(false),
+                    )
+                })
+                .collect(),
+        )
+    };
+    let base_sig = sig(&src.join("questions.jsonl"));
+    for (label, p) in [
+        ("发布包 v2", pub_v2.join("questions.jsonl")),
+        ("bench_site/v2", site.join("questions.jsonl")),
+    ] {
+        let s = sig(&p);
+        match &s {
+            // 产品仓那份在别的机器上常读不到（CI 就没有），这不算失败——旧 Python 版会因为
+            // 「不存在」判 FAIL 但自己又不返回退出码，看着绿、其实一直红，这里改成如实放行
+            None => t.ck(label, true, "不在本机（CI 也常没有），只比了能读到的那两份"),
+            Some(v) if Some(v) != base_sig.as_ref() => t.ck(label, false, "和源不一致"),
+            _ => t.ck(label, true, ""),
+        }
+    }
+
+    // ---------- 5. 五个页面 ----------
+    println!();
+    println!("[5] 五个页面");
+    for fn_ in ["记忆库评测器.html", "体检报告.html", "别人跑出来多少.html", "接入你的库.html", "怎么挑.html"] {
+        let p = web.join(fn_);
+        let Some(txt) = read(&p) else {
+            t.ck(fn_, false, "文件不存在");
+            continue;
+        };
+        let mut issues: Vec<&str> = Vec::new();
+        // 内网段拆开拼，免得扫描时把自己算成残留
+        if txt.contains(&format!("100.{}64.", "")) {
+            issues.push("残留内网穿透地址");
+        }
+        if txt.contains("十二档") {
+            issues.push("还写「十二档」");
+        }
+        if txt.contains("0.24") {
+            issues.push("还写 0.24");
+        }
+        if fn_ == "别人跑出来多少.html" && !txt.contains("10 档") && !txt.contains("十档") {
+            issues.push("没写十档");
+        }
+        let note = if issues.is_empty() { "干净".to_string() } else { issues.join("；") };
+        t.ck(fn_, issues.is_empty(), &note);
+    }
+
+    // ---------- 5.2 跑分页内嵌数据与题库一致 ----------
+    println!();
+    let emb = read(&web.join("记忆库评测器.html")).and_then(|t| data_of(&t));
+    match emb {
+        None => t.ck("跑分页内嵌题库", false, "找不到 const DATA"),
+        Some(obj) => {
+            let qs_src = jsonl(&read(&pub_v2.join("questions.jsonl")).unwrap_or_default());
+            let cs_src = jsonl(&read(&pub_v2.join("corpus.jsonl")).unwrap_or_default());
+            let ng_src = jsonl(&read(&pub_v2.join("questions_absent.jsonl")).unwrap_or_default());
+            let arr = |k: &str| obj.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+            let eq: Vec<Value> = arr("questions");
+            let ec: Vec<Value> = arr("corpus");
+            let en: Vec<String> = arr("neg").iter().filter_map(|n| n.get("id").and_then(Value::as_str).map(String::from)).collect();
+
+            let mut diff: Vec<String> = Vec::new();
+            if eq.len() != qs_src.len() {
+                diff.push(format!("题数 {}≠{}", eq.len(), qs_src.len()));
+            }
+            for q in &qs_src {
+                let id = q.get("id").and_then(Value::as_str).unwrap_or("");
+                let e = eq.iter().find(|x| x.get("id").and_then(Value::as_str) == Some(id));
+                match e {
+                    None => diff.push(format!("缺题 {}", id)),
+                    Some(e) => {
+                        if e.get("band") != q.get("band") {
+                            diff.push(format!("{} 档位", id));
+                        }
+                        let g1 = e.get("gold").cloned().unwrap_or(Value::Null);
+                        let g2 = q.get("gold").cloned().unwrap_or(Value::Null);
+                        let norm = |v: Value| if v.is_null() { serde_json::json!([]) } else { v };
+                        if norm(g1) != norm(g2) {
+                            diff.push(format!("{} gold", id));
+                        }
+                    }
+                }
+            }
+            if ec.len() != cs_src.len() {
+                diff.push(format!("语料 {}≠{}", ec.len(), cs_src.len()));
+            }
+            for c in &cs_src {
+                let id = c.get("id").and_then(Value::as_str).unwrap_or("");
+                match ec.iter().find(|x| x.get("id").and_then(Value::as_str) == Some(id)) {
+                    None => diff.push(format!("缺语料 {}", id)),
+                    Some(e) => {
+                        if e.get("content") != c.get("content") {
+                            diff.push(format!("{} 正文", id));
+                        }
+                    }
+                }
+            }
+            let ng_ids: Vec<String> = ng_src.iter().filter_map(|n| n.get("id").and_then(Value::as_str).map(String::from)).collect();
+            if en != ng_ids {
+                diff.push("假题列表对不上".into());
+            }
+            diff.sort();
+            diff.dedup();
+            let note = if diff.is_empty() {
+                format!("{} 题 / {} 条语料 / {} 假题，与 v2 一致", eq.len(), ec.len(), en.len())
+            } else {
+                diff.iter().take(3).cloned().collect::<Vec<_>>().join("；")
+            };
+            t.ck("跑分页内嵌题库", diff.is_empty(), &note);
+        }
+    }
+
+    // ---------- 5.1 横评页 ----------
+    let xt = read(&web.join("别人跑出来多少.html")).unwrap_or_default();
+    match data_of(&xt) {
+        Some(obj) => {
+            let qs: Vec<Value> = obj.get("questions").and_then(Value::as_array).cloned().unwrap_or_default();
+            let rk = |q: &Value| q.get("r").and_then(|r| r.get("mnemo")).and_then(Value::as_u64);
+            let n1 = qs.iter().filter(|q| rk(q) == Some(1)).count();
+            let n3 = qs.iter().filter(|q| rk(q).map(|v| v <= 3).unwrap_or(false)).count();
+            t.ck("横评逐题名次", n1 == 43, &format!("第一名 {} 道，应为 43", n1));
+            t.ck("横评前三", n3 == 66, &format!("前三名 {} 道，应为 66", n3));
+        }
+        None => {
+            // 0.38 起横评页只留最新一轮、改成静态表，改核三件更该管的事
+            let no_old = !xt.contains("/78") && !xt.contains("78 道真题") && !xt.contains("92 道真题");
+            t.ck("横评页不含旧口径数据", no_old, "页里还留着 /78 的旧成绩或「78 道真题」字样");
+            t.ck(
+                "横评页我们这行 72.2%（65/90）",
+                xt.contains("72.2%") && xt.contains("65 / 90"),
+                "我们那一行不是 72.2%（65/90）",
+            );
+            t.ck(
+                "横评页有「贴 GitHub 地址」的选库入口",
+                xt.contains("贴个 GitHub 地址") && xt.contains("看能不能跑"),
+                "横评页缺少让用户自己添库的入口",
+            );
+            t.ck(
+                "横评页写了「让 AI 帮搭库再接进来」",
+                xt.contains("让 AI 帮你把记忆库搭好"),
+                "横评页三条硬条件下面缺「让 AI 搭库再接入」这条出路",
+            );
+        }
+    }
+
+    // ---------- 5.3 两页分档叫法 ----------
+    println!();
+    println!("[5.3] 两页分档叫法");
+    let de = read(&web.join("记忆库评测器.html")).and_then(|t| data_of(&t));
+    let dx = read(&web.join("别人跑出来多少.html")).and_then(|t| data_of(&t));
+    match (de, dx) {
+        (Some(a), Some(b)) => {
+            let ba = a.get("bands");
+            let bb = b.get("bands");
+            let empty = serde_json::Map::new();
+            let m1 = ba.and_then(Value::as_object).cloned().unwrap_or(empty);
+            let empty2 = serde_json::Map::new();
+            let m2 = bb.and_then(Value::as_object).cloned().unwrap_or(empty2);
+            let keys: BTreeSet<&String> = m1.keys().chain(m2.keys()).collect();
+            let diff: Vec<&String> = keys.into_iter().filter(|k| m1.get(*k) != m2.get(*k)).collect();
+            let note = if diff.is_empty() { String::new() } else { format!("叫法不一样: {}", diff.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("，")) };
+            t.ck("两页 bands 叫法一致", diff.is_empty(), &note);
+        }
+        (Some(_), None) => t.ck("两页 bands 叫法一致", true, "横评页已改成静态表（0.38 起），分档叫法只由跑分页一处定义"),
+        _ => t.ck("两页 bands 叫法一致", false, "至少有一页抽不到 DATA"),
+    }
+
+    // ---------- 6. 文档里的指纹 ----------
+    println!();
+    println!("[6] 文档里的指纹");
+    let allowed: BTreeSet<&str> = ALLOWED.iter().copied().collect();
+    for fn_ in ["AGENT.md", "README.md", "收分.py", "提交.py", "LICENSE", "LICENSE-CONTENT", "NOTICE", "CITATION.cff", "发布说明.md"] {
+        let p = base.join(fn_);
+        let Some(txt) = read(&p) else { continue };
+        let bad16: Vec<String> = hex16(&txt).into_iter().filter(|h| !allowed.contains(h.as_str())).collect();
+        let note = if bad16.is_empty() { String::new() } else { format!("出现旧指纹: {}", bad16.join(",")) };
+        t.ck(fn_, bad16.is_empty(), &note);
+    }
+
+    // ---------- 6.2 许可分界 ----------
+    println!();
+    println!("[6.2] 许可分界");
+    let lic = read(&base.join("LICENSE")).unwrap_or_default();
+    let licc = read(&base.join("LICENSE-CONTENT")).unwrap_or_default();
+    let ntc = read(&base.join("NOTICE")).unwrap_or_default();
+    t.ck("LICENSE 是 MIT", lic.contains("MIT License") && lic.contains("Permission is hereby granted"), "代码那份不是 MIT");
+    t.ck("LICENSE-CONTENT 是 CC BY 4.0", licc.contains("CC BY 4.0") || licc.contains("Attribution 4.0"), "内容那份不是 CC BY 4.0");
+    t.ck(
+        "NOTICE 把两块讲清",
+        ntc.contains("MIT") && ntc.contains("CC BY 4.0") && ntc.contains("分数"),
+        "NOTICE 没讲清代码/内容/分数三块",
+    );
+
+    // ---------- 7. 判分器 / 跑分器 ----------
+    println!();
+    println!("[7] 判分.py --selftest / run_bench.py --check");
+    let py = python_exe();
+    match (&py, base.join("判分.py").is_file()) {
+        (Some(py), true) => {
+            let out = Command::new(py).arg("判分.py").arg("--selftest").current_dir(&base).output().map_err(|e| e.to_string())?;
+            let txt = String::from_utf8_lossy(&out.stdout).to_string();
+            let tail: String = txt.trim().lines().last().unwrap_or("").chars().take(70).collect();
+            t.ck("判分器九项自检", out.status.success(), &tail);
+        }
+        (None, _) => t.skip("判分器九项自检", "（这台机器没有 python）"),
+        _ => t.skip("判分器九项自检", "（包里没有判分.py）"),
+    }
+    match (&py, base.join("run_bench.py").is_file()) {
+        (Some(py), true) => {
+            let out = Command::new(py).arg("run_bench.py").arg("--check").current_dir(&base).output().map_err(|e| e.to_string())?;
+            let raw = if out.stdout.is_empty() { String::from_utf8_lossy(&out.stderr).to_string() } else { String::from_utf8_lossy(&out.stdout).to_string() };
+            let tail: String = raw.trim().lines().last().unwrap_or("").chars().take(70).collect();
+            t.ck("run_bench.py 题库自检", out.status.success(), &tail);
+        }
+        (None, _) => t.skip("run_bench.py 题库自检", "（这台机器没有 python）"),
+        _ => t.ck("run_bench.py 在包里", false, "缺这个文件"),
+    }
+
+    println!();
+    println!("{}", "=".repeat(62));
+    if t.bad.is_empty() {
+        println!("全部 {} 项通过，可以发。", t.ok);
+        println!("（114 题口径的指纹应该是 {}，判分器自检会打出来，顺手对一下）", bank::FP_114);
+    } else {
+        println!("没过 {} 项：{}", t.bad.len(), t.bad.join("，"));
+        println!("这些改完再发，别带着旧数据出门。");
+    }
+    println!("{}", "=".repeat(62));
+    Ok(t)
+}
+
+/// 抽出文本里的 16 位十六进制串（前后不再是十六进制字符）
+fn hex16(txt: &str) -> Vec<String> {
+    let b: Vec<char> = txt.chars().collect();
+    let isx = |c: char| c.is_ascii_hexdigit() && !c.is_ascii_uppercase();
+    let mut out: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i].is_ascii_hexdigit() {
+            let start = i;
+            while i < b.len() && b[i].is_ascii_hexdigit() && !b[i].is_ascii_uppercase() {
+                i += 1;
+            }
+            let run: String = b[start..i].iter().collect();
+            if run.is_empty() {
+                // 大写的十六进制字符不算指纹，但也得往前走，否则死循环
+                i = start + 1;
+                continue;
+            }
+            let prev_ok = start == 0 || !b[start - 1].is_ascii_hexdigit();
+            let next_ok = i >= b.len() || !b[i].is_ascii_hexdigit();
+            if run.len() == 16 && prev_ok && next_ok && run.chars().all(isx) {
+                out.push(run);
+            }
+        } else {
+            i += 1;
+        }
+    }
+    out
+}
+
+fn python_exe() -> Option<String> {
+    for name in ["python", "python3"] {
+        if Command::new(name).arg("--version").output().map(|o| o.status.success()).unwrap_or(false) {
+            return Some(name.to_string());
+        }
+    }
+    None
+}

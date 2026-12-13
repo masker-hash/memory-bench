@@ -245,24 +245,31 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
         t.skipped("包存在 / 条目 / 体积 / 可复现", &format!("（{} 不在）", zp.display()));
     }
 
-    // 包内 发布自检 是 Python、且要读「产品仓 bench_site 副本」这类仓库外的东西，
-    // 只有在给了 --unzip 解包目录时才跑；不然如实打「跳过」，不假装通过。
-    match (py, uz.join("发布自检.py").is_file()) {
-        (Some(py), true) => {
-            let out = Command::new(py)
-                .arg("发布自检.py")
-                .current_dir(&uz)
-                .output()
-                .map_err(|e| e.to_string())?;
-            let txt = String::from_utf8_lossy(&out.stdout).to_string();
-            let pass = txt.contains("全部 48 项通过");
-            if !pass {
-                let tail: Vec<&str> = txt.trim().lines().rev().take(3).collect();
-                println!("     子进程末尾：{}", tail.join(" / "));
-            }
-            t.ck(pass, "包内 发布自检 48/48（解包目录）", "");
+    // 包内自检：解开的包里自己再跑一遍（`mbench selfcheck` 自己起一个自己，输出好抓）。
+    // 没给 --unzip 或那目录不是解开的包时如实打「跳过」，不假装通过。
+    if uz.join("v2").join("questions.jsonl").is_file() {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let out = Command::new(exe)
+            .arg("selfcheck")
+            .arg(&uz)
+            .current_dir(&uz)
+            .output()
+            .map_err(|e| e.to_string())?;
+        let txt = String::from_utf8_lossy(&out.stdout).to_string();
+        let pass = txt.contains("全部 48 项通过");
+        if !pass {
+            let tail: Vec<&str> = txt.trim().lines().rev().take(3).collect();
+            println!("     子进程末尾：{}", tail.join(" / "));
         }
-        _ => t.skipped("包内 发布自检 48/48", "（没给 --unzip 解包目录；CI 的 selftest job 里另有一步直接跑它）"),
+        let detail = txt
+            .lines()
+            .find(|l| l.contains("项通过") || l.contains("没过"))
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        t.ck(pass, "包内自检 48/48（解包目录）", &detail);
+    } else {
+        t.skipped("包内自检 48/48", "（没给 --unzip 解包目录；CI 的 selftest job 里另有一步直接跑它）");
     }
 
     println!();

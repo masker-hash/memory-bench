@@ -43,6 +43,11 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("pack") => cmd_pack(args),
         Some("audit") => cmd_audit(),
         Some("pages") => mbench::pages::run(args.iter().any(|a| a == "--no-node")),
+        Some("selfcheck") => {
+            let dir = args.iter().skip(1).find(|a| !a.starts_with("--")).cloned();
+            let t = mbench::selfcheck::run(dir.as_deref())?;
+            Ok(if t.bad.is_empty() { 0 } else { 1 })
+        }
         Some("collect") => {
             let cmd = args.get(1).cloned().unwrap_or_default();
             let dir = args.get(2).cloned().unwrap_or_default();
