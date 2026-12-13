@@ -390,7 +390,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <div class="card">
     <div class="lab">国产的某库 · 别人家公认好用</div>
     <div class="big" id="c1">—</div>
-    <div class="note" id="c1n">国产某库在本地的原始效果，78 道真题第一名命中 50 道。</div>
+    <div class="note" id="c1n">国产某库在本地跑 0.25 那批 78 道真题的原始效果，第一名命中 50 道。</div>
   </div>
   <div class="card">
     <div class="lab">其余几家里现在最高</div>
@@ -422,7 +422,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <p class="bcnote">条越长越好。<b>虚线</b>是国产的某库那条。<b>描边那一行</b>是我们。只看总分会漏掉「哪档强、哪档弱」——下面那张十档表补的就是这个。</p>
 </div>
 <div class="card" id="bandcmp" style="margin-top:22px">
-  <div class="cmphead"><h2>十档对比</h2><span style="font-size:13px;color:var(--sub)">同一批 78 道题，按十档拆开看谁强在哪</span></div>
+  <div class="cmphead"><h2>十档对比</h2><span style="font-size:13px;color:var(--sub)">同一批 78 道题（0.25 旧口径），按十档拆开看谁强在哪</span></div>
   <div id="bandgrid"></div>
   <p class="bcnote">格子里大数是<b>第一名命中率</b>，小数是<b>命中 / 这档题数</b>。颜色同报告页：绿 ≥75%、蓝 50–74%、橙 25–49%、红 &lt;25%。横着看一档谁最强，竖着看一家哪里最弱。带描边那一列是我们。</p>
 <p class="bcnote">这张表和上面三张卡都是<b>同一批五家</b>的口径。我们后来单独跑的那一次是 <b>62.8%（49/78）</b>，对外只报那一次；它的逐题明细要等 0.30 扩题后整批重算，那之前这里不把两批混着摆。</p>
@@ -452,7 +452,7 @@ h1,h2,h3{letter-spacing:-.01em}
 <script>
 /* ═══ 我们自己这台库的成绩：只改这一处 ══════════════════════════════
    DATA.systems 里 key='mnemo_tuned' 那一条：
-     at1  = 78 道真题里「第一名命中」的百分比
+     at1  = 78 道真题（0.25 旧口径）里「第一名命中」的百分比
      hit  = 命中题数（hit / n），n 固定 78
      at3  = 正确答案进前三的百分比
      asof = 这条数据是哪天跑出来的（页面上会显示「更新于 …」）
@@ -492,7 +492,7 @@ const WHOS = {
     '<ul class="wlist">'+
     '<li>跨设备、多端口：库就是一个本地文件，拷到 NAS 或另一台电脑接着用；换个端口再起一份，各用各的库，互不打扰。</li>'+
     '<li>分区：工作、家里、私密分开写；不指定区就全库一起找，不会自己猜你这句算哪一摊。</li>'+
-    '<li>这一次：78 道真题第一名命中 55.1%（43 道），国产的某库 是 64.1%（50 道），差 9 点；前三条 84.6%。而且是在一台压着 1.4 万条真实记忆的库上跑的，别家都只在干净的 118 条里跑。</li>'+
+    '<li>这一次：78 道真题（0.25 旧口径）第一名命中 55.1%（43 道），国产的某库 是 64.1%（50 道），差 9 点；前三条 84.6%。而且是在一台压着 1.4 万条真实记忆的库上跑的，别家都只在干净的 118 条里跑。</li>'+
     '</ul>'+
     '<p style="margin-top:10px"><b>强在哪、弱在哪，都是实测：</b>强在「换个说法」5/8（国产的某库 2/8）、「要推理」5/8（国产的某库 4/8），不靠字面也能接住；弱在「跨条聚合」4/10（国产的某库 8/10）、「时间指认」3/10（国产的某库 4/10），要把两条以上的记忆拼起来、或者指名时间点，就掉。缺点也是轻换来的：模型只有几十 MB（人家 0.6B），不接大模型重排、也不反问澄清，14 道假题 14 道全给了条目。</p>',
   lex:   '不是产品，是我们的对照件：只数字在不在，不懂意思。',
@@ -513,7 +513,7 @@ function dispName(n){
 const std = DATA.systems.find(s=>s.std);
 const bestSys = DATA.systems.filter(s=>!s.std).sort((a,b)=>b.at1-a.at1)[0];
 document.getElementById('c1').innerHTML = std.at1 + '<small>%</small>';
-document.getElementById('c1n').textContent = '78 道真题里第一名命中 ' + std.hit + ' 道，也就是 ' + std.at1 + '%。这是它的实测成绩，不是一条要跨过去的线。';
+document.getElementById('c1n').textContent = '78 道真题（0.25 旧口径）里第一名命中 ' + std.hit + ' 道，也就是 ' + std.at1 + '%。这是它的实测成绩，不是一条要跨过去的线。';
 document.getElementById('c2').innerHTML = bestSys.at1 + '<small>%</small>';
 const gapHit = Math.abs(bestSys.hit-std.hit);
 document.getElementById('c2n').textContent = dispKey(bestSys.key) + ' 是 ' + bestSys.at1 + '%。国产的某库 是 ' + std.at1 + '%，它' + (bestSys.at1>=std.at1?'高 ':'低 ') + Math.abs(bestSys.at1-std.at1).toFixed(1) + ' 个百分点 = ' + gapHit + ' 道题，' + (gapHit<=8?'属于误差范围。':'已经超出误差范围了。');
@@ -1467,7 +1467,7 @@ function showWho(k){
 }
 
 var COLS = {
-  at1: {t: '答得准（第一名命中）', b: '<p>78 道有标准答案的真题，每题去库里搜一次、取前 5 条，正确答案排在<b>第一条</b>才算对。</p>' +
+  at1: {t: '答得准（第一名命中）', b: '<p>78 道有标准答案的真题（0.25 旧口径），每题去库里搜一次、取前 5 条，正确答案排在<b>第一条</b>才算对。</p>' +
         '<p style="margin-top:8px">这一栏最严，看的是「一次就能找对」的比例。它低，说明答案虽然找到了、但被排到后面，或者压根没找到。</p>'},
   at3: {t: '放宽到前三条', b: '<p>同一个搜法，正确答案只要进了<b>前 3 条</b>就算对。</p>' +
         '<p style="margin-top:8px">这一栏高、上面那一栏低，说明东西在库里、找得到，只是没排到第一位——差在排序，不在检索。</p>'},

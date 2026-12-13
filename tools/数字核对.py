@@ -118,6 +118,41 @@ def check_text_hygiene():
         ok.append("版本行")
 
 
+STALE_RE = re.compile(r"(78\s*道|78\s*题|92\s*道|92\s*题|64\.6%|64\.1%|55\.1%)")
+OLD_HINT = ("旧", "历史", "那时", "早先", "当年", "老尺", "另一版", "原写", "改成", "0.25", "0.23", "复测修正", "老口径")
+
+
+def check_stale_phrases():
+    """旧口径残留：允许提旧数，但必须同句带「旧／历史／原写」这类交代。
+
+    审核报告里最难靠人眼找的就是这一类——比如横评页页脚还写「题库 0.26｜78 题」，
+    读者不会知道那是两版前的数；而 CHANGELOG 里写「0.25 时 78 道」是历史记录，必须留。
+    所以规则不是删干净，而是：**说旧数，就得当场说明它是旧的**。
+    """
+    stale = []
+    targets = [SRC / "README.md", SRC / "README.en.md", SRC / "发布说明.md",
+               SRC / "AGENT.md", SRC / "LICENSE", SRC / "提交成绩.md"]
+    targets += sorted((SRC / "web").glob("*.html"))
+    for p in targets:
+        if not p.exists():
+            continue
+        lines = read(p).splitlines()
+        for no, line in enumerate(lines, 1):
+            for m in STALE_RE.finditer(line):
+                # 允许「上一两行刚交代过」这种写法（小标题里写「0.25 那批 78 道旧数」，下面逐条列数）
+                ctx = "\n".join(lines[max(0, no - 10):no])  # 含本行 + 往前 9 行（表格里的小标题在上方）
+                if any(h in ctx for h in OLD_HINT):
+                    continue
+                stale.append("%s 第 %d 行提到旧口径 %s 却没交代它是旧的：%s" % (p.name, no, m.group(0), line.strip()[:60]))
+    if stale:
+        for s in stale[:4]:
+            bad.append(s)
+        print("  [差] 旧口径残留：%d 处没交代" % len(stale))
+    else:
+        print("  [OK]   旧口径：提到旧数的地方都当场交代了是旧的")
+        ok.append("旧口径")
+
+
 def grab(text, label):
     """从「| 第一名命中（@1） | **74.4%**（61 / 82） |」这类行里取百分数。"""
     m = re.search(re.escape(label) + r".*?(\d+\.\d+)%", text)
@@ -197,6 +232,9 @@ def main():
     check_scores(Path(a.results))
     print("\n三、文本卫生（控制字符 / LICENSE 版本行 / 包版本）")
     check_text_hygiene()
+    print("")
+    print("四、旧口径残留")
+    check_stale_phrases()
     print("\n结果：%d 类通过，%d 处要处理" % (len(ok), len(bad)))
     if bad:
         print("要处理的：")
@@ -209,3 +247,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
