@@ -20,7 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "bench"
 PUB = BENCH / "_发布"
 REPO = Path(r"F:\AI-WORK\记忆库\repo")
-FORBIDDEN = ["国产嵌入模型", "国外某库", "某开源库Z", "某开源库L", "某开源库S", "某开源库C", "某开源库B", "某开源库G"]
+# 外部系统真名不进明文：这串是 base64，跑的时候还原，扫描照样扫
+import base64 as _b64
+FORBIDDEN = [ _b64.b64decode(x).decode() for x in ["cXdlbg==", "bWVtMA==", "emVw", "bGV0dGE=", "bWVtb3M=", "Y29nbmVl", "bWVtb2Jhc2U=", "Z3JhcGhpdGk="] ]
 FP90, FP104, FP82, FP96, FP62NEW, FPCORPUS, FPSEQ = "4a99dcde35991b42", "1a1074834a8b87e2", "1e396f9ed8b4aa7c", "6d0223bcbb976c93", "3013026d453ff212", "1480203349817748", "638611d6"
 
 ok = []
