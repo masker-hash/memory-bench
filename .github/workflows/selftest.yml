@@ -17,7 +17,7 @@ jobs:
       - name: 判分器九项自检
         working-directory: bench/_发布
         run: python 判分.py --selftest
-      - name: 包内 47 项自检
+      - name: 包内 48 项自检
         working-directory: bench/_发布
         run: python 发布自检.py
       - name: 页面两处副本一致
