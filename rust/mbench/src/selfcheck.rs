@@ -813,7 +813,112 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         t.ck("横评页的「假题加测」段与实测一致", good, &note);
     }
 
-    // 第五十七项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
+    // 第五十七项：加测用的 24 道探针题目必须随包发，而且 note 里引的条目要真在语料里。
+    // 原来这 24 道题只活在临时目录，仓里只有 id 和 sim1——别人看到「P01 0.5691」，
+    // 根本不知道 P01 问的是什么，这一维就等于不可复现。三个判定：
+    //   一、24 行、id 唯一且形如 Pnn；
+    //   二、近邻型（note 以「探针·近邻」开头）必须至少引一个 m 开头的条目，送分型引 0 个；
+    //   三、引到的条目必须在 v2/corpus.jsonl 里真存在（防「以为语料有、其实没有」）。
+    {
+        let mut bad: Vec<String> = Vec::new();
+        let p = base.join("v2").join("absent_probes.jsonl");
+        let txt = read(&p).unwrap_or_default();
+        let corpus = read(&base.join("v2").join("corpus.jsonl")).unwrap_or_default();
+        let has_corpus: BTreeSet<String> = corpus
+            .lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .filter_map(|v| v.get("id").and_then(|x| x.as_str()).map(|s| s.to_string()))
+            .collect();
+        let mut ids: Vec<String> = Vec::new();
+        let mut rows = 0usize;
+        for l in txt.lines().filter(|l| !l.trim().is_empty()) {
+            rows += 1;
+            let v = match serde_json::from_str::<Value>(l) {
+                Ok(v) => v,
+                Err(e) => {
+                    bad.push(format!("第 {} 行不是合法 JSON：{}", rows, e));
+                    continue;
+                }
+            };
+            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
+            let q = v.get("q").and_then(|x| x.as_str()).unwrap_or("");
+            let note = v.get("note").and_then(|x| x.as_str()).unwrap_or("");
+            if !(id.len() == 3 && id.starts_with('P') && id[1..].chars().all(|c| c.is_ascii_digit())) {
+                bad.push(format!("第 {} 行 id 是「{}」，应为 Pnn", rows, id));
+            }
+            if q.trim().is_empty() {
+                bad.push(format!("{} 没有题面 q", id));
+            }
+            ids.push(id.clone());
+            // 从 note 里抽 m001 这种引用（m 后面三位数字）
+            let mut refs: Vec<String> = Vec::new();
+            let b: Vec<char> = note.chars().collect();
+            let mut i = 0;
+            while i + 4 <= b.len() {
+                if b[i] == 'm' && b[i + 1..i + 4].iter().all(|c| c.is_ascii_digit()) {
+                    refs.push(b[i..i + 4].iter().collect());
+                    i += 4;
+                } else {
+                    i += 1;
+                }
+            }
+            if note.starts_with("探针·近邻") {
+                if refs.is_empty() {
+                    bad.push(format!("{} 是近邻型，note 却没引任何条目 id", id));
+                }
+            } else if note.starts_with("探针·送分") {
+                if !refs.is_empty() {
+                    bad.push(format!("{} 是送分型，note 不该引条目（引了 {}）", id, refs.join("/")));
+                }
+            } else {
+                bad.push(format!("{} 的 note 既不是「探针·近邻」也不是「探针·送分」", id));
+            }
+            if !has_corpus.is_empty() {
+                for r in refs {
+                    if !has_corpus.contains(&r) {
+                        bad.push(format!("{} 引了 {}，语料里没有这个 id", id, r));
+                    }
+                }
+            }
+        }
+        if rows != 24 {
+            bad.push(format!("探针文件 {} 行，应为 24 行", rows));
+        }
+        let uniq: BTreeSet<&String> = ids.iter().collect();
+        if uniq.len() != ids.len() {
+            bad.push(format!("id 有重复：{} 行、{} 个不同", ids.len(), uniq.len()));
+        }
+        // 仓库里有结果文件时，顺带对账 id 集合——题在这边改、结果没跟着改，这一项会红。
+        // 结果文件在 `bench/results/`，不在发布包里；解开包跑时这一半自动跳过。
+        let res_p = base.parent().map(|p| p.join("results").join("v51_absent_probe.json"));
+        if let Some(Some(rs)) = res_p.as_ref().map(|p| read(p)) {
+            if let Ok(v) = serde_json::from_str::<Value>(&rs) {
+                if let Some(arr) = v.get("probe").and_then(|x| x.as_array()) {
+                    let res_ids: BTreeSet<String> = arr
+                        .iter()
+                        .filter_map(|x| x.get("id").and_then(|s| s.as_str()).map(|s| s.to_string()))
+                        .collect();
+                    let here: BTreeSet<String> = ids.iter().cloned().collect();
+                    if res_ids != here {
+                        bad.push(format!(
+                            "跟 v51_absent_probe.json 的 id 对不上：结果 {} 个、文件 {} 个",
+                            res_ids.len(),
+                            here.len()
+                        ));
+                    }
+                }
+            }
+        }
+        let good = bad.is_empty();
+        let note = if good {
+            format!("{} 行、id 唯一，近邻型都引到语料里真有的条目，送分型一条不引", rows)
+        } else {
+            bad.join("；")
+        };
+        t.ck("加测探针题目随包发且引用语料里真有的条目", good, &note);
+    }
+
+    // 第五十八项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
     // 认的是**包里那份** README（`_发布/README.md`），因为 Python 版自检也在同一个目录里跑，
     // 两边必须对同一个数说话。

@@ -474,6 +474,65 @@ line("横评页的「假题加测」段与实测一致", not _miss4,
      "；".join(_miss4) if _miss4
      else "38 道假题 0.495 拦 10、近邻 28 道只拦 1、中位 0.587、最低 0.5093 都在")
 
+# ---------- 8.7b 加测的 24 道探针题目随包发 ----------
+# 原来这 24 道题只活在临时目录，仓里只有 id 和 sim1；别人看到「P01 0.5691」
+# 不知道它问什么，这一维就等于不可复现。跟 Rust 版第 57 项同一套判定。
+print("\n[8.7b] 加测探针题目（v2/absent_probes.jsonl）")
+_pp = os.path.join(BASE, "v2", "absent_probes.jsonl")
+_pt = rd(_pp) if os.path.exists(_pp) else ""
+_cp = os.path.join(BASE, "v2", "corpus.jsonl")
+_ct = rd(_cp) if os.path.exists(_cp) else ""
+_cids = set()
+for _l in _ct.splitlines():
+    _l = _l.strip()
+    if not _l:
+        continue
+    try:
+        _cids.add(json.loads(_l).get("id"))
+    except Exception:
+        pass
+_pbad = []
+_pids = []
+_pn = 0
+for _l in _pt.splitlines():
+    _l = _l.strip()
+    if not _l:
+        continue
+    _pn += 1
+    try:
+        _v = json.loads(_l)
+    except Exception as _e:
+        _pbad.append("第 %d 行不是合法 JSON：%s" % (_pn, _e))
+        continue
+    _id = str(_v.get("id") or "")
+    _q = str(_v.get("q") or "")
+    _note = str(_v.get("note") or "")
+    if not (len(_id) == 3 and _id.startswith("P") and _id[1:].isdigit()):
+        _pbad.append("第 %d 行 id 是「%s」，应为 Pnn" % (_pn, _id))
+    if not _q.strip():
+        _pbad.append("%s 没有题面 q" % _id)
+    _pids.append(_id)
+    _refs = re.findall(r"m\d{3}", _note)
+    if _note.startswith("探针·近邻"):
+        if not _refs:
+            _pbad.append("%s 是近邻型，note 却没引任何条目 id" % _id)
+    elif _note.startswith("探针·送分"):
+        if _refs:
+            _pbad.append("%s 是送分型，note 不该引条目（引了 %s）" % (_id, "/".join(_refs)))
+    else:
+        _pbad.append("%s 的 note 既不是「探针·近邻」也不是「探针·送分」" % _id)
+    if _cids:
+        for _r in _refs:
+            if _r not in _cids:
+                _pbad.append("%s 引了 %s，语料里没有这个 id" % (_id, _r))
+if _pn != 24:
+    _pbad.append("探针文件 %d 行，应为 24 行" % _pn)
+if len(set(_pids)) != len(_pids):
+    _pbad.append("id 有重复：%d 行、%d 个不同" % (len(_pids), len(set(_pids))))
+line("加测探针题目随包发且引用语料里真有的条目", not _pbad,
+     "；".join(_pbad) if _pbad
+     else "%d 行、id 唯一，近邻型都引到语料里真有的条目，送分型一条不引" % _pn)
+
 # ---------- 8.8 README 写的自检项数（含这一项） ----------
 print("\n[8.8] README 里的自检项数")
 _rmp = os.path.join(BASE, "README.md")
