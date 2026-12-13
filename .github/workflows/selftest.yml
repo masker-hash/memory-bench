@@ -28,3 +28,16 @@ jobs:
         working-directory: bench/_发布
         run: |
           python 判分.py --help | grep -q -- "--set"
+
+  rust:
+    # Rust 版：题库编在二进制里，指纹、分档、100 题真跑成绩、挑题规则都得对得上
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo test（6 项金标准）
+        working-directory: rust/mbench
+        run: cargo test --release
+      - name: mbench verify（磁盘副本与内嵌题库逐字节一致）
+        working-directory: rust/mbench
+        run: cargo run --release -- verify

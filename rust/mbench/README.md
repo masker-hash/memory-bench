@@ -1,0 +1,55 @@
+# mbench（Rust 版）
+
+记忆库评测题库的 Rust 工具。**题库和语料编在二进制里**——这是仓库里唯一一份「活」的题库，
+磁盘上那些 `v2/*.jsonl` 是从它导出来的副本，由 `mbench verify` 逐字节核对。
+
+这么改的原因：以前同一份题库在三个地方各存一份（`bench/v2`、`bench/_发布/v2`、
+产品仓 `bench_site/v2`），靠脚本比对保持一致。谁忘了同步、或者只改了其中两份，
+判分、页面、打包就各读各的，谁都不报错——0.51 收尾时就真出过一次（`_发布` 那份假题文件
+和主目录那份连排版都不一样，内容相同、字节不同，靠这次 `verify` 才翻出来）。
+
+## 能干什么
+
+| 命令 | 干什么 |
+|---|---|
+| `mbench verify` | 自检：100 道真题 / 14 道假题 / 118 条语料，六类指纹对不对，磁盘副本和内嵌的逐字节是否一致 |
+| `mbench fp` | 只打印指纹（114 / 100 / 92 / 106 / 62 / 题面 / 语料），给脚本用 |
+| `mbench dump questions\|absent\|corpus --out 文件` | 从内嵌数据重建 JSONL（重建副本、打包都走它） |
+| `mbench score --answers 结果.json --set 100 [--out 成绩.json] [--json]` | 判分，规则与旧 `判分.py` 逐条对齐 |
+| `mbench emit-web [--out 文件]` | 生成页面里那段 `const DATA = {...}`，页面和判分吃同一份题库 |
+
+## 怎么构建
+
+需要 Rust 1.75+。Windows 上如果仓库路径带中文（比如 `F:\AI-WORK\记忆库\...`），
+mingw 链接器会打不开输出文件，必须把 target 目录指到纯 ASCII 路径：
+
+```powershell
+$env:CARGO_TARGET_DIR = "F:\Temp\mb-target"
+cd rust\mbench
+cargo build --release
+cargo test --release          # 6 项：指纹、分档、100 题真跑成绩、挑题规则、成绩单结构
+```
+
+`rust\build.ps1` 把上面这些包好了，直接跑它也行。
+
+## 页面数据怎么重生成
+
+```powershell
+cd rust\mbench
+cargo run --release -- emit-web --out ..\..\bench\_发布\web\data.txt
+```
+
+`rust\regen-web.ps1` 会自动把生成的 `const DATA = ...;` 换进两份页面副本
+（`bench/_发布/web/记忆库评测器.html` 和 `bench/记忆库评测器.html`），换完跑
+`python tools\页面一致性检查.py` 验两份 MD5 一致。
+
+`web数据-parts.json` 里放的是**不由题库推导**的三个字段：`systems`（0.50 那轮 90 道的对照行）、
+`sig`（显著性两两比较）、`targets`（空）。它们描述的是「跑出来的结果」，不该由题库算出来。
+
+## 和 Python 版的关系
+
+判分、指纹、挑题这套逻辑已经在 Rust 里跑通，并且用 `cargo test` 钉住了数字：
+100 题真跑结果必须复现 `65 / 92 / 99`、多答案 33 道里前五全中 24 道（72.7%）。
+
+打包（`打zip.py`）、发布自检、各项体检、页面构建脚本目前仍是 Python——它们搬完之前，
+Python 那份还得留着，否则 CI 与打包会断。`legacy/` 目录是给搬完之后归档用的。

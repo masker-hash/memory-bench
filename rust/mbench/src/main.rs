@@ -1,0 +1,338 @@
+//! mbench —— 记忆库评测题库的 Rust 版工具（题库编在二进制里，这是唯一一份「活」的题库）。
+//!
+//! 子命令：
+//!   verify        自检：题数、分档、四类指纹，外加磁盘副本是否与内嵌逐字节一致
+//!   dump          把内嵌题库吐出来（questions / absent / corpus），用于重建文件与打包
+//!   score         判分（读 result.jsonl 或页面出的成绩单）
+//!   emit-web      生成页面里那段 `const DATA = {...}`，让页面和判分吃同一份数据
+//!   fp            只打印各口径指纹，给脚本用
+
+use mbench::{bank, score};
+
+use serde_json::Value;
+use std::collections::BTreeMap;
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let code = match run(&args) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("{}", e);
+            1
+        }
+    };
+    std::process::exit(code);
+}
+
+fn flag(args: &[String], name: &str) -> Option<String> {
+    args.iter()
+        .position(|a| a == name)
+        .and_then(|i| args.get(i + 1).cloned())
+}
+
+fn run(args: &[String]) -> Result<i32, String> {
+    match args.first().map(String::as_str) {
+        Some("verify") => cmd_verify(args),
+        Some("dump") => cmd_dump(args),
+        Some("score") => cmd_score(args),
+        Some("emit-web") => cmd_emit_web(args),
+        Some("fp") => cmd_fp(),
+        _ => {
+            println!("mbench {} —— 记忆库评测题库", bank::BUILD);
+            println!("用法：mbench verify | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] | fp");
+            Ok(0)
+        }
+    }
+}
+
+fn cmd_fp() -> Result<i32, String> {
+    let qs = bank::questions();
+    let ng = bank::absents();
+    let q92 = bank::pick_qset(&qs, 92)?;
+    let q62 = bank::pick_qset(&qs, 62)?;
+    println!("题面（id|gold|q）       {}", bank::content_fingerprint(&qs, &ng));
+    println!("114（100 真题 + 14 假题） {}", bank::fingerprint(&qs, &ng));
+    println!("100（只真题）           {}", bank::fingerprint(&qs, &[]));
+    println!("92（老口径）            {}", bank::fingerprint(&q92, &[]));
+    println!("106（92 + 14 假题）     {}", bank::fingerprint(&q92, &ng));
+    println!("62（内部集）            {}", bank::fingerprint(&q62, &[]));
+    println!("语料（118 条）          {}", bank::corpus_fingerprint());
+    Ok(0)
+}
+
+fn cmd_verify(args: &[String]) -> Result<i32, String> {
+    let qs = bank::questions();
+    let ng = bank::absents();
+    let q92 = bank::pick_qset(&qs, 92)?;
+    let q62 = bank::pick_qset(&qs, 62)?;
+
+    let mut bad = 0;
+    let mut check = |name: &str, got: String, want: &str| {
+        if got == want {
+            println!("  [OK] {:<24} {}", name, got);
+        } else {
+            println!("  [!!] {:<24} {}  期望 {}", name, got, want);
+            bad += 1;
+        }
+    };
+    println!("题库：{} 道真题 + {} 道假题，语料 {} 条", qs.len(), ng.len(), bank::corpus_n());
+    check("题面指纹", bank::content_fingerprint(&qs, &ng), bank::CONTENT_FP);
+    check("114 全量", bank::fingerprint(&qs, &ng), bank::FP_114);
+    check("100 只真题", bank::fingerprint(&qs, &[]), bank::FP_100);
+    check("92 老口径", bank::fingerprint(&q92, &[]), bank::FP_92);
+    check("106 老口径", bank::fingerprint(&q92, &ng), bank::FP_106);
+    check("62 内部集", bank::fingerprint(&q62, &[]), bank::FP_62);
+    check("语料指纹", bank::corpus_fingerprint(), bank::FP_CORPUS);
+
+    println!("\n分档（13 档）：");
+    let mut dist: BTreeMap<String, usize> = BTreeMap::new();
+    let mut order: Vec<String> = Vec::new();
+    for q in &qs {
+        if !dist.contains_key(&q.band) {
+            order.push(q.band.clone());
+        }
+        *dist.entry(q.band.clone()).or_insert(0) += 1;
+    }
+    for b in bank::BAND_ALL {
+        if let Some(t) = dist.get(b) {
+            println!("  {:<11} {}", b, t);
+        }
+    }
+    let unknown: Vec<&str> = qs
+        .iter()
+        .map(|q| q.band.as_str())
+        .filter(|b| !bank::BAND_ALL.contains(b))
+        .collect();
+    if !unknown.is_empty() {
+        println!("  [!!] 有题目档位不在 13 档里：{:?}", unknown);
+        bad += 1;
+    }
+
+    println!("\n磁盘副本比对：");
+    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let repo = here.join("..").join("..");
+    let pairs = [
+        ("bench/v2/questions.jsonl", bank::QUESTIONS_RAW),
+        ("bench/_发布/v2/questions.jsonl", bank::QUESTIONS_RAW),
+        ("bench/v2/questions_absent.jsonl", bank::ABSENT_RAW),
+        ("bench/_发布/v2/questions_absent.jsonl", bank::ABSENT_RAW),
+        ("bench/v2/corpus.jsonl", bank::CORPUS_RAW),
+        ("bench/_发布/v2/corpus.jsonl", bank::CORPUS_RAW),
+    ];
+    for (rel, want) in pairs {
+        let p = repo.join(rel);
+        match fs::read_to_string(&p) {
+            Ok(t) if t == want => println!("  [OK] {}", rel),
+            Ok(_) => {
+                println!("  [!!] {} 与内嵌题库不一致", rel);
+                bad += 1;
+            }
+            Err(e) => println!("  [--] {} 读不到（{}），跳过", rel, e.kind()),
+        }
+    }
+    if let Some(extra) = flag(args, "--also") {
+        let p = Path::new(&extra);
+        match fs::read_to_string(p) {
+            Ok(t) if t == bank::QUESTIONS_RAW => println!("  [OK] {}", extra),
+            Ok(_) => {
+                println!("  [!!] {} 与内嵌题库不一致（产品仓那份忘了同步）", extra);
+                bad += 1;
+            }
+            Err(e) => println!("  [--] {} 读不到（{}），跳过", extra, e.kind()),
+        }
+    }
+
+    if bad == 0 {
+        println!("\n全部通过，题库一致。");
+        Ok(0)
+    } else {
+        println!("\n{} 处对不上，先修再发。", bad);
+        Ok(2)
+    }
+}
+
+fn cmd_dump(args: &[String]) -> Result<i32, String> {
+    let what = args.get(1).map(String::as_str).unwrap_or("questions");
+    let raw = match what {
+        "questions" => bank::QUESTIONS_RAW,
+        "absent" => bank::ABSENT_RAW,
+        "corpus" => bank::CORPUS_RAW,
+        other => return Err(format!("dump 不认 {}：可选 questions / absent / corpus", other)),
+    };
+    let mut body = raw.to_string();
+    if !body.ends_with('\n') {
+        body.push('\n');
+    }
+    match flag(args, "--out") {
+        Some(p) => {
+            fs::write(&p, body.as_bytes()).map_err(|e| format!("写 {} 失败：{}", p, e))?;
+            println!("已写 {}（{} 字节）", p, body.len());
+        }
+        None => {
+            let mut o = std::io::stdout();
+            o.write_all(body.as_bytes()).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(0)
+}
+
+/// 13 档的中文名（页面按这个显示）
+const BAND_NAMES: [(&str, &str); 13] = [
+    ("fact", "直接事实"),
+    ("alias", "换个说法"),
+    ("hard", "要推理"),
+    ("superseded", "已被更新"),
+    ("scope", "实体范围"),
+    ("pref", "个人偏好"),
+    ("event", "过往事件"),
+    ("time", "时间指认"),
+    ("multi", "跨条聚合"),
+    ("longdoc", "长文取细节"),
+    ("count", "计数与排除"),
+    ("expire", "过期与时效"),
+    ("conflict", "冲突并存"),
+];
+
+fn cmd_emit_web(args: &[String]) -> Result<i32, String> {
+    let qs = bank::questions();
+    let ng = bank::absents();
+
+    let questions: Vec<Value> = qs
+        .iter()
+        .map(|q| serde_json::json!({"id": q.id, "band": q.band, "gold": q.gold, "q": q.q}))
+        .collect();
+    let mut bands = serde_json::Map::new();
+    for (k, v) in BAND_NAMES {
+        bands.insert(k.to_string(), Value::String(v.to_string()));
+    }
+    let neg: Vec<Value> = ng.iter().map(|q| serde_json::json!({"id": q.id, "q": q.q})).collect();
+    let corpus: Vec<Value> = bank::CORPUS_RAW
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            let v: Value = serde_json::from_str(l).unwrap();
+            serde_json::json!({
+                "id": v["id"],
+                "title": v.get("title").cloned().unwrap_or(Value::String(String::new())),
+                "content": v["content"],
+            })
+        })
+        .collect();
+
+    // systems / sig / targets 是分析参数（0.50 那轮 90 道的对照与显著性），不由题库推导，单独放一个静态文件
+    let mut data = serde_json::Map::new();
+    data.insert("build".into(), serde_json::json!(bank::BUILD));
+    data.insert("corpus_n".into(), serde_json::json!(bank::corpus_n()));
+    data.insert("questions".into(), Value::Array(questions));
+    data.insert("bands".into(), Value::Object(bands));
+    let static_path = flag(args, "--static").unwrap_or_else(|| {
+        let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        here.join("web数据-parts.json").to_string_lossy().to_string()
+    });
+    match fs::read_to_string(&static_path) {
+        Ok(t) => {
+            let v: Value = serde_json::from_str(&t).map_err(|e| format!("{} 不是合法 JSON：{}", static_path, e))?;
+            for k in ["systems", "sig"] {
+                if let Some(x) = v.get(k) {
+                    data.insert(k.to_string(), x.clone());
+                }
+            }
+            data.insert("neg".into(), Value::Array(neg));
+            data.insert("corpus".into(), Value::Array(corpus));
+            data.insert("targets".into(), v.get("targets").cloned().unwrap_or(serde_json::json!([])));
+        }
+        Err(_) => {
+            eprintln!("提醒：没读到 {}，systems/sig/targets 先留空（页面照跑，只是对比与显著性那两块空着）", static_path);
+            data.insert("neg".into(), Value::Array(neg));
+            data.insert("corpus".into(), Value::Array(corpus));
+            data.insert("targets".into(), serde_json::json!([]));
+        }
+    }
+
+    let line = format!(
+        "const DATA = {};",
+        serde_json::to_string(&Value::Object(data)).map_err(|e| e.to_string())?
+    );
+    match flag(args, "--out") {
+        Some(p) => {
+            fs::write(&p, format!("{}\n", line).as_bytes()).map_err(|e| format!("写 {} 失败：{}", p, e))?;
+            println!("已写 {}（{} 字节）", p, line.len());
+        }
+        None => println!("{}", line),
+    }
+    Ok(0)
+}
+
+fn cmd_score(args: &[String]) -> Result<i32, String> {
+    let Some(path) = flag(args, "--answers") else {
+        return Err("score 要 --answers <文件>（result.jsonl 或页面出的成绩单）".into());
+    };
+    let qset: usize = flag(args, "--set").and_then(|s| s.parse().ok()).unwrap_or(100);
+    let txt = fs::read_to_string(&path).map_err(|e| format!("读 {} 失败：{}", path, e))?;
+    let answers = score::load_answers(&txt)?;
+    let qs = bank::questions();
+    let ng = bank::absents();
+    let r = score::grade(&qs, &ng, &answers, qset)?;
+
+    let n = r["n"].as_u64().unwrap_or(0);
+    let hit = r["hit"].as_u64().unwrap_or(0);
+    println!(
+        "题库指纹 {}（{} 道真题{}）",
+        r["fingerprint"].as_str().unwrap_or(""),
+        r["qset_n"],
+        if qset >= 114 { " + 14 道假题" } else { "" }
+    );
+    println!("语料指纹 {}（{} 条，语料一改这个就变）", bank::corpus_fingerprint(), bank::corpus_n());
+    println!();
+    if n == 0 {
+        println!("一道都没答上，看看 id 是不是写成 F01 这样");
+    } else {
+        println!("做了 {} 题：第一名命中 {} 题，@1 = {:.1}%", n, hit, r["at1"].as_f64().unwrap_or(0.0));
+        println!("前三条里 {:.1}%，前五条里 {:.1}%", r["at3"].as_f64().unwrap_or(0.0), r["at5"].as_f64().unwrap_or(0.0));
+        if r["multi_n"].as_u64().unwrap_or(0) > 0 {
+            println!(
+                "其中 {} 道题得两条都翻出来才算答全：两条都在前五 {} 道（{:.1}%），都在前三 {} 道",
+                r["multi_n"], r["multi_at5"], r["multi_rate"], r["multi_at3"]
+            );
+        }
+        if qset >= 114 {
+            let answered = r["absent_answered"].as_u64().unwrap_or(0);
+            println!("14 道假题：给了条目 {} 道，一条没给 {} 道", answered, 14 - answered);
+        }
+    }
+    if args.iter().any(|a| a == "--json") {
+        let mut s = String::new();
+        score::dump_py_style(&r, 1, &mut s);
+        println!("{}", s);
+    }
+    if let Some(out) = flag(args, "--out") {
+        let meta = score::peek_meta(&txt).unwrap_or_else(|| serde_json::json!({}));
+        let mut m = serde_json::Map::new();
+        // 有 at 就用答案自己那次的时间：同一份答案重判两次，这里必须一样
+        m.insert(
+            "submit_time".into(),
+            meta.get("at").cloned().unwrap_or_else(|| serde_json::json!("")),
+        );
+        m.insert("bench".into(), serde_json::json!("2026-12-14 0.51"));
+        m.insert("build".into(), r["build"].clone());
+        m.insert("fingerprint".into(), r["fingerprint"].clone());
+        m.insert("qset".into(), r["qset_n"].clone());
+        for k in ["hit", "n", "at1", "at3", "absent_answered", "absent_total", "bands", "ranks", "rows"] {
+            m.insert(k.to_string(), r[k].clone());
+        }
+        if let Some(env) = meta.get("env") {
+            m.insert("env".into(), env.clone());
+        }
+        let mut s = String::new();
+        score::dump_py_style(&Value::Object(m), 1, &mut s);
+        fs::write(&out, format!("{}\n", s).as_bytes()).map_err(|e| format!("写 {} 失败：{}", out, e))?;
+        println!("\n已存：{}", out);
+    }
+    Ok(0)
+}
+
+
+
