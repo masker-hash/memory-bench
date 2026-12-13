@@ -366,7 +366,7 @@ h1,h2,h3{letter-spacing:-.01em}
 <p class="foot">
 题库 0.45 ｜ 生成时间 2026-12-13 ｜ 语料 118 条 ｜ 正样本 90 题 ｜ 负样本 14 题 ｜ 全部在本机运行，不联网、不上传任何数据。<br>
 本页是一个独立文件，复制走、发给别人、断网都能用。<br>
-公开榜等题库正式发布之后再开：现在跑完分，点「成绩单」把那段自己存下来，发布那天再贴。
+成绩收集已经开了：跑完点「成绩单」，把那段连同 <code>我的成绩.json</code> 交到本仓 issue 就能上榜；不想公开就自己存着。
 </p>
 </div>
 
@@ -2589,7 +2589,7 @@ function resetHist(){
     L.push('库的配置：' + (p.lib || '（没读到 /health，空着）'));
     if(p.note) L.push('备注：' + p.note);
     L.push('');
-    L.push('公开榜还没开，先把这段自己存着；发布之后再来贴。');
+    L.push('要上榜：把这段连同 我的成绩.json 交到本仓 issue；不想公开就自己存着。');
     var name = '成绩单-' + d.getFullYear() + '-' + q(d.getMonth()+1) + '-' + q(d.getDate()) + '-' + q(d.getHours()) + q(d.getMinutes()) + '.txt';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([L.join('\n')], {type:'text/plain;charset=utf-8'}));

@@ -137,7 +137,7 @@ def main():
         adp = [e for e in ents if e.startswith("adapters/")]
         check(len(top) == 14 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 26,
               "26 条目（14 顶层 + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
-        check(zp.stat().st_size == 249041, "包体积", "%d 字节" % zp.stat().st_size)
+        check(zp.stat().st_size == 249287, "包体积", "%d 字节" % zp.stat().st_size)
     else:
         check(False, "包存在", str(zp))
     r = subprocess.run([sys.executable, "发布自检.py"], cwd=str(uz), capture_output=True,
@@ -156,6 +156,7 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
 
 
