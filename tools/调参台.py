@@ -52,8 +52,8 @@ def _start(env, port):
     raise SystemExit("服务没起来（端口 %d 被占或库坏了）" % port)
 
 
-def _seed_policy(db, overrides):
-    panel_rows = list(sqlite3.connect(PANEL).execute("select key,value,note from policy"))
+def _seed_policy(db, overrides, extra_alias=None, carry=True):
+    panel_rows = list(sqlite3.connect(PANEL).execute("select key,value,note from policy")) if carry else []
     c = sqlite3.connect(db)
     c.execute("create table if not exists policy (key text primary key, value text, updated_at text, note text)")
     c.execute("delete from policy")
@@ -62,21 +62,41 @@ def _seed_policy(db, overrides):
     for k, v in overrides.items():
         c.execute("insert or replace into policy(key,value,updated_at,note) values(?,?,?,?)",
                   (k, v if isinstance(v, str) else json.dumps(v, ensure_ascii=False), "调参台", "覆盖"))
+
+    # 别名表（人话→记忆措辞）也是「调过的库」的一部分，空库跑分如果把它漏掉，
+    # 量的就不是同一个东西。这是 2026-12-13 查 P08 时发现的。
+    c.execute("create table if not exists alias (term text primary key, canonical text not null, "
+              "kind text not null default 'subject', weight real not null default 1.0)")
+    n_alias = 0
+    try:
+        if carry:
+            src = sqlite3.connect(PANEL)
+            for term, canon, kind, w in src.execute("select term, canonical, kind, weight from alias"):
+                c.execute("insert or replace into alias(term,canonical,kind,weight) values(?,?,?,?)",
+                          (term, canon, kind, w))
+                n_alias += 1
+            src.close()
+    except Exception:
+        n_alias = 0
+    for term, canon, kind, w in (extra_alias or []):
+        c.execute("insert or replace into alias(term,canonical,kind,weight) values(?,?,?,?)",
+                  (term, canon, kind, w))
+        n_alias += 1
     c.commit()
     c.close()
-    return len(panel_rows)
+    return len(panel_rows), n_alias
 
 
-def run(name, overrides, work, port, k=5):
+def run(name, overrides, work, port, k=5, extra_alias=None, carry=True):
     d = os.path.join(work, "库-" + name)
     if os.path.isdir(d):
         shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
     shutil.copy(EMBED, os.path.join(d, "embed.json"))
     env = dict(os.environ, MNEMO_DATA_DIR=d, MNEMO_DB=os.path.join(d, "mnemo.db"))
-    p, base = _start(env, port)
-    p.terminate(), p.wait(10)                       # 先让服务把表建出来
-    base_rows = _seed_policy(os.path.join(d, "mnemo.db"), overrides)
+    # 先把 policy / alias 两张表建好再起服务：起服务后再改数据库，
+    # 在 Windows 上会碰上文件句柄没放干净、报「disk I/O error」。
+    base_rows, n_alias = _seed_policy(os.path.join(d, "mnemo.db"), overrides, extra_alias, carry)
     p, base = _start(env, port)
     try:
         corpus = [json.loads(l) for l in open(CORPUS, encoding="utf-8")]
@@ -108,13 +128,14 @@ def run(name, overrides, work, port, k=5):
     n1 = sum(1 for x in detail if x["rank"] == 1)
     n3 = sum(1 for x in detail if x["rank"] and x["rank"] <= 3)
     n5 = sum(1 for x in detail if x["rank"] and x["rank"] <= 5)
-    res = {"name": name, "overrides": overrides, "panel_rows": base_rows, "write_s": round(write_s, 1),
+    res = {"name": name, "overrides": overrides, "panel_rows": base_rows, "aliases": n_alias,
+           "write_s": round(write_s, 1),
            "at1": round(100.0 * n1 / N, 1), "at3": round(100.0 * n3 / N, 1), "at5": round(100.0 * n5 / N, 1),
            "hits": [n1, n3, n5], "detail": detail}
     with open(os.path.join(work, name + ".json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
-    print("%-16s @1 %5.1f (%2d)  @3 %5.1f (%2d)  @5 %5.1f (%2d)  写入 %.1fs"
-          % (name, res["at1"], n1, res["at3"], n3, res["at5"], n5, write_s))
+    print("%-16s @1 %5.1f (%2d)  @3 %5.1f (%2d)  @5 %5.1f (%2d)  别名 %3d  写入 %.1fs"
+          % (name, res["at1"], n1, res["at3"], n3, res["at5"], n5, n_alias, write_s))
     return res
 
 
@@ -125,6 +146,10 @@ if __name__ == "__main__":
     ap.add_argument("--work", default=os.path.join(tempfile.gettempdir(), "调参台"))
     ap.add_argument("--port", type=int, default=8470)
     ap.add_argument("--k", type=int, default=5)
+    ap.add_argument("--alias", default="[]",
+                    help='额外别名，JSON 数组：[["说明","提交信息","subject",1.0], ...]')
+    ap.add_argument("--no-panel", action="store_true", help="完全不搬面板的 policy 与别名（量默认设置）")
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
-    run(a.name, json.loads(a.overrides), a.work, a.port, a.k)
+    run(a.name, json.loads(a.overrides), a.work, a.port, a.k, json.loads(a.alias), not a.no_panel)
+
