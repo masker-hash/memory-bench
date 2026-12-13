@@ -7,7 +7,7 @@
 
 **在线看**：<https://masker-hash.github.io/memory-bench/>（七页都是静态页，只读；跑分要在本机，见下）
 
-**直接下包**：[v0.51 发布包](https://github.com/masker-hash/memory-bench/releases/latest)（271,205 字节，29 个文件，SHA-256 `81aa5e2e95d4919a6e2c354d65a609794e5d81231da7076a0dd28cfbdb18fd83`）。
+**直接下包**：[v0.51 发布包](https://github.com/masker-hash/memory-bench/releases/latest)（272,575 字节，29 个文件，SHA-256 `657ef63243d286800c607d4de9a77dec5addd825e0164095e54ea46932098436`）。
 
 ## 里面有什么
 
