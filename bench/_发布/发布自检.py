@@ -218,13 +218,22 @@ import re
 ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748",
            "1a1074834a8b87e2", "4a99dcde35991b42",
                          "6d0223bcbb976c93", "1e396f9ed8b4aa7c", "3013026d453ff212"}
-for fn in ["AGENT.md", "README.md", "LICENSE", "发布说明.md"]:
+for fn in ["AGENT.md", "README.md", "LICENSE", "LICENSE-CONTENT", "NOTICE", "发布说明.md"]:
     p = os.path.join(BASE, fn)
     if not os.path.exists(p):
         continue
     f16 = set(re.findall(r"\b[0-9a-f]{16}\b", rd(p)))
     bad16 = f16 - ALLOWED
     line(fn, not bad16, ("出现旧指纹: " + ",".join(sorted(bad16))) if bad16 else "")
+
+# ---------- 6.2 两份许可分界 ----------
+print("\n[6.2] 许可分界")
+lic = rd(os.path.join(BASE, "LICENSE")) if os.path.exists(os.path.join(BASE, "LICENSE")) else ""
+licc = rd(os.path.join(BASE, "LICENSE-CONTENT")) if os.path.exists(os.path.join(BASE, "LICENSE-CONTENT")) else ""
+ntc = rd(os.path.join(BASE, "NOTICE")) if os.path.exists(os.path.join(BASE, "NOTICE")) else ""
+line("LICENSE 是 MIT", ("MIT License" in lic) and ("Permission is hereby granted" in lic), "代码那份不是 MIT")
+line("LICENSE-CONTENT 是 CC BY 4.0", ("CC BY 4.0" in licc or "Attribution 4.0" in licc), "内容那份不是 CC BY 4.0")
+line("NOTICE 把两块讲清", ("MIT" in ntc) and ("CC BY 4.0" in ntc) and ("分数" in ntc), "NOTICE 没讲清代码/内容/分数三块")
 
 # ---------- 7. 判分器自检 ----------
 print("\n[7] 判分.py --selftest")

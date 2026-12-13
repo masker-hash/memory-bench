@@ -33,7 +33,7 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 | Top five (@5) | **98.9%** (89 / 90) |
 | Abstention, hard (no entry returned) | **0 / 14** |
 | Abstention, soft signal ("probably not stored") | not reported in this round (the interface exposed no signal) |
-| Median retrieval latency | 18.5 ms (17.6-20.1 over ten fresh stores) |
+| Median retrieval latency | 19.5 ms (18.7-20.9 over ten fresh stores) |
 | MRR | 0.840 |
 
 Fingerprints（指纹）must match before numbers are comparable: questions `1a1074834a8b87e2` (all 104) / `4a99dcde35991b42` (the 90 real ones), corpus `1480203349817748`, write order `638611d6`.

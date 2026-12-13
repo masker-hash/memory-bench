@@ -100,7 +100,7 @@ def check_text_hygiene():
     if zips:
         m = re.search(r"(\d+\.\d+)\.zip$", zips[-1].name)
         pkg = m.group(1) if m else None
-    lic = read(SRC / "LICENSE")
+    lic = read(SRC / "LICENSE-CONTENT")   # 0.48 起题库版本写在 LICENSE-CONTENT（代码那份是 MIT，不写题库版本）
     bad_ver = re.findall(r"评测题(?:库)?\s*0\.\d\d", lic)
     qver = re.search(r"题库版本\s*(0\.\d\d)", lic)
     if not qver:
@@ -115,9 +115,9 @@ def check_text_hygiene():
             if pkg not in body:
                 bad.append("%s 里没写包版本 %s" % (name, pkg))
         if pkg not in lic:
-            bad.append("LICENSE 里没写包版本 %s" % pkg)
+            bad.append("LICENSE-CONTENT 里没写包版本 %s" % pkg)
     if not [b for b in bad if ("LICENSE" in b or "包版本" in b)]:
-        print("  [OK]   版本行：LICENSE 写题库 %s%s" % (qver.group(1) if qver else "?", "，包 %s 三处一致" % pkg if pkg else ""))
+        print("  [OK]   版本行：LICENSE-CONTENT 写题库 %s%s" % (qver.group(1) if qver else "?", "，包 %s 三处一致" % pkg if pkg else ""))
         ok.append("版本行")
 
 
