@@ -17,7 +17,7 @@ jobs:
       - name: 判分器九项自检
         working-directory: bench/_发布
         run: python 判分.py --selftest
-      - name: 包内 54 项自检（已搬进 Rust，见 rust job 的 mbench selfcheck）
+      - name: 包内 55 项自检（已搬进 Rust，见 rust job 的 mbench selfcheck）
         run: echo "由 rust job 的 mbench selfcheck 负责"
       - name: 页面两处副本一致（已搬进 Rust，见 rust job）
         run: echo "由 rust job 的 mbench pages 负责"
@@ -60,6 +60,6 @@ jobs:
       - name: 发版前总检 22 项（题库/脚本/页面/真名/包）
         working-directory: rust/mbench
         run: cargo run --release -- preflight
-      - name: 发布包自检 54 项（题库/语料/假题/页面/文档/判分器）
+      - name: 发布包自检 55 项（题库/语料/假题/页面/文档/判分器）
         working-directory: rust/mbench
         run: cargo run --release -- selfcheck

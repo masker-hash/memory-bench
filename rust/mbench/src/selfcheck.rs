@@ -704,7 +704,86 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         t.ck("横评页的「灌库顺序」表与实测一致", good, &note);
     }
 
-    // 第五十五项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
+    // 第五十五项：横评页「假题：门限能挡住多少」那张表。
+    // 这一维最容易被顺手改（「多拦一道」听起来总是好事），所以四档的数必须钉死：
+    // 拦假题 6/7/8/10、伤到命中 0/0/2/13。改任何一格都说明曲线动了，得重测。
+    {
+        let page = read(&base.join("web").join("别人跑出来多少.html")).unwrap_or_default();
+        let seg = page
+            .split("id=\"tabs\"")
+            .nth(1)
+            .and_then(|s| s.split("<tbody>").nth(1))
+            .and_then(|s| s.split("</tbody>").next());
+        let mut note = String::new();
+        let good = match seg {
+            Some(body) => {
+                let plain = |s: &str| -> String {
+                    let mut out = String::new();
+                    let mut skip = false;
+                    for c in s.chars() {
+                        if c == '<' {
+                            skip = true;
+                        } else if c == '>' {
+                            skip = false;
+                        } else if !skip {
+                            out.push(c);
+                        }
+                    }
+                    out.trim().to_string()
+                };
+                let cells = |row: &str| -> Vec<String> {
+                    row.split("<td>")
+                        .skip(1)
+                        .map(|s| plain(s.split("</td>").next().unwrap_or("")))
+                        .collect()
+                };
+                let rows: Vec<Vec<String>> = body.split("</tr>").map(cells).filter(|c| c.len() == 4).collect();
+                let want_t = ["0.46", "0.495", "0.515", "0.55"];
+                let want_fake = [6i64, 7, 8, 10];
+                let want_hit = [0i64, 0, 2, 13];
+                let mut ok = rows.len() == want_t.len();
+                if !ok {
+                    note = format!("表里 {} 行，应该是 {} 行", rows.len(), want_t.len());
+                }
+                for (i, row) in rows.iter().enumerate() {
+                    if i >= want_t.len() {
+                        break;
+                    }
+                    if !row[0].starts_with(want_t[i]) {
+                        ok = false;
+                        note = format!("第 {} 行门限是「{}」，应该是「{}」开头", i + 1, row[0], want_t[i]);
+                    }
+                    let num = |s: &str| -> i64 {
+                        s.split(|c: char| !c.is_ascii_digit())
+                            .find(|t| !t.is_empty())
+                            .and_then(|t| t.parse().ok())
+                            .unwrap_or(-1)
+                    };
+                    let f = num(&row[1]);
+                    if f != want_fake[i] {
+                        ok = false;
+                        note = format!("{} 那档拦假题写 {}，实测 {}", want_t[i], f, want_fake[i]);
+                    }
+                    let h = num(&row[2]);
+                    if h != want_hit[i] {
+                        ok = false;
+                        note = format!("{} 那档伤命中写 {}，实测 {}", want_t[i], h, want_hit[i]);
+                    }
+                }
+                if ok {
+                    note = "4 档、拦假 6/7/8/10、伤命中 0/0/2/13 逐个吻合".to_string();
+                }
+                ok
+            }
+            None => {
+                note = "这页没有「假题门限」那张表（id=\"tabs\"）".to_string();
+                false
+            }
+        };
+        t.ck("横评页的「假题门限」表与实测一致", good, &note);
+    }
+
+    // 第五十六项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
     // 认的是**包里那份** README（`_发布/README.md`），因为 Python 版自检也在同一个目录里跑，
     // 两边必须对同一个数说话。

@@ -418,8 +418,51 @@ line("横评页的「灌库顺序」表与实测一致", not _problems2,
      "；".join(_problems2) if _problems2
      else "三行、顺序对、第一名命中同为 65.0%、前三条前五条 MRR 逐个吻合")
 
-# ---------- 8.6 README 写的自检项数（含这一项） ----------
-print("\n[8.6] README 里的自检项数")
+# ---------- 8.6 横评页「假题：门限能挡住多少」那张表 ----------
+# 这一维最容易被顺手改（「多拦一道」听着总是好事），所以四档的数必须钉死：
+# 拦假题 6/7/8/10、伤到命中 0/0/2/13。改任何一格都说明曲线动了，得重测。跟 Rust 版第 55 项同一套判定。
+print("\n[8.6] 横评页「假题门限」表")
+_tx3 = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
+_i = _tx3.find('id="tabs"')
+_body3 = ""
+if _i >= 0:
+    _j = _tx3.find("<tbody>", _i)
+    _k = _tx3.find("</tbody>", _j if _j >= 0 else 0)
+    if _j >= 0 and _k > _j:
+        _body3 = _tx3[_j + len("<tbody>"):_k]
+_rows3 = []
+for _tr in _body3.split("</tr>"):
+    _cells = [re.sub(r"<[^>]*>", "", c.split("</td>")[0]).strip() for c in _tr.split("<td>")[1:]]
+    if len(_cells) == 4:
+        _rows3.append(_cells)
+_want_t3 = ["0.46", "0.495", "0.515", "0.55"]
+_want_fake3 = [6, 7, 8, 10]
+_want_hit3 = [0, 0, 2, 13]
+_problems3 = []
+if len(_rows3) != 4:
+    _problems3.append("表里 %d 行，应为 4 行" % len(_rows3))
+
+
+def _num(s):
+    _m = re.search(r"\d+", s)
+    return int(_m.group(0)) if _m else -1
+
+
+for _i4, _r in enumerate(_rows3[:4]):
+    if not _r[0].startswith(_want_t3[_i4]):
+        _problems3.append("第 %d 行门限是「%s」，应为「%s」开头" % (_i4 + 1, _r[0], _want_t3[_i4]))
+    if _num(_r[1]) != _want_fake3[_i4]:
+        _problems3.append("%s 那档拦假题写 %s，实测 %s"
+                          % (_want_t3[_i4], _num(_r[1]), _want_fake3[_i4]))
+    if _num(_r[2]) != _want_hit3[_i4]:
+        _problems3.append("%s 那档伤命中写 %s，实测 %s"
+                          % (_want_t3[_i4], _num(_r[2]), _want_hit3[_i4]))
+line("横评页的「假题门限」表与实测一致", not _problems3,
+     "；".join(_problems3) if _problems3
+     else "4 档、拦假 6/7/8/10、伤命中 0/0/2/13 逐个吻合")
+
+# ---------- 8.7 README 写的自检项数（含这一项） ----------
+print("\n[8.7] README 里的自检项数")
 _rmp = os.path.join(BASE, "README.md")
 rm = rd(_rmp) if os.path.exists(_rmp) else ""
 claimed = ok_n + 1
