@@ -4,6 +4,7 @@
 """
 import json
 import math
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -12,6 +13,13 @@ ROOT = Path(__file__).resolve().parent.parent
 V2 = ROOT / "bench" / "v2"
 BANDS = {"fact": 8, "alias": 8, "hard": 8, "superseded": 7, "scope": 3, "pref": 8, "event": 8,
          "time": 14, "multi": 12, "longdoc": 6, "count": 2, "expire": 2, "conflict": 4}
+
+# 已知、但这一版不改的档位问题：改 band 会动题库指纹，得和 0.51 注入同一批做（一次改数，不两次）。
+# 0.51 落地时把这条删掉，体检会重新变严。
+KNOWN_COUNT_BAD = {
+    "C02": "问的是「扫地机跟着改过点没」，不是数量，gold 只有 1 条——属于 fact 题被归进 count。"
+           "0.51 一起把 band 改成 fact（count 2→1、fact 8→9）",
+}
 
 ok, bad = [], []
 
@@ -23,6 +31,14 @@ def ck(cond, label, detail=""):
 
 def load(p):
     return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def corpus_by_id(cid, cor):
+    """按 id 找语料；找不到回空 dict（体检里宁可少报，不要炸）。"""
+    for c in cor:
+        if c["id"] == cid:
+            return c
+    return {}
 
 
 def main():
@@ -81,6 +97,30 @@ def main():
     # 问句里直接写出答案 id 或答案原文，等于送分
     leak = [(q["id"], g) for q in qs for g in q["gold"] if g in q["q"]]
     ck(not leak, "问句里没有直接写出答案编号", "%s" % leak[:5] if leak else "")
+
+    # count 档：问句得真在问数量，答案也得真能数出来。
+    # 2026-12-13 查出 C02「爸妈家那台扫地机跟着我一起改过点吗」被归进 count，
+    # 它问的是改没改过、gold 只有一条，压根没有数量——归错档会让人以为「数数」这一维测过了。
+    ask = ("几", "多少", "一共", "共")
+    bad_count = []
+    for q in qs:
+        if q.get("band") != "count":
+            continue
+        asks_num = any(w in q["q"] for w in ask)
+        golds = q.get("gold") or []
+        txt = "".join((corpus_by_id(g, cor).get("content") or "") for g in golds)
+        has_num = bool(re.search(r"[0-9]+|[一二两三四五六七八九十百]+", txt))
+        if not asks_num or len(golds) < 2 or not has_num:
+            bad_count.append("%s（问数量=%s，金标 %d 条，正文带数字=%s）"
+                             % (q["id"], "是" if asks_num else "否", len(golds), "是" if has_num else "否"))
+    known = [x for x in bad_count if x.split("（")[0] in KNOWN_COUNT_BAD]
+    bad_count = [x for x in bad_count if x.split("（")[0] not in KNOWN_COUNT_BAD]
+    ck(not bad_count, "count 档的题真在问数量，金标能数", "可疑：%s" % "; ".join(bad_count) if bad_count else "")
+    for x in known:
+        print("     [注] %s —— %s" % (x, KNOWN_COUNT_BAD[x.split("（")[0]]))
+    for q in qs:
+        if q.get("band") == "count":
+            print("     %s 问句：%s（金标 %d 条）" % (q["id"], q["q"], len(q.get("gold") or [])))
 
     print("=== 语料质量 ===")
     empty = [c["id"] for c in cor if not (c.get("content") or "").strip()]
