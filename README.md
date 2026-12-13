@@ -1,5 +1,7 @@
 # 记忆库评测题库（memory-bench）
 
+![包自检](https://github.com/masker-hash/memory-bench/actions/workflows/selftest.yml/badge.svg)　每次推送都会跑判分器自检、包内 47 项、页面一致性——绿的就是没坏。
+
 给「记忆库」打分的一套题：**90 道真题 + 14 道假题 + 118 条虚构生活语料**，七张单文件页面、一个规则判分器、一个跑分器。
 全部在本机跑，不联网、不上传任何数据。
 

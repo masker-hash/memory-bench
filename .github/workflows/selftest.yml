@@ -1,0 +1,28 @@
+name: 包自检
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 判分器九项自检
+        working-directory: bench/_发布
+        run: python 判分.py --selftest
+      - name: 包内 47 项自检
+        working-directory: bench/_发布
+        run: python 发布自检.py
+      - name: 页面两处副本一致
+        run: python tools/页面一致性检查.py
+      - name: 老口径开关还在（--set 62 / 82 / 96）
+        working-directory: bench/_发布
+        run: |
+          python 判分.py --help | grep -q -- "--set"
