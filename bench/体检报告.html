@@ -451,7 +451,7 @@ var SECTIONS = [
   "how": "把整个库的时间整体推后一两年，看分数怎么变、哪些条目先老掉。"
  },
  {
-  "title": "题目体检：82 道里哪几道真在考人",
+  "title": "题目体检：90 道里哪几道真在考人",
   "how": "统计每道题在你库里有多少系统答对，太容易的题说明没有区分力。"
  },
  {
@@ -815,7 +815,7 @@ function bandHTML(ranks, mt){
     return '<button class="hrow" type="button" data-h="'+i+'">'
       +'<span class="hd">'+fmtTs(h.ts)+'</span>'
       +'<span class="hr">'+(h.rate!=null?Number(h.rate).toFixed(1)+'%':'—')+'</span>'
-      +'<span class="hn">'+(h.n?(h.n>82?('82 真 + '+(h.n-82)+' 假'):(h.n+' 题')):'')+'</span><span class="hgo">›</span></button>';
+      +'<span class="hn">'+(h.n?(h.n>90?('90 真 + '+(h.n-90)+' 假'):(h.n+' 题')):'')+'</span><span class="hgo">›</span></button>';
   }).join('');
   Array.prototype.forEach.call(box.querySelectorAll('.hrow'),function(el){
     el.addEventListener('click',function(){ openHist(+el.dataset.h); });
