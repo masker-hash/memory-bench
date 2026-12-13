@@ -1,6 +1,6 @@
 # Memory Retrieval Bench 0.30 (English)
 
-中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.30，发布包 0.40。
+中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.30，发布包 0.41。
 
 A small, offline, rule-graded benchmark for **personal memory stores**: 118 fictional life entries, 82 real questions plus 14 questions whose answer is deliberately **not** in the store (abstention（拒答）), scored in 10 buckets. Questions are Chinese by design.
 
@@ -52,13 +52,12 @@ So the tuned parameters buy about 3.7 points of first-hit accuracy and nothing a
 
 ## Submitted scores
 
-Six rows, all on the same 118-entry corpus and the same 82 real questions. The last three are offline baselines built into the package, used as a floor reference — not other people's submissions.
+Five rows, all on the same 118-entry corpus and the same 82 real questions. The last three are offline baselines built into the package, used as a floor reference — not other people's submissions.
 
 | Store | @1 | @3 | @5 |
 |---|---|---|---|
 | Our own store (0.30 questions) | 74.4% | 91.5% | 98.8% |
 | A foreign open-source store (code name A) | 70.7% | 95.1% | 98.8% |
-| Another foreign open-source store (code name B) | 68.3% | 96.3% | 97.6% |
 | Offline baseline: keyword (BM25) | 52.4% | 85.4% | 90.2% |
 | Offline baseline: pure vector | 48.8% | 80.5% | 86.6% |
 | Offline baseline: both fused | 54.9% | 82.9% | 89.0% |
