@@ -1,0 +1,487 @@
+//! 数字核对：文档里写的数字，和实测结果是不是一回事。
+//!
+//! 查四类：
+//! 1. 指纹——文档与页面里出现的 16 位十六进制串必须在册（现役 + 历史）；
+//! 2. 成绩——README 成绩块里的 @1/@3/@5/中位延迟必须与 `tools/基准数字.json` 对得上；
+//! 3. 文本卫生——控制字符、LICENSE-CONTENT 的题库版本行、包版本三处一致；
+//! 4. 旧口径残留——提旧数可以，但同段必须交代"那是旧的"。
+//!
+//! 为什么要有它：这套题出过两次"文档里的数和实测不一致"，都是靠人眼发现的。
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+pub const ALLOWED_FP: [&str; 25] = [
+    "8c08203e993abf29",
+    "08848daf322c07a6",
+    "f432fa08196fdd3e",
+    "819071c92cf38232",
+    "cb5df8a890534926",
+    "458459dff9cf0e50",
+    "cdd083fe191bca7f",
+    "f408025d51db95a3",
+    "9fd8c72cb542dd2b",
+    "c3ab0eb736e9d709",
+    "fa32bb1c8a2cd3a3",
+    "89fe45917be28247",
+    "4a99dcde35991b42",
+    "1a1074834a8b87e2",
+    "6d0223bcbb976c93",
+    "1e396f9ed8b4aa7c",
+    "3013026d453ff212",
+    "1480203349817748",
+    "638611d6",
+    "06577d22d916335a",
+    "9283479580288d26",
+    "188e519c1c2f2a31",
+    "a51331be105089a6",
+    "80a16ddce7aa4b3a",
+    "0000000000000000",
+];
+
+fn read(p: &Path) -> String {
+    fs::read_to_string(p).unwrap_or_default()
+}
+
+fn hex16(text: &str) -> Vec<String> {
+    let b: Vec<char> = text.chars().collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i].is_ascii_hexdigit() {
+            let s = i;
+            while i < b.len() && b[i].is_ascii_hexdigit() {
+                i += 1;
+            }
+            if i - s == 16 {
+                out.push(b[s..i].iter().collect::<String>().to_lowercase());
+            }
+        } else {
+            i += 1;
+        }
+    }
+    out
+}
+
+fn docs_of(pub_dir: &Path) -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    for e in fs::read_dir(pub_dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.extension().map(|x| x == "md").unwrap_or(false) {
+            v.push(p);
+        }
+    }
+    for e in fs::read_dir(pub_dir.join("web")).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.extension().map(|x| x == "html").unwrap_or(false) {
+            v.push(p);
+        }
+    }
+    v.sort();
+    v
+}
+
+fn name(p: &Path) -> String {
+    p.file_name().unwrap_or_default().to_string_lossy().to_string()
+}
+
+pub struct Report {
+    pub ok: Vec<String>,
+    pub bad: Vec<String>,
+}
+
+/// 取一行里 label 之后第一个 `数字%`
+fn grab_pct(line: &str, label: &str) -> Option<f64> {
+    let i = line.find(label)?;
+    let rest = &line[i + label.len()..];
+    let bytes: Vec<char> = rest.chars().collect();
+    let mut j = 0;
+    while j + 1 < bytes.len() {
+        if bytes[j].is_ascii_digit() {
+            let s = j;
+            let mut k = j;
+            let mut dot = false;
+            while k < bytes.len() && (bytes[k].is_ascii_digit() || (bytes[k] == '.' && !dot)) {
+                if bytes[k] == '.' {
+                    dot = true;
+                }
+                k += 1;
+            }
+            if dot && k < bytes.len() && bytes[k] == '%' {
+                return bytes[s..k].iter().collect::<String>().parse::<f64>().ok();
+            }
+            j = k.max(j + 1);
+        } else {
+            j += 1;
+        }
+    }
+    None
+}
+
+/// 取 label 后面 `| **<数字> 毫秒`
+fn grab_ms(line: &str, label: &str) -> Option<f64> {
+    let i = line.find(label)?;
+    let rest = &line[i + label.len()..];
+    let bytes: Vec<char> = rest.chars().collect();
+    let mut j = 0;
+    while j + 1 < bytes.len() {
+        if bytes[j].is_ascii_digit() {
+            let s = j;
+            let mut k = j;
+            let mut dot = false;
+            while k < bytes.len() && (bytes[k].is_ascii_digit() || (bytes[k] == '.' && !dot)) {
+                if bytes[k] == '.' {
+                    dot = true;
+                }
+                k += 1;
+            }
+            let tail: String = bytes[k..bytes.len().min(k + 6)].iter().collect();
+            if dot && tail.contains("毫秒") {
+                return bytes[s..k].iter().collect::<String>().parse::<f64>().ok();
+            }
+            j = k.max(j + 1);
+        } else {
+            j += 1;
+        }
+    }
+    None
+}
+
+pub fn run(results: Option<&str>) -> Result<Report, String> {
+    let root = crate::pack::find_root()?;
+    let pub_dir = root.join("bench").join("_发布");
+    let mut rep = Report { ok: Vec::new(), bad: Vec::new() };
+
+    println!();
+    println!("一、指纹");
+    let docs = docs_of(&pub_dir);
+    let mut unknown: Vec<String> = Vec::new();
+    for p in &docs {
+        for v in hex16(&read(p)) {
+            if !ALLOWED_FP.contains(&v.as_str()) && v != "0000000000000000" {
+                unknown.push(format!("{} 里有个不在册的指纹 {}", name(p), v));
+            }
+        }
+    }
+    if !unknown.is_empty() {
+        for u in &unknown {
+            rep.bad.push(u.clone());
+        }
+        println!("  [差] 指纹：{} 处不在册", unknown.len());
+    } else {
+        println!("  [OK]   指纹：{} 份文档里的十六进制串全在册", docs.len());
+        rep.ok.push("指纹".into());
+    }
+
+    println!();
+    println!("二、成绩");
+    check_scores(&root, &pub_dir, results, &mut rep);
+
+    println!();
+    println!("三、文本卫生（控制字符 / LICENSE 版本行 / 包版本）");
+    check_hygiene(&root, &pub_dir, &mut rep);
+
+    println!();
+    println!("四、旧口径残留");
+    check_stale(&pub_dir, &mut rep);
+
+    println!();
+    println!("结果：{} 类通过，{} 处要处理", rep.ok.len(), rep.bad.len());
+    if !rep.bad.is_empty() {
+        println!("要处理的：");
+        for b in &rep.bad {
+            println!("  · {}", b);
+        }
+    }
+    println!();
+    Ok(rep)
+}
+
+fn check_scores(root: &Path, pub_dir: &Path, results: Option<&str>, rep: &mut Report) {
+    let base_p = root.join("tools").join("基准数字.json");
+    let mut real: (f64, f64, f64) = (0.0, 0.0, 0.0);
+    let mut p50: Option<f64> = None;
+    let mut src = String::new();
+    if let Ok(t) = fs::read_to_string(&base_p) {
+        if let Ok(v) = serde_json::from_str::<Value>(&t) {
+            if v.get("basis").and_then(Value::as_str) == Some("median6") {
+                let g = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+                real = (g("at1"), g("at3"), g("at5"));
+                p50 = v.get("p50_ms").and_then(Value::as_f64);
+                src = "六次中位（基准数字.json）".into();
+            }
+            if src.is_empty() {
+                let g = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+                real = (g("at1"), g("at3"), g("at5"));
+                p50 = v.get("p50_ms").and_then(Value::as_f64);
+                src = format!(
+                    "仓库基准数字（{}，{}）",
+                    v.get("bench").and_then(Value::as_str).unwrap_or("?"),
+                    v.get("date").and_then(Value::as_str).unwrap_or("?")
+                );
+            }
+        }
+    }
+    let _ = results;
+    let txt = read(&pub_dir.join("README.md"));
+    let line_of = |label: &str| -> Option<String> {
+        txt.lines().find(|l| l.contains(label)).map(|l| l.to_string())
+    };
+    let said1 = line_of("第一名命中（@1）").and_then(|l| grab_pct(&l, "第一名命中（@1）"));
+    let said3 = line_of("前三条（@3）").and_then(|l| grab_pct(&l, "前三条（@3）"));
+    let said5 = line_of("前五条（@5）").and_then(|l| grab_pct(&l, "前五条（@5）"));
+    let mut drift: Vec<String> = Vec::new();
+    for (k, said, realv) in [
+        ("@1", said1, real.0),
+        ("@3", said3, real.1),
+        ("@5", said5, real.2),
+    ] {
+        match said {
+            None => drift.push(format!("{} 在 README 里没找到", k)),
+            Some(v) if (v - realv).abs() > 0.05 => {
+                drift.push(format!("{} 写 {}%，实测 {:.1}%", k, v, realv))
+            }
+            _ => {}
+        }
+    }
+    if let Some(p50) = p50 {
+        match line_of("单题检索中位数").and_then(|l| grab_ms(&l, "单题检索中位数")) {
+            None => drift.push("README 里没找到中位延迟那一格".into()),
+            Some(v) if (v - p50).abs() > 1.5 => drift.push(format!(
+                "中位延迟写 {:.1} 毫秒，这次实测 {:.1}，差超过 1.5 毫秒",
+                v, p50
+            )),
+            _ => {}
+        }
+    }
+    if !drift.is_empty() {
+        for d in &drift {
+            rep.bad.push(format!("README 成绩块漂移：{}", d));
+        }
+        println!("  [差] 成绩：{} 处对不上", drift.len());
+    } else {
+        let tail = match p50 {
+            Some(p) => format!("，中位 {:.1} 毫秒", p),
+            None => String::new(),
+        };
+        println!(
+            "  [OK]   成绩：@1 {:.1}% / @3 {:.1}% / @5 {:.1}%{} 与{}一致",
+            real.0, real.1, real.2, tail, src
+        );
+        rep.ok.push("成绩".into());
+    }
+}
+
+fn check_hygiene(root: &Path, pub_dir: &Path, rep: &mut Report) {
+    let mut ctl: Vec<String> = Vec::new();
+    let mut targets: Vec<PathBuf> = docs_of(pub_dir);
+    for extra in [
+        pub_dir.join("LICENSE"),
+        pub_dir.join("判分.py"),
+        pub_dir.join("run_bench.py"),
+        pub_dir.join("发布自检.py"),
+        root.join("交接.md"),
+    ] {
+        targets.push(extra);
+    }
+    for e in fs::read_dir(root.join("tools")).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.extension().map(|x| x == "md").unwrap_or(false) {
+            targets.push(p);
+        }
+    }
+    for p in &targets {
+        if !p.is_file() {
+            continue;
+        }
+        let t = read(p);
+        for (i, ch) in t.chars().enumerate() {
+            if (ch as u32) < 32 && ch != '\n' && ch != '\r' && ch != '\t' {
+                ctl.push(format!("{} 第 {} 个字符是控制字符 {:?}", name(p), i, ch));
+            }
+        }
+    }
+    if !ctl.is_empty() {
+        println!("  [差] 控制字符：{} 处（{}）", ctl.len(), ctl[0]);
+        for c in ctl.iter().take(5) {
+            rep.bad.push(c.clone());
+        }
+    } else {
+        println!("  [OK]   控制字符：文本里没有不可见的控制字符");
+        rep.ok.push("控制字符".into());
+    }
+
+    let mut pkg: Option<String> = None;
+    let mut zips: Vec<PathBuf> = Vec::new();
+    if let Ok(rd) = fs::read_dir(root.join("发布")) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.extension().map(|x| x == "zip").unwrap_or(false) {
+                zips.push(p);
+            }
+        }
+    }
+    zips.sort();
+    if let Some(last) = zips.last() {
+        let n = name(last);
+        if let Some(i) = n.rfind('-') {
+            let v = n[i + 1..].trim_end_matches(".zip");
+            if v.split('.').count() == 2 {
+                pkg = Some(v.to_string());
+            }
+        }
+    }
+
+    let lic = read(&pub_dir.join("LICENSE-CONTENT"));
+    let qver = lic
+        .lines()
+        .find_map(|l| {
+            let i = l.find("题库版本")?;
+            let rest: String = l[i..].chars().filter(|c| c.is_ascii_digit() || *c == '.').collect();
+            if rest.len() >= 4 {
+                Some(rest[..4].to_string())
+            } else {
+                None
+            }
+        });
+    if qver.is_none() {
+        rep.bad.push("LICENSE-CONTENT 里没有「题库版本 0.xx」这一行".into());
+    }
+    let mut ver_bad: Vec<String> = Vec::new();
+    for l in lic.lines() {
+        if let Some(i) = l.find("评测题") {
+            let seg: String = l[i..].chars().take(12).collect();
+            let num: String = seg.chars().filter(|c| c.is_ascii_digit() || *c == '.').collect();
+            if num.len() >= 4 {
+                let v = &num[..4];
+                if qver.as_deref() != Some(v) {
+                    ver_bad.push(format!("评测题库 {}", v));
+                }
+            }
+        }
+    }
+    if !ver_bad.is_empty() {
+        rep.bad.push(format!("LICENSE 版本行里有对不上的版本：{:?}", ver_bad));
+    }
+    if let Some(pkg) = &pkg {
+        let readme_head = read(&pub_dir.join("README.md")).lines().next().unwrap_or("").to_string();
+        let shift = read(&pub_dir.join("发布说明.md"));
+        if !readme_head.contains(pkg.as_str()) {
+            rep.bad.push(format!("README.md 里没写包版本 {}", pkg));
+        }
+        if !shift.contains(pkg.as_str()) {
+            rep.bad.push(format!("发布说明.md 里没写包版本 {}", pkg));
+        }
+        if !lic.contains(pkg.as_str()) {
+            rep.bad.push(format!("LICENSE-CONTENT 里没写包版本 {}", pkg));
+        }
+    }
+    if !rep.bad.iter().any(|b| b.contains("LICENSE") || b.contains("包版本")) {
+        println!(
+            "  [OK]   版本行：LICENSE-CONTENT 写题库 {}{}",
+            qver.unwrap_or_else(|| "?".into()),
+            match &pkg {
+                Some(p) => format!("，包 {} 三处一致", p),
+                None => String::new(),
+            }
+        );
+        rep.ok.push("版本行".into());
+    }
+}
+
+/// 旧口径的"信号词"：同一段里出现这些，就算交代过
+const OLD_HINT: [&str; 13] = [
+    "旧",
+    "历史",
+    "那时",
+    "早先",
+    "当年",
+    "老尺",
+    "另一版",
+    "原写",
+    "改成",
+    "0.25",
+    "0.23",
+    "复测修正",
+    "老口径",
+];
+
+fn stale_hits(line: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for pat in ["78", "92"] {
+        for unit in ["道", "题"] {
+            // "78 道" / "78 题"（允许中间有空格）
+            let mut from = 0;
+            while let Some(i) = line[from..].find(pat) {
+                let s = from + i;
+                let after: String = line[s + pat.len()..].chars().take(4).collect();
+                let before_ok = line[..s]
+                    .chars()
+                    .next_back()
+                    .map(|c| !c.is_ascii_digit())
+                    .unwrap_or(true);
+                if before_ok && after.trim_start().starts_with(unit) {
+                    out.push(format!("{}{}", pat, unit));
+                }
+                from = s + pat.len();
+            }
+        }
+    }
+    for pct in ["64.6%", "64.1%", "55.1%"] {
+        if line.contains(pct) {
+            out.push(pct.to_string());
+        }
+    }
+    out
+}
+
+fn check_stale(pub_dir: &Path, rep: &mut Report) {
+    let mut targets: Vec<PathBuf> = Vec::new();
+    for n in ["README.md", "README.en.md", "发布说明.md", "AGENT.md", "LICENSE", "提交成绩.md"] {
+        targets.push(pub_dir.join(n));
+    }
+    if let Ok(rd) = fs::read_dir(pub_dir.join("web")) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.extension().map(|x| x == "html").unwrap_or(false) {
+                targets.push(p);
+            }
+        }
+    }
+    let mut stale: Vec<String> = Vec::new();
+    for p in &targets {
+        if !p.is_file() {
+            continue;
+        }
+        let t = read(p);
+        let lines: Vec<&str> = t.lines().collect();
+        for (no, line) in lines.iter().enumerate() {
+            for hit in stale_hits(line) {
+                let from = no.saturating_sub(9);
+                let ctx = lines[from..=no].join("\n");
+                if OLD_HINT.iter().any(|h| ctx.contains(h)) {
+                    continue;
+                }
+                let shown: String = line.trim().chars().take(60).collect();
+                stale.push(format!(
+                    "{} 第 {} 行提到旧口径 {} 却没交代它是旧的：{}",
+                    name(p),
+                    no + 1,
+                    hit,
+                    shown
+                ));
+            }
+        }
+    }
+    if !stale.is_empty() {
+        println!("  [差] 旧口径残留：{} 处没交代", stale.len());
+        for s in stale.iter().take(4) {
+            rep.bad.push(s.clone());
+        }
+    } else {
+        println!("  [OK]   旧口径：提到旧数的地方都当场交代了是旧的");
+        rep.ok.push("旧口径".into());
+    }
+}

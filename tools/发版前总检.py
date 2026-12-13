@@ -118,7 +118,7 @@ def main():
           ck_line[-1] if ck_line else line)
 
     print("=== 一（续二）、数字核对 ===")
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "数字核对.py")],
+    r = subprocess.run([mbench(), "nums"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     tail = ((r.stdout or "").strip().splitlines() or [""])[-2:]
     check(r.returncode == 0, "数字核对（文档里的指纹与成绩对得上实测）",

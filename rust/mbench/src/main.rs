@@ -43,6 +43,10 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("pack") => cmd_pack(args),
         Some("audit") => cmd_audit(),
         Some("pages") => mbench::pages::run(args.iter().any(|a| a == "--no-node")),
+        Some("nums") => {
+            let r = mbench::nums::run(flag(args, "--results").as_deref())?;
+            Ok(if r.bad.is_empty() { 0 } else { 2 })
+        }
         Some("fp") => cmd_fp(),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
