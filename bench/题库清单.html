@@ -94,12 +94,12 @@ html[data-theme="dark"] .foot {color:#5d6670;border-color:#242a31}
 </head><body>
 <div class="topbar"><div class="in">
   <div class="brand"><i></i>题库清单</div>
-  <div class="stat">90 道真题 · <b>10 档</b> · 118 条语料</div>
+  <div class="stat">90 道真题 · <b>10 档</b> · 118 条语料 · <b>0.45 那版</b></div>
 </div></div>
 <div class="wrap">
 <p style="margin:8px 0 0"><a href="记忆库评测器.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:14px">← 回评测首页（跑分 / 报告 / 横评）</a></p>
 <h1>90 道题，按 10 档排好</h1>
-<p class="lead">每一道题下面直接跟着它该命中的那条语料原文——照着录进库就行，不用再翻文件。</p>
+<p class="lead" style="border-left:3px solid #c9a227;padding-left:10px"><b>先看这一行：这页列的是 0.45 那版 90 道。</b>0.48／0.50／0.51 新补的 21 道（含「实体范围」「数量」「过期」三档）没列在这页，逐题以包里 <code>v2\questions.jsonl</code> 为准；这份清单只用来让人看清「题长什么样、每档考什么」。<br>每一道题下面直接跟着它该命中的那条语料原文——照着录进库就行，不用再翻文件。</p>
 <p class="lead" style="margin-top:10px"><b>先说清楚：这页不算「防作弊」手段。</b>包里 <code>v2\questions.jsonl</code> 每道题都写着该命中的语料 id（<code>gold</code>），<code>corpus.jsonl</code> 就是那 118 条原文——记事本一开就能对上。这页只是把它们摆在一起方便人读；想靠「不显示答案」来保密是不成立的。真正能防刷分的办法是把判分搬到线上（后面版本的事），眼下靠的是公开榜要求跑三次取中位、把配置一起报出来。</p>
 
 <div class="how"><ol>
@@ -693,7 +693,7 @@ html[data-theme="dark"] .foot {color:#5d6670;border-color:#242a31}
 这 14 道<b>故意不在这份清单里</b>：列出来就等于把答案递给被测系统。文件在 <code>v2/questions_absent.jsonl</code>，交给 AI 时一起给，但别让它打印出来。分数上它们<b>不进分母</b>，只单独看「有没有硬答」。</p>
 </section>
 <div class="foot">
-题库 0.45 · 90 道真题 + 14 道假题 · 指纹 4a99dcde35991b42<br>
+这页清单对应 0.45 那版 90 道（当时指纹 4a99dcde35991b42）；现役题库是 0.51 的 100 道（100 题指纹 08848daf322c07a6），逐题见 <code>v2\questions.jsonl</code><br>
 档位说明：原来是 12 档，「过期与时效」2 题并入「已被更新」、「计数与排除」2 题并入「跨条聚合」，只合并展示，题库本身没改。
 </div>
 </div></body></html>
