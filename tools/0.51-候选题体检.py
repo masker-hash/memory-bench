@@ -112,7 +112,10 @@ def main():
         for b in bad:
             print("  没通过：" + b)
         return 1
-    print("候选 9 道可以注入（还没注入，注入要另开一次 --apply）。")
+    print("纸面检查通过（还没注入，注入要另开一次 --apply）。")
+    print("注意：这只是纸面。真跑一轮才知道挡不挡得住——")
+    print("      python tools\\0.51-候选题试跑.py --base-url ... --token ...")
+    print("      第一批 9 道就是纸面全过、真跑 9/9 全中，被判成送分题的。")
     return 0
 
 
