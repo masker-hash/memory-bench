@@ -245,20 +245,24 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
         t.skipped("包存在 / 条目 / 体积 / 可复现", &format!("（{} 不在）", zp.display()));
     }
 
-    // 没解包就直接在 _发布 里跑：那份就是包的内容来源，48 项检查的是同一批文件
-    let pkg_dir = if uz.join("发布自检.py").is_file() { uz.clone() } else { pub_dir.clone() };
-    match (py, pkg_dir.join("发布自检.py").is_file()) {
+    // 包内 发布自检 是 Python、且要读「产品仓 bench_site 副本」这类仓库外的东西，
+    // 只有在给了 --unzip 解包目录时才跑；不然如实打「跳过」，不假装通过。
+    match (py, uz.join("发布自检.py").is_file()) {
         (Some(py), true) => {
             let out = Command::new(py)
                 .arg("发布自检.py")
-                .current_dir(&pkg_dir)
+                .current_dir(&uz)
                 .output()
                 .map_err(|e| e.to_string())?;
             let txt = String::from_utf8_lossy(&out.stdout).to_string();
-            let where_ = if pkg_dir == uz { "解包目录".to_string() } else { "bench/_发布".to_string() };
-            t.ck(txt.contains("全部 48 项通过"), &format!("包内 发布自检 48/48（{}）", where_), "");
+            let pass = txt.contains("全部 48 项通过");
+            if !pass {
+                let tail: Vec<&str> = txt.trim().lines().rev().take(3).collect();
+                println!("     子进程末尾：{}", tail.join(" / "));
+            }
+            t.ck(pass, "包内 发布自检 48/48（解包目录）", "");
         }
-        _ => t.skipped("包内 发布自检 48/48", "（没装 Python 或没有 发布自检.py）"),
+        _ => t.skipped("包内 发布自检 48/48", "（没给 --unzip 解包目录；CI 的 selftest job 里另有一步直接跑它）"),
     }
 
     println!();
