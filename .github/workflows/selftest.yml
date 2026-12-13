@@ -41,3 +41,8 @@ jobs:
       - name: mbench verify（磁盘副本与内嵌题库逐字节一致）
         working-directory: rust/mbench
         run: cargo run --release -- verify
+      - name: 页面数据与清单页是题库生成的（手改页面会被抓出来）
+        working-directory: rust/mbench
+        run: |
+          cargo run --release -- emit-web --check
+          cargo run --release -- emit-list --check

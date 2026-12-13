@@ -257,6 +257,34 @@ fn cmd_emit_web(args: &[String]) -> Result<i32, String> {
         "const DATA = {};",
         serde_json::to_string(&Value::Object(data)).map_err(|e| e.to_string())?
     );
+    if args.iter().any(|a| a == "--check") {
+        // 拿页面里现有的那段比：改题库后忘了重生成，这里会红，不靠人记
+        let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let mut bad = 0;
+        for rel in [
+            "../../bench/_发布/web/记忆库评测器.html",
+            "../../bench/记忆库评测器.html",
+        ] {
+            let p = here.join(rel);
+            match fs::read_to_string(&p) {
+                Ok(t) => {
+                    let i = t.find("const DATA = ");
+                    let j = i.and_then(|i| t[i..].find(';').map(|k| i + k));
+                    match (i, j) {
+                        (Some(i), Some(j)) if &t[i..=j] == line => println!("  [OK] {}", rel),
+                        _ => {
+                            println!("  [!!] {} 里的 DATA 与内嵌题库不一致（跑 rust\\regen-web.ps1）", rel);
+                            bad += 1;
+                        }
+                    }
+                }
+                Err(e) => {
+                    println!("  [--] {} 读不到（{}）", rel, e.kind());
+                }
+            }
+        }
+        return Ok(if bad == 0 { 0 } else { 2 });
+    }
     match flag(args, "--out") {
         Some(p) => {
             fs::write(&p, format!("{}\n", line).as_bytes()).map_err(|e| format!("写 {} 失败：{}", p, e))?;
@@ -345,6 +373,24 @@ fn cmd_emit_list(args: &[String]) -> Result<i32, String> {
     let tmpl = fs::read_to_string(&tmpl_path)
         .map_err(|e| format!("读模板 {} 失败：{}", tmpl_path.display(), e))?;
     let html = mbench::list_page::build(&tmpl);
+    if args.iter().any(|a| a == "--check") {
+        let mut bad = 0;
+        for rel in [
+            "../../bench/_发布/web/题库清单.html",
+            "../../bench/题库清单.html",
+        ] {
+            let p = here.join(rel);
+            match fs::read_to_string(&p) {
+                Ok(t) if t == html => println!("  [OK] {}", rel),
+                Ok(_) => {
+                    println!("  [!!] {} 与内嵌题库生成的结果不一致（重跑 emit-list）", rel);
+                    bad += 1;
+                }
+                Err(e) => println!("  [--] {} 读不到（{}）", rel, e.kind()),
+            }
+        }
+        return Ok(if bad == 0 { 0 } else { 2 });
+    }
     match flag(args, "--out") {
         Some(p) => {
             fs::write(&p, html.as_bytes()).map_err(|e| format!("写 {} 失败：{}", p, e))?;

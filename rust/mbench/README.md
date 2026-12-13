@@ -16,7 +16,8 @@
 | `mbench fp` | 只打印指纹（114 / 100 / 92 / 106 / 62 / 题面 / 语料），给脚本用 |
 | `mbench dump questions\|absent\|corpus --out 文件` | 从内嵌数据重建 JSONL（重建副本、打包都走它） |
 | `mbench score --answers 结果.json --set 100 [--out 成绩.json] [--json]` | 判分，规则与旧 `判分.py` 逐条对齐 |
-| `mbench emit-web [--out 文件]` | 生成页面里那段 `const DATA = {...}`，页面和判分吃同一份题库 |
+| `mbench emit-web [--out 文件] [--check]` | 生成页面里那段 `const DATA = {...}`；`--check` 只比对现有页面，不一致就报错退出 |
+| `mbench emit-list [--out 文件] [--check]` | 生成「题库清单」整页（114 道逐题列，附 gold 语料原文）；`--check` 同上 |
 
 ## 怎么构建
 
@@ -53,3 +54,4 @@ cargo run --release -- emit-web --out ..\..\bench\_发布\web\data.txt
 
 打包（`打zip.py`）、发布自检、各项体检、页面构建脚本目前仍是 Python——它们搬完之前，
 Python 那份还得留着，否则 CI 与打包会断。`legacy/` 目录是给搬完之后归档用的。
+
