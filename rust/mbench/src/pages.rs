@@ -90,7 +90,32 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
     }
 
     println!();
-    println!("二、发布包有没有入口页");
+    println!("二、线上站点（docs/）是不是同一份");
+    // GitHub Pages 的源目录是 main:/docs —— 那是第三份副本。以前只比 bench 与 _发布/web 两份，
+    // 两份一起旧也绿，而真正对外的是 docs：体检页的十三档就是先在 docs 上缺了半个月没人发现。
+    let docs = root.join("docs");
+    if docs.is_dir() {
+        for name in PAGES.iter().copied().chain(["index.html"].into_iter()) {
+            let d = docs.join(name);
+            if !d.is_file() {
+                fails.push(format!("docs 里缺 {}", name));
+                println!("  [缺失] {}（线上站点没有这一页）", name);
+                continue;
+            }
+            let (hd, hb) = (hash8(&d)?, hash8(&release.join(name))?);
+            if hd == hb {
+                println!("  [一致] {:<20} {}", name, hd);
+            } else {
+                fails.push(format!("docs 与发布包不一致 {}", name));
+                println!("  [不一致] {:<18} docs={}  发布={}", name, hd, hb);
+            }
+        }
+    } else {
+        println!("  没有 docs/ 目录（这个仓不靠它发站），跳过");
+    }
+
+    println!();
+    println!("三、发布包有没有入口页");
     let entry = release.join("index.html");
     if entry.is_file() {
         println!("  [有] index.html {}", hash8(&entry)?);
@@ -100,7 +125,7 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
     }
 
     println!();
-    println!("三、脚本语法");
+    println!("四、脚本语法");
     match (skip_node, node_path()) {
         (false, Some(node)) => {
             println!("  用 {} 检查", node.file_name().unwrap_or_default().to_string_lossy());
@@ -154,6 +179,6 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
         }
         return Ok(1);
     }
-    println!("全过：两处副本一致、入口页在、脚本语法没问题。");
+    println!("全过：两处副本 + 线上站点（docs/）一致、入口页在、脚本语法没问题。");
     Ok(0)
 }
