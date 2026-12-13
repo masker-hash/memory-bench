@@ -94,11 +94,18 @@ def verdict(path, g):
     if d["n"] not in (82, 62, 12):
         warn.append("n 是 %s，看着不像 82 道口径" % d["n"])
 
-    for k in ("corpus_fingerprint", "order_fingerprint", "policy"):
-        if not d.get(k):
-            warn.append("没填 %s，这一项核不了（提交成绩.md 第三节要求自己补）" % k)
+    if not d.get("policy"):
+        warn.append("没写策略口径（默认策略／调过策略），表里会显示「未写」")
     if not d.get("backend"):
         warn.append("没写 backend 代号，表里会用文件名顶上")
+
+    # 退化嵌入的成绩一律不收：这一步在提交端最容易翻车，且分数会掉到 40% 上下
+    env = d.get("env") or {}
+    q = str(env.get("embed_quality") or "").lower()
+    if "degraded" in q:
+        bad.append("嵌入是退化档（%s），这份分数不成立" % env.get("embed_quality"))
+    elif not q:
+        warn.append("结果里没有 embed_quality，核不了是真向量还是退化哈希")
 
     # 有 result.jsonl 就重判，核「你说的」和「判出来的」是不是一回事
     rj = path.with_name("result.jsonl")
@@ -140,14 +147,32 @@ def rows_of(dirpath, g):
                 print("    ! " + w)
             continue
         a5, n5 = at5_of(d, real_ids)
+
+        # 语料与顺序指纹不必手填：语料是包内固定的，顺序指纹 run_bench 已写进 result.jsonl 的 env 里
+        filled = []
+        if not d.get("corpus_fingerprint"):
+            d["corpus_fingerprint"] = g.corpus_fingerprint()
+            filled.append("语料指纹用包内算的 %s" % d["corpus_fingerprint"])
+        if not d.get("order_fingerprint"):
+            rj = p.with_name("result.jsonl")
+            env = (g.peek_meta(rj).get("env") or {}) if rj.is_file() else {}
+            if env.get("corpus_fp"):
+                d["order_fingerprint"] = env["corpus_fp"]
+                filled.append("顺序指纹取 result.jsonl 的 env（%s）" % env["corpus_fp"])
+            else:
+                filled.append("顺序指纹没处取，这一项空缺")
+
         out.append({
             "库": label, "口径": band, "策略": d.get("policy") or "未写",
             "at1": d["at1"], "at3": d["at3"],
             "at5": None if a5 is None else round(pct(a5, n5), 1),
             "absent": "%s / %s" % (d.get("absent_answered", 0), d.get("absent_total") or 0),
             "日期": (d.get("submit_time") or "")[:10], "file": p.name,
+            "bands": d.get("bands") or {},
         })
         print("\n[OK] %s —— 上表" % name)
+        for f in filled:
+            print("    + " + f)
         for w in warn:
             print("    ! " + w)
     # 同一家、同口径、同策略交多次，只留最新一份
@@ -170,6 +195,28 @@ def table(rows):
     return head + body
 
 
+def bands_table(rows, order):
+    """十二档并排。分档才是「能比」的地方：总分接近的两家，短板常常完全不同。"""
+    libs = [r["库"] for r in rows]
+    head = "| 档 | " + " | ".join(libs) + " |\n|---|" + "|".join(["---"] * len(libs)) + "|\n"
+    body = ""
+    for b in order:
+        cells = []
+        for r in rows:
+            v = (r["bands"] or {}).get(b)
+            cells.append("%d/%d" % (v[0], v[1]) if v else "-")
+        body += "| %s | %s |\n" % (b, " | ".join(cells))
+    weak = ""
+    for r in rows:
+        can = [(b, v[0], v[1]) for b, v in (r["bands"] or {}).items() if v and v[1]]
+        if not can:
+            continue
+        can.sort(key=lambda x: (x[1] / x[2], x[0]))
+        weak += "- **%s** 最弱三档：%s\n" % (
+            r["库"], "、".join("%s %d/%d" % (b, h, n) for b, h, n in can[:3]))
+    return head + body, weak
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["验", "表"])
@@ -182,6 +229,19 @@ def main():
     tbl = table(rows)
     print("\n" + tbl)
     print("上了 %d 行（同家同口径只留最新），退回 %d 份。" % (len(rows), rejected))
+
+    if a.cmd == "表" and rows:
+        order = list(g.BAND_ORDER)
+        for r in rows:
+            for b in (r["bands"] or {}):
+                if b not in order:
+                    order.append(b)          # 0.30 新增的 count / expire 不在老顺序表里
+        bt, weak = bands_table(rows, order)
+        print("\n十二档（分子=第一名命中，分母=该档题数）：\n")
+        print(bt)
+        if weak:
+            print(weak)
+
     if rejected:
         sys.exit(1)
 
