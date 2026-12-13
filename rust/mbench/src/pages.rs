@@ -115,7 +115,51 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
     }
 
     println!();
-    println!("三、发布包有没有入口页");
+    println!("三、产品仓里的 bench_site 是不是同一份");
+    // 第四份副本：记忆库产品把这几页放在 mnemo/bench_site，随产品分发。
+    // 它一直是 0.30 时代（82 道 / 十档 / 74.4%），跟 docs 那次一样没人看。
+    // 产品侧约定 index.html 就是评测器页（开始评测.ps1 打开的是评测器.html），所以 index 对评测器算对。
+    let prod = root.parent().map(|p| p.join("repo").join("mnemo").join("bench_site"));
+    match prod.filter(|p| p.is_dir()) {
+        Some(dir) => {
+            for name in PAGES {
+                let d = dir.join(name);
+                if !d.is_file() {
+                    fails.push(format!("bench_site 里缺 {}", name));
+                    println!("  [缺失] {}（产品仓没有这一页）", name);
+                    continue;
+                }
+                let (hd, hb) = (hash8(&d)?, hash8(&release.join(name))?);
+                if hd == hb {
+                    println!("  [一致] {:<20} {}", name, hd);
+                } else {
+                    fails.push(format!("bench_site 与发布包不一致 {}", name));
+                    println!("  [不一致] {:<18} bench_site={}  发布={}", name, hd, hb);
+                }
+            }
+            let idx = dir.join("index.html");
+            match (idx.is_file(), release.join("记忆库评测器.html").is_file()) {
+                (true, true) => {
+                    let (hi, hp) = (hash8(&idx)?, hash8(&release.join("记忆库评测器.html"))?);
+                    if hi == hp {
+                        println!("  [一致] {:<20} {}（产品侧 index 就是评测器）", "index.html", hi);
+                    } else {
+                        fails.push("bench_site 的 index.html 不是评测器那份".into());
+                        println!("  [不一致] index.html = {}（该等于评测器 {}）", hi, hp);
+                    }
+                }
+                (false, _) => {
+                    fails.push("bench_site 里缺 index.html".into());
+                    println!("  [缺失] index.html（产品仓没有）");
+                }
+                _ => {}
+            }
+        }
+        None => println!("  没找到 repo/mnemo/bench_site（换机器常见），跳过"),
+    }
+
+    println!();
+    println!("四、发布包有没有入口页");
     let entry = release.join("index.html");
     if entry.is_file() {
         println!("  [有] index.html {}", hash8(&entry)?);
@@ -125,7 +169,7 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
     }
 
     println!();
-    println!("四、脚本语法");
+    println!("五、脚本语法");
     match (skip_node, node_path()) {
         (false, Some(node)) => {
             println!("  用 {} 检查", node.file_name().unwrap_or_default().to_string_lossy());
@@ -179,6 +223,6 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
         }
         return Ok(1);
     }
-    println!("全过：两处副本 + 线上站点（docs/）一致、入口页在、脚本语法没问题。");
+    println!("全过：bench / 发布包 / 线上站点 / 产品仓 bench_site 四处同源、入口页在、脚本语法没问题。");
     Ok(0)
 }
