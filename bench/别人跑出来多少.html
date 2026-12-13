@@ -357,17 +357,18 @@ h1,h2,h3{letter-spacing:-.01em}
 <thead><tr><th>跑法</th><th>答得准（第一名命中）</th><th>放宽到前三条</th></tr></thead>
 <tbody>
 <tr><td>我们的库（真向量 + 面板配置）</td><td><b>72.2%</b><br><span style="font-size:12px;color:var(--sub)">65 / 90，十遍都一样</span></td><td><b>92.2%</b>（83 / 90）</td></tr>
-<tr><td>国外的某库（这轮真跑，只开向量那层）</td><td>66.7%（60 / 90）</td><td>88.9%（80 / 90）</td></tr>
+<tr><td>国外的某库（这轮真跑，只开向量那层）</td><td>72.2%（65 / 90）</td><td>95.6%（86 / 90）</td></tr>
 </tbody>
 </table>
-<p class="note">三项都是我们高：第一名 <b>5.5 点</b>、前三条 <b>3.3 点</b>、前五条 <b>2.2 点</b>。它是「宽召回、窄精排」——相关的几条都塞进来，谁排第一看字面；我们押得更窄。<br>有一件事必须说清：<b>那家库的加分项一个都没生效，测到的就是它自带的那层向量检索</b>。别把 66.7% 当成它的真实水平——真水平得让它开抽取层，那要模型 key。它被新信息覆盖那一档只拿 2 / 10（我们 7 / 10），因为不认「旧的那条已经被新的取代」；0.45 补的 8 道（跨条聚合、时间指认）它只中 2 道，所以前三条掉得比第一名多。</p>
+<p class="note">三项摊开：第一名 <b>两家打平</b>（各 65 / 90）；前三条它高 <b>3.4 点</b>（86 对 83）；前五条打平（各 89 / 90）。它是「宽召回、窄精排」——相关的几条都塞进来，前三条反而比我们宽；我们押得更窄，第一名追平了，前三条少 3 道。<br>有一件事必须说清：<b>那家库的加分项一个都没生效，测到的就是它自带的那层向量检索</b>。别把 72.2% 当成它的真实水平——真水平得让它开抽取层，那要模型 key。它被新信息覆盖那一档拿 5 / 10（我们 4 / 10）——它不认「旧的那条已经被新的取代」，我们这一档也是短板，谁都别笑谁。</p>
+<p class="note"><b>更正</b>：上一版这里写的是 66.7% / 88.9%，那是 0.45 那轮把新补的 8 道算错了（记成只中 2 道，实际中 7 道）。本轮按同一份语料、同一批题、同一条写入协议连跑两遍，都是 65 / 86 / 89，以这里为准；旧数留在 CHANGELOG 里当历史。</p>
 <p class="note">假题这一维：<b>14 道全给条目，0 道拒答</b>（用 <code>--absent-mode inject</code>，<code>count==0</code> 才算拒答）。不是门限没搬，是分数本身分不开：假题第一条余弦中位 <b>0.474</b>、真题 <b>0.602</b>；门限放到 <b>0.515</b> 时假题拦下 9 道、真题先误伤 4 道（A06、E04、HO06、T03）。如实记硬拒答 0 / 14；「自己说很可能没有」那一层（旧口径 8 / 14）这一版接口不再给这个信号，不报。</p>
 
 <div class="cards" style="grid-template-columns:repeat(2,1fr)">
   <div class="card">
     <div class="lab">国外的某库</div>
-    <div class="big" id="c2">66.7%</div>
-    <div class="note" id="c2n">90 道里第一名命中 60 道；前三条 88.9%（80 / 90）、前五条 96.7%（87 / 90）。只开了向量那一层。</div>
+    <div class="big" id="c2">72.2%</div>
+    <div class="note" id="c2n">90 道里第一名命中 65 道；前三条 95.6%（86 / 90）、前五条 98.9%（89 / 90）。只开了向量那一层。</div>
   </div>
   <div class="card">
     <div class="lab">14 道「库里答不出来」的问题</div>
@@ -375,6 +376,73 @@ h1,h2,h3{letter-spacing:-.01em}
     <div class="note" id="c3n">硬拒答一道都没有，14 道全给了条目；软信号那一层这一版不报。</div>
   </div>
 </div>
+
+
+<div class="card" id="ratecard" style="margin-top:22px">
+  <h2 style="margin-top:0">总命中率对比</h2>
+  <span style="font-size:13px;color:var(--sub)">同一批 90 道题，第一名命中率横着排；条一样长就是打平</span>
+  <div id="ratebars"></div>
+  <p class="bcnote">条越长越好。<b>描边那一行</b>是我们。两家都是 65 / 90，所以两条一样长——第一名这一项没有高下，差的在前三条：它 86 道、我们 83 道。</p>
+</div>
+
+<div class="card" id="bandcmp" style="margin-top:22px">
+  <div class="cmphead"><h2>十档对比</h2><span style="font-size:13px;color:var(--sub)">同一批 90 道题，按十档拆开看谁强在哪</span></div>
+  <div id="bandgrid"></div>
+  <p class="bcnote">格子里大数是<b>第一名命中率</b>，小数是<b>命中 / 这档题数</b>。颜色同报告页：绿 ≥75%、蓝 50–74%、橙 25–49%、红 &lt;25%。横着看一档谁最强，竖着看一家哪里最弱。带描边那一列是我们。</p>
+  <p class="bcnote">我们明显高的档：直接事实（7/8 对 6/8）、长文取细节（5/6 对 4/6）、跨条聚合（10/12 对 9/12）。它明显高的档：换个说法（5/8 对 6/8）、要推理（4/8 对 5/8）、冲突并存（3/4 对 4/4）。两边都弱的是「已被更新」（4/10 对 5/10）和「计数与排除」（1/2 对 1/2）——这两档不是谁强谁弱，是都还没做好。</p>
+</div>
+
+<script>
+(function(){
+  var CMP = {
+    ours: {name:'我们（Z.mnemo）', at1:72.2, at3:92.2, at5:98.9},
+    a:    {name:'国外的某库', at1:72.2, at3:95.6, at5:98.9},
+    bands: [
+      ['fact','直接事实',8,7,6],
+      ['alias','换个说法',8,5,6],
+      ['hard','要推理',8,4,5],
+      ['superseded','已被更新',10,4,5],
+      ['pref','个人偏好',8,7,7],
+      ['event','过往事件',8,7,7],
+      ['time','时间指认',14,10,10],
+      ['multi','跨条聚合',12,10,9],
+      ['longdoc','长文取细节',6,5,4],
+      ['count','计数与排除',2,1,1],
+      ['expire','过期与时效',2,2,1],
+      ['conflict','冲突并存',4,3,4]
+    ]
+  };
+  var host = document.getElementById('ratebars');
+  if (host){
+    var h = '';
+    [['ours',CMP.ours],['a',CMP.a]].forEach(function(x){
+      var k = x[0], o = x[1];
+      h += '<div class="rbrow'+(k==='ours'?' ours':'')+'">'
+         + '<span class="rbname">'+o.name+'</span>'
+         + '<span class="rbwrap"><span class="rbv" style="width:'+Math.max(1.5,o.at1).toFixed(2)+'%"></span></span>'
+         + '<span class="rbnum">'+o.at1.toFixed(1)+'%</span></div>';
+    });
+    host.innerHTML = h;
+  }
+  var g = document.getElementById('bandgrid');
+  if (g){
+    var cols = 'grid-template-columns:150px repeat(2,1fr)';
+    function lv(p){ return p>=75?'bg-l4':(p>=50?'bg-l3':(p>=25?'bg-l2':'bg-l1')); }
+    var h2 = '<div class="bg-row bg-head" style="'+cols+'"><span class="bg-lab"></span>'
+      + '<span class="bg-th me">我们</span><span class="bg-th">国外的某库</span></div>';
+    CMP.bands.forEach(function(b){
+      var n=b[2], me=b[3], other=b[4];
+      var pm=Math.round(me/n*100), pa=Math.round(other/n*100);
+      h2 += '<div class="bg-row" style="'+cols+'">'
+         + '<span class="bg-lab">'+b[1]+'<i>'+n+' 题</i></span>'
+         + '<span class="bg-cell '+lv(pm)+' me"><b>'+pm+'%</b><i>'+me+'/'+n+'</i></span>'
+         + '<span class="bg-cell '+lv(pa)+'"><b>'+pa+'%</b><i>'+other+'/'+n+'</i></span>'
+         + '</div>';
+    });
+    g.innerHTML = h2;
+  }
+})();
+</script>
 
 <h2 style="margin-top:34px">跟谁比、怎么比</h2>
 <p class="lede">对比对象只有一家，条件摊开写，免得读者以为我们挑了软柿子。</p>

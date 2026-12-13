@@ -46,12 +46,12 @@ All ten runs behind 72.2% used the same setup: 178 tuned policy rows (thresholds
 
 ## Submitted scores
 
-Five rows, all on the same 118-entry corpus and the same 90 real questions. The last three are offline baselines built into the package, used as a floor reference — not other people's submissions.
+Row A was re-run for 0.48 under the same write protocol (two runs, identical); the 0.45 figures 66.7% / 88.9% mis-scored the 8 newly added questions and are corrected on the comparison page. Five rows, all on the same 118-entry corpus and the same 90 real questions. The last three are offline baselines built into the package, used as a floor reference — not other people's submissions.
 
 | Store | @1 | @3 | @5 |
 |---|---|---|---|
 | Our own store (0.45 questions) | 72.2% | 92.2% | 98.9% |
-| A foreign open-source store (code name A) | 66.7% | 88.9% | 96.7% |
+| A foreign open-source store (code name A) | 72.2% | 95.6% | 98.9% |
 | Offline baseline: keyword (BM25) | 55.6% | 85.6% | 90.0% |
 | Offline baseline: pure vector | 51.1% | 81.1% | 86.7% |
 | Offline baseline: both fused | 57.8% | 83.3% | 88.9% |
