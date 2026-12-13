@@ -21,7 +21,7 @@ else:
     SRC  = os.path.join(ROOT, "v2")
     SITE = os.path.join(ROOT, "..", "..", "repo", "mnemo", "bench_site", "v2")
 WEB   = os.path.join(BASE, "web")
-FP_EXPECT = "9fd8c72cb542dd2b"
+FP_EXPECT = "f432fa08196fdd3e"
 BAND10 = [("fact",9),("alias",8),("hard",8),("superseded",18),("pref",8),
           ("event",8),("time",14),("multi",15),("longdoc",6),("conflict",6)]
 
@@ -216,6 +216,8 @@ else:
 print("\n[6] 文档里的指纹")
 import re
 ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748",
+           "8c08203e993abf29", "08848daf322c07a6", "f432fa08196fdd3e",
+           "819071c92cf38232", "cb5df8a890534926", "458459dff9cf0e50",
            "cdd083fe191bca7f",
            "f408025d51db95a3", "9fd8c72cb542dd2b", "c3ab0eb736e9d709",
            "fa32bb1c8a2cd3a3", "89fe45917be28247",
@@ -264,6 +266,6 @@ if bad:
     print("这些改完再发，别带着旧数据出门。")
 else:
     print("全部 %d 项通过，可以发。" % ok_n)
-    print("（104 题口径的指纹应该是 %s，判分器自检会打出来，顺手对一下）" % FP_EXPECT)
+    print("（114 题口径的指纹应该是 %s，判分器自检会打出来，顺手对一下）" % FP_EXPECT)
 print("=" * 62)
 

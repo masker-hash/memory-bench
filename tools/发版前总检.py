@@ -60,7 +60,7 @@ def loose_text(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.50.zip"))
+    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.51.zip"))
     ap.add_argument("--unzip", default=r"F:\Temp\打包根18\记忆库评测题库-0.50")
     a = ap.parse_args()
     zp, uz = Path(a.zip), Path(a.unzip)
@@ -143,14 +143,14 @@ def main():
         top = [e for e in ents if "/" not in e]
         webc = [e for e in ents if e.startswith("web/")]
         adp = [e for e in ents if e.startswith("adapters/")]
-        check(len(top) == 17 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 29,
-              "29 条目（17 顶层含 CITATION.cff、收分.py、提交.py + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
+        check(len(top) == 17 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 30,
+              "30 条目（17 顶层含 CITATION.cff、收分.py、提交.py + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
         # 体积 + 「这包就是当前提交打的」一起判。打zip --check 会按 HEAD 的内容和提交时间
         # 重打一遍再逐字节比，_发布 有未提交改动时它会直接拒绝——这正是要防的漏。
         r2 = subprocess.run([sys.executable, str(ROOT / "tools" / "打zip.py"), "--check", "--out", str(zp)],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         repro = "逐字节一致" in (r2.stdout or "")
-        check(zp.stat().st_size == 262595 and repro,
+        check(zp.stat().st_size == 268068 and repro,
               "包体积，且这包是当前提交打出来的（打zip --check 逐字节一致）",
               "%d 字节；%s" % (zp.stat().st_size, "可复现" if repro else "对不上当前提交"))
     else:
