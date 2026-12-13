@@ -383,6 +383,9 @@ pub fn run(cmd: &str, dir: &str, write: bool) -> Result<i32, String> {
             let cells: Vec<String> = kept
                 .iter()
                 .map(|r| match r.bands.get(b) {
+                    // 题数不足 6 道的档打一个星号：3 道错 2 道的「33%」和 14 道错 2 道的「86%」
+                    // 不是一回事，别让人拿小样本的百分比当结论
+                    Some((h, t)) if *t < 6 => format!("{}/{}*", h, t),
                     Some((h, t)) => format!("{}/{}", h, t),
                     None => "-".to_string(),
                 })
@@ -393,6 +396,7 @@ pub fn run(cmd: &str, dir: &str, write: bool) -> Result<i32, String> {
         println!("十三档（分子=第一名命中，分母=该档题数）：");
         println!();
         print!("{}", bt);
+        println!("（带 * 的档不足 6 道题，比例只作参考，别拿它下结论）");
         for r in &kept {
             let mut can: Vec<(&String, u64, u64)> = r
                 .bands
@@ -409,7 +413,11 @@ pub fn run(cmd: &str, dir: &str, write: bool) -> Result<i32, String> {
                     .unwrap_or(std::cmp::Ordering::Equal)
                     .then(a.0.cmp(b.0))
             });
-            let weak: Vec<String> = can.iter().take(3).map(|(b, h, t)| format!("{} {}/{}", b, h, t)).collect();
+            let weak: Vec<String> = can
+                .iter()
+                .take(3)
+                .map(|(b, h, t)| format!("{} {}/{}{}", b, h, t, if *t < 6 { "*" } else { "" }))
+                .collect();
             println!("- **{}** 最弱三档：{}", r.lib, weak.join("、"));
         }
     }
