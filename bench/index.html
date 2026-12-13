@@ -57,6 +57,7 @@
   <h1>记忆库评测题库 <b style="color:var(--accent)">0.48</b></h1>
   <p class="lead">每张页面都是单文件，双击就能开，不用装任何东西。</p>
   <p class="meta">真题 <b>90</b> 道 · 假题 <b>14</b> 道 · 语料 <b>118</b> 条 · 分 <b>10</b> 档 · 不打综合总分</p>
+  <div style="margin:18px 0 0;padding:13px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;background:var(--card);line-height:1.8;font-size:14.5px"><b>这是线上只读版，不能在这里跑分。</b>站点是静态页，没有后端；跑分要你本机起记忆库服务，或用 <code>AGENT.md</code> / <code>run_bench.py</code> 在本机跑。跑完把 <code>result.jsonl</code> 拖进跑分页可以当场重算，不上传。</div>
 
   <div class="list">
     <a class="item" href="记忆库评测器.html">
@@ -86,7 +87,7 @@
   </div>
 
   <div class="foot">
-    在线这版是给人看的：六页全是单文件，点开就能读；<b>真要跑分，得在你本机起记忆库服务</b>（跑分页连不上就只显示界面），或者下 <a href="https://github.com/masker-hash/memory-bench/releases/latest" style="color:var(--accent)">最新整包</a> 照 <code>AGENT.md</code> 跑。<br>
+    在线这版是给人看的：七页全是单文件，点开就能读；<b>真要跑分，得在你本机起记忆库服务</b>（跑分页连不上就只显示界面），或者下 <a href="https://github.com/masker-hash/memory-bench/releases/latest" style="color:var(--accent)">最新整包</a> 照 <code>AGENT.md</code> 跑。<br>
     交成绩：在 <a href="https://github.com/masker-hash/memory-bench/issues/new?template=%E6%88%90%E7%BB%A9%E6%8F%90%E4%BA%A4.md" style="color:var(--accent)">仓库开一个 issue</a>，按 <code>提交成绩.md</code> 附上 <code>我的成绩.json</code> 与 <code>result.jsonl</code>。<br>
     页面之间数据不通，各自记住自己那一次的成绩（浏览器本地存储）。<br>
     想重放一遍演示成绩：<code>python tools/重建演示版.py</code>；想验页面有没有改坏：<code>python tools/页面一致性检查.py</code>。
