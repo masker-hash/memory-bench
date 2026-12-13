@@ -236,7 +236,7 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
             }
         };
         t.ck(
-            size == 263493 && repro,
+            size == 264029 && repro,
             "包体积，且这包是当前提交打出来的（条目逐一致）",
             &format!("{} 字节；{}", size, if repro { "可复现" } else { "对不上当前提交" }),
         );
@@ -268,9 +268,9 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
             .unwrap_or("")
             .trim()
             .to_string();
-        t.ck(pass, "包内自检 48/48（解包目录）", &detail);
+        t.ck(pass, "包内自检全过（解包目录）", &detail);
     } else {
-        t.skipped("包内自检 48/48", "（没给 --unzip 解包目录；CI 的 selftest job 里另有一步直接跑它）");
+        t.skipped("包内自检全过", "（没给 --unzip 解包目录；CI 的 selftest job 里另有一步直接跑它）");
     }
 
     println!();
