@@ -13,10 +13,10 @@ _发布_*bak/
 # 旧版本题库（v2 下的 _v21 / _v3pre 等）
 bench/v2/_*/
 
-# 跑分产物（每次跑都不一样）
-bench/results/
+# 跑分产物（每次跑都不一样）；只留 0.51 那轮 100 题原始结果，文档里的 65.0/92.0/99.0 靠它可复算
+**/results/*
+!bench/results/v51_100.json
 bench/fixture*.json
-**/results/
 
 # 噪声实验语料（生成脚本留着，生成物不留）
 bench/v2_noise*/

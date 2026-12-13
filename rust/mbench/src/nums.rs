@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
+use crate::{bank, score};
+
 pub const ALLOWED_FP: [&str; 25] = [
     "8c08203e993abf29",
     "08848daf322c07a6",
@@ -224,7 +226,44 @@ fn check_scores(root: &Path, pub_dir: &Path, results: Option<&str>, rep: &mut Re
             }
         }
     }
-    let _ = results;
+    // 真跑结果：仓库里留了 0.51 那轮 100 题的原始结果。拿它当场复算一遍——
+    // 文档里的 65.0/92.0/99.0 得是从真结果里出来的，不是人手抄进去的。
+    let rpath = match results {
+        Some(p) => Some(PathBuf::from(p)),
+        None => Some(root.join("bench").join("results").join("v51_100.json")),
+    };
+    match rpath {
+        Some(p) if p.is_file() => {
+            let txt = fs::read_to_string(&p).unwrap_or_default();
+            match score::load_answers(&txt)
+                .and_then(|a| score::grade(&bank::questions(), &bank::absents(), &a, 100))
+            {
+                Ok(r) => {
+                    let g = |k: &str| r.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+                    let (a1, a3, a5) = (g("at1"), g("at3"), g("at5"));
+                    let off = (a1 - real.0).abs() > 0.05
+                        || (a3 - real.1).abs() > 0.05
+                        || (a5 - real.2).abs() > 0.05;
+                    let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
+                    if off {
+                        rep.bad.push(format!(
+                            "真跑结果复算 {:.1}/{:.1}/{:.1}，文档写 {:.1}/{:.1}/{:.1}",
+                            a1, a3, a5, real.0, real.1, real.2
+                        ));
+                        println!("  [差] 真跑结果复算与文档不一致（{}）", name);
+                    } else {
+                        println!("  [对] 真跑结果复算 {:.1}/{:.1}/{:.1}，与文档一致（{}）", a1, a3, a5, name);
+                    }
+                }
+                Err(e) => {
+                    rep.bad.push(format!("真跑结果读不了：{}", e));
+                    println!("  [差] 真跑结果读不了：{}", e);
+                }
+            }
+        }
+        _ => println!("  [跳过] 没有真跑结果文件（chain 里没给 --results，仓库里也没有 v51_100.json）"),
+    }
+
     let txt = read(&pub_dir.join("README.md"));
     let line_of = |label: &str| -> Option<String> {
         txt.lines().find(|l| l.contains(label)).map(|l| l.to_string())
