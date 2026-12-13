@@ -115,3 +115,48 @@ fn 页面数据就是内嵌那百道() {
     assert!(qs.iter().any(|q| q.id == "C02" && q.band == "fact"), "C02 应已归回 fact");
 }
 
+#[test]
+fn 施工单与实测逐列对得上() {
+    // 表是人手抄的，跑分和分差是机器出的；这条守的是「手抄的数不许悄悄漂掉」。
+    // 仓库里没有 docs 或 results（比如拿包里那份跑测试）就跳过，不算失败。
+    let root = exe().join("../..");
+    let doc = root.join("docs/失手规格.md");
+    let res = root.join("bench/results/v51_100.json");
+    let gaps = root.join("bench/results/v51_100_gaps.json");
+    for p in [&doc, &res, &gaps] {
+        if !p.exists() {
+            eprintln!("跳过：本机没有 {}", p.display());
+            return;
+        }
+    }
+    let r = mbench::spec::check(&doc, &res, &gaps).expect("对账本身没跑起来");
+    assert!(r.bad.is_empty(), "施工单对不上：{:#?}", r.bad);
+    assert_eq!(r.rows, 33, "施工单应是 33 行");
+    assert_eq!(r.gaps, 33, "能取到分差的应是 33 道");
+    assert_eq!(r.no_rel.len(), 1, "另有 1 道（CF02）金标不在返回里、取不到分数");
+    // 12 档（pref 档没有近失），按档合计 33
+    assert_eq!(r.by_cn.iter().map(|(_, n)| n).sum::<usize>(), 33);
+    assert_eq!(r.by_cn.len(), 12, "施工单只覆盖 12 档，pref 档没有近失");
+}
+
+#[test]
+fn 施工单被改坏时必须报出来() {
+    // 反向验证：把一行「差多少」从 5.3% 改成 6.3%，对账必须红。
+    let root = exe().join("../..");
+    let res = root.join("bench/results/v51_100.json");
+    let gaps = root.join("bench/results/v51_100_gaps.json");
+    if !res.exists() || !gaps.exists() {
+        eprintln!("跳过：本机没有 results");
+        return;
+    }
+    let txt = std::fs::read_to_string(root.join("docs/失手规格.md")).unwrap();
+    let broken = txt.replace("| 2 | 5.3% |", "| 2 | 6.3% |");
+    assert_ne!(txt, broken, "样例行没找到，测试得跟着表改");
+    let tmp = std::env::temp_dir().join("mbench_spec_broken.md");
+    std::fs::write(&tmp, broken).unwrap();
+    let r = mbench::spec::check(&tmp, &res, &gaps).unwrap();
+    let _ = std::fs::remove_file(&tmp);
+    assert_eq!(r.bad.len(), 1, "应该正好一处对不上：{:#?}", r.bad);
+    assert!(r.bad[0].contains("S04"), "报的应该是 S04：{}", r.bad[0]);
+}
+

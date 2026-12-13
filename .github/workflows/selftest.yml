@@ -17,7 +17,7 @@ jobs:
       - name: 判分器九项自检
         working-directory: bench/_发布
         run: python 判分.py --selftest
-      - name: 包内 52 项自检（已搬进 Rust，见 rust job 的 mbench selfcheck）
+      - name: 包内 54 项自检（已搬进 Rust，见 rust job 的 mbench selfcheck）
         run: echo "由 rust job 的 mbench selfcheck 负责"
       - name: 页面两处副本一致（已搬进 Rust，见 rust job）
         run: echo "由 rust job 的 mbench pages 负责"
@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: cargo test（6 项金标准）
+      - name: cargo test（8 项金标准）
         working-directory: rust/mbench
         run: cargo test --release
       - name: mbench verify（磁盘副本与内嵌题库逐字节一致）
@@ -54,9 +54,12 @@ jobs:
       - name: 文档数字与实测对得上（指纹 / 成绩 / 版本行 / 控制字符 / 旧口径）
         working-directory: rust/mbench
         run: cargo run --release -- nums
-      - name: 发版前总检 20 项（题库/脚本/页面/真名/包）
+      - name: 施工单与实测一致（docs/失手规格.md 那 33 行逐列对账）
+        working-directory: rust/mbench
+        run: cargo run --release -- spec
+      - name: 发版前总检 22 项（题库/脚本/页面/真名/包）
         working-directory: rust/mbench
         run: cargo run --release -- preflight
-      - name: 发布包自检 52 项（题库/语料/假题/页面/文档/判分器）
+      - name: 发布包自检 54 项（题库/语料/假题/页面/文档/判分器）
         working-directory: rust/mbench
         run: cargo run --release -- selfcheck
