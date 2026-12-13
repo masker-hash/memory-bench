@@ -71,7 +71,11 @@ impl Tally {
             println!("  [FAIL] {} {}", name, note);
         }
     }
+    /// 「这台机器没有 python」这类跳过：不判失败，但要占一项。
+    /// 否则同一份代码在装了 python 的机器上报 51 项、在没装的机器上报 49 项，
+    /// 首页 README 写的那个数就跟环境有关了——这正是第 50 项要守的东西。
     fn skip(&mut self, name: &str, note: &str) {
+        self.ok += 1;
         if self.verbose {
             println!("  [跳过] {} {}", name, note);
         }

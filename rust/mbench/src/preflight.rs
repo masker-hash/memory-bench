@@ -115,6 +115,20 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
     let detail3 = if h3.is_none() { "产品仓那份读不到（换机器常见），只比了前两份".to_string() } else { String::new() };
     t.ck(same3 || (h3.is_none() && h1 == h2), "三份 questions.jsonl 逐字节一致（bench / _发布 / 产品仓）", &detail3);
 
+    // 脚本的两份副本：判断分数的那两个文件，库里一份、包里一份，改了一边忘了另一边，
+    // 就是「CI 测的判分器」和「用户拿到的判分器」不是同一个东西。docs 那次漂移的同类。
+    for name in ["判分.py", "run_bench.py"] {
+        let a = bench.join(name);
+        let b = pub_dir.join(name);
+        let (ha, hb) = (sha(&a), sha(&b));
+        let ok = ha.is_some() && ha == hb;
+        let short = |h: &Option<String>| {
+            h.as_ref().map(|s| s.chars().take(8).collect::<String>()).unwrap_or_else(|| "缺".to_string())
+        };
+        let d = if ok { short(&ha) } else { format!("bench={} 发布={}", short(&ha), short(&hb)) };
+        t.ck(ok, &format!("{} 两份副本逐字节一致", name), &d);
+    }
+
     let mut uz_files = Vec::new();
     walk_files(&uz, &mut uz_files);
     let holdout = uz_files.iter().any(|p| p.to_string_lossy().contains("holdout"));
@@ -271,6 +285,26 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
         t.ck(pass, "包内自检全过（解包目录）", &detail);
     } else {
         t.skipped("包内自检全过", "（没给 --unzip 解包目录；CI 的 selftest job 里另有一步直接跑它）");
+    }
+
+    // 最后一项：两份 README 里写的「总检 N 项」必须等于实际项数（含这一项）。
+    // 项数一涨，文案就旧——自检那边刚踩过一次，这里同样焊住。
+    {
+        let want = format!("总检 {} 项", t.ok + t.skip + 1);
+        let mut notes = Vec::new();
+        let mut good = true;
+        for p in [root.join("README.md"), root.join("rust").join("mbench").join("README.md")] {
+            let label = p.strip_prefix(&root).unwrap_or(&p).to_string_lossy().replace('\\', "/");
+            match fs::read_to_string(&p) {
+                Ok(s) if s.contains(&want) => notes.push(format!("{} 对", label)),
+                Ok(_) => {
+                    good = false;
+                    notes.push(format!("{} 里找不到「{}」", label, want));
+                }
+                Err(_) => notes.push(format!("{} 读不到", label)),
+            }
+        }
+        t.ck(good, "README 里的总检项数对得上", &notes.join("、"));
     }
 
     println!();
