@@ -443,6 +443,24 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         _ => t.ck("run_bench.py 在包里", false, "缺这个文件"),
     }
 
+    // 第五十一项：体检页画条用的档位顺序表，必须跟题库的 13 档一一对上。
+    // 0.51 之前这张表只列了十档，scope / count / expire 的条形根本不画——
+    // 页面上永远看不出这三档掉分，副标题还写着「10 档」。
+    {
+        let page = read(&base.join("web").join("体检报告.html")).unwrap_or_default();
+        let seg = page.split("var BANDORDER=[").nth(1).and_then(|s| s.split("];").next()).unwrap_or("");
+        let listed: Vec<String> = seg.split('\'').skip(1).step_by(2).map(|s| s.trim().to_string()).collect();
+        let want: Vec<String> = bank::BAND_ALL.iter().map(|s| s.to_string()).collect();
+        let good = listed == want;
+        let note = if good {
+            format!("{} 档，顺序与题库一致", listed.len())
+        } else {
+            let missing: Vec<&str> = want.iter().map(|s| s.as_str()).filter(|b| !listed.iter().any(|q| q == b)).collect();
+            format!("页面列 {} 档，题库 13 档；缺：{}", listed.len(), if missing.is_empty() { "（顺序不同）".to_string() } else { missing.join("、") })
+        };
+        t.ck("体检页的档位顺序覆盖 13 档", good, &note);
+    }
+
     // 第五十项：首页 README 里写的自检项数，必须等于实际跑的项数（含这一项）。
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
     let claimed = t.ok + 1;
