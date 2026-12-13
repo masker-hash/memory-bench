@@ -63,13 +63,27 @@ BAND_ORDER = ['fact', 'alias', 'hard', 'superseded', 'scope', 'pref', 'event',
 
 
 def pick_qset(questions, qset):
-    """按网页同一套规则挑这一轮要问哪几道（12 快测 / 62 内部老口径 / 82 真题 / 96 全量）。"""
+    """按网页同一套规则挑这一轮要问哪几道（12 快测 / 62 内部老口径 / 82 真题 / 96 全量）。
+
+    原来 --set 不认识时静默掉进 12 题快测，跑出来像"整个题库只有 12 道对 3 道"，
+    0.51 补题时被这个坑骗过一次（--set 99 跑出 12 题）。现在只认明确的值：
+    12 / 62 / 82 / 96 / 90 / 104，外加"正好等于当前题库题数"——补题试跑不用再改白名单。
+    """
+    n = len(questions)
+    if qset == n:                      # 补题后的任意题量：等于库容量就是全量
+        return questions
     if qset in (90, 104):
+        if qset < n:
+            raise SystemExit('--set %d 小于题库现有 %d 道，会少问题；要全量请用 --set %d'
+                             % (qset, n, n))
         return questions
     if qset in (82, 96):
         return [q for q in questions if q['id'] not in NEW90_IDS]
     if qset == 62:
         return [q for q in questions if q['id'] not in NEW_IDS and q['id'] not in NEW90_IDS]
+    if qset != 12:
+        raise SystemExit('--set %d 不认识：可选 12 / 62 / 82 / 96 / 90 / 104，'
+                         '或正好等于题库题数（当前 %d 道）' % (qset, n))
     by_band = {}
     for q in questions:
         by_band.setdefault(q.get('band') or '?', []).append(q['id'])
@@ -683,8 +697,11 @@ def main():
     ap.add_argument('--results', help='--backend results 时：你的结果文件（JSON 或 CSV）')
     ap.add_argument('--cmd', help='--backend cmd 时：每条题跑一次的命令，问句用 {q} 占位')
     ap.add_argument('--k', type=int, default=8)
-    ap.add_argument('--set', type=int, default=90, choices=[12, 62, 82, 90, 96, 104], dest='qset',
-                    help='问几道：12 快测 / 62 老口径（内部复测）/ 82 真题（默认，横评就是这个口径）/ 96 连 14 道假题一起问')
+    ap.add_argument('--set', type=int, default=90, dest='qset',
+                    help='问几道：12 快测 / 62 老口径（内部复测）/ 82 真题 / 96 连 14 道假题一起问；'
+                         '默认 90（现役）。也可以是正好等于题库题数的值，补题试跑用。')
+    ap.add_argument('--questions', default=None,
+                    help='换一份题库文件来跑（默认 bench/v2/questions.jsonl）；补题试跑时不必改仓库白名单')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--print-config', action='store_true',
                     help='只打印这次要用的参数（题量、k、写入顺序指纹、对方的 embedder）然后退出，不写库、不跑题')
@@ -696,12 +713,17 @@ def main():
     a = ap.parse_args()
 
     corpus = load_jsonl(CORPUS)
-    qs_all = load_jsonl(QUESTIONS)             # 自检始终看全 82 道，不受 --set 影响
+    if a.questions and not os.path.exists(a.questions):
+        raise SystemExit('--questions 指的文件不存在：%s' % a.questions)
+    qs_all = load_jsonl(a.questions or QUESTIONS)   # 自检始终看全库，不受 --set 影响
     questions = pick_qset(qs_all, a.qset)
     absent = load_jsonl(ABSENT) if (a.qset >= 104 and a.absent_mode != 'off') else []
-    if not a.quiet and a.qset != 78:
+    if not a.quiet:
         print('这一轮按 --set %d 问：%d 道真题%s'
               % (a.qset, len(questions), '，外加 %d 道假题' % len(absent) if absent else ''), file=sys.stderr)
+        if a.qset == 12:
+            print('注：12 题快测按档序取样，只覆盖前 11 档，count / expire 两档不在内；'
+                  '它看趋势，不能和全量分横比。', file=sys.stderr)
     errs, warns, cnt = check(corpus, qs_all)
 
     env = {'set': a.qset, 'k': a.k, 'corpus_fp': corpus_fp(corpus),
