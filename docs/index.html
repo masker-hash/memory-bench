@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记忆库评测题库 0.48 · 入口</title>
+<script>
+(function(){
+  var k='mb_theme',t=null;
+  try{t=localStorage.getItem(k)}catch(e){}
+  // 默认浅色：没手动切过就用浅色，不跟系统深浅走
+  if(t!=='light'&&t!=='dark'){ t='light'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<style>
+  :root{
+    --bg:#f6f5f2; --card:#fff; --line:#e2dfd8;
+    --ink:#1d1f22; --sub:#6b7076; --accent:#8a6a1f; --good:#1f7a4d;
+  }
+  html[data-theme="dark"]{
+    --bg:#0f1113; --card:#171a1d; --line:#272b30;
+    --ink:#e8e6e1; --sub:#9aa0a7; --accent:#d8b56e; --good:#5fbf8a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    padding:56px 24px 72px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:27px;letter-spacing:.02em;margin:0 0 10px;font-weight:650}
+  .lead{color:var(--sub);margin:0 0 6px}
+  .meta{color:var(--sub);font-size:13px;margin:0 0 34px}
+  .meta b{color:var(--accent);font-weight:600}
+  .list{display:grid;gap:12px}
+  a.item{
+    display:block;text-decoration:none;color:inherit;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    transition:border-color .18s, transform .18s;
+  }
+  a.item:hover{border-color:var(--accent);transform:translateY(-1px)}
+  a.item:first-child{border-color:var(--accent)}
+  .t{font-size:16px;font-weight:600;display:flex;align-items:center;gap:9px}
+  .t .tag{
+    font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--accent);
+    border:1px solid var(--line);border-radius:99px;padding:1px 8px;
+  }
+  .t .tag.first{color:var(--good);border-color:var(--good)}
+  .d{color:var(--sub);font-size:13.5px;margin-top:5px}
+  .foot{color:var(--sub);font-size:12.5px;margin-top:26px;line-height:1.9}
+  .foot code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>记忆库评测题库 <b style="color:var(--accent)">0.48</b></h1>
+  <p class="lead">每张页面都是单文件，双击就能开，不用装任何东西。</p>
+  <p class="meta">真题 <b>90</b> 道 · 假题 <b>14</b> 道 · 语料 <b>118</b> 条 · 分 <b>10</b> 档 · 不打综合总分</p>
+
+  <div class="list">
+    <a class="item" href="记忆库评测器.html">
+      <div class="t">记忆库评测器<span class="tag first">从这里开始</span></div>
+      <div class="d">把你的记忆库接进来，跑一遍 104 道题，出一张成绩单。没接库也能先看界面。</div>
+    </a>
+    <a class="item" href="体检报告.html">
+      <div class="t">体检报告</div>
+      <div class="d">一次跑分的逐项明细：哪些题答中、答错、该答没答、不该答却答了。</div>
+    </a>
+    <a class="item" href="别人跑出来多少.html">
+      <div class="t">别人跑出来多少</div>
+      <div class="d">只放最新一轮：90 道真题上真跑的那一家国外库，以及 14 道假题的拒答情况。</div>
+    </a>
+    <a class="item" href="接入你的库.html">
+      <div class="t">接入你的库</div>
+      <div class="d">三条路：交给 AI 替你跑、把结果文件拖进页面、或自己跑一行脚本。</div>
+    </a>
+    <a class="item" href="题库清单.html">
+      <div class="t">题库清单</div>
+      <div class="d">90 道题长什么样、每档考什么、假题是怎么编的。</div>
+    </a>
+    <a class="item" href="怎么挑.html">
+      <div class="t">怎么挑一个记忆库</div>
+      <div class="d">还没定用哪个就先进这页：分数翻成人话、四家实测表、题库测不到的五件事、十分钟体感测试。</div>
+    </a>
+  </div>
+
+  <div class="foot">
+    在线这版是给人看的：六页全是单文件，点开就能读；<b>真要跑分，得在你本机起记忆库服务</b>（跑分页连不上就只显示界面），或者下 <a href="https://github.com/masker-hash/memory-bench/releases/latest" style="color:var(--accent)">最新整包</a> 照 <code>AGENT.md</code> 跑。<br>
+    交成绩：在 <a href="https://github.com/masker-hash/memory-bench/issues/new?template=%E6%88%90%E7%BB%A9%E6%8F%90%E4%BA%A4.md" style="color:var(--accent)">仓库开一个 issue</a>，按 <code>提交成绩.md</code> 附上 <code>我的成绩.json</code> 与 <code>result.jsonl</code>。<br>
+    页面之间数据不通，各自记住自己那一次的成绩（浏览器本地存储）。<br>
+    想重放一遍演示成绩：<code>python tools/重建演示版.py</code>；想验页面有没有改坏：<code>python tools/页面一致性检查.py</code>。
+  </div>
+</div>
+</body>
+</html>

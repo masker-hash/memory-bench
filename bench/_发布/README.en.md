@@ -1,6 +1,8 @@
-# Memory Retrieval Bench 0.30 (English)
+# Memory Retrieval Bench 0.48 (English)
 
-中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.30，发布包 0.44。
+中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.45（发布包 0.48）。
+
+**Online pages:** <https://masker-hash.github.io/memory-bench/> — seven single-file pages; to actually run the bench, start your memory store locally or download the package and follow `AGENT.md`.
 
 A small, offline, rule-graded benchmark for **personal memory stores**: 118 fictional life entries, 90 real questions plus 14 questions whose answer is deliberately **not** in the store (abstention（拒答）), scored in 10 buckets. Questions are Chinese by design.
 
