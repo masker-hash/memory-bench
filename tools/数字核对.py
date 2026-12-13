@@ -154,7 +154,7 @@ def check_stale_phrases():
 
 
 def grab(text, label):
-    """从「| 第一名命中（@1） | **74.4%**（61 / 82） |」这类行里取百分数。"""
+    """从「| 第一名命中（@1） | **73.8%**（中位；……） |」这类行里取百分数。"""
     m = re.search(re.escape(label) + r".*?(\d+\.\d+)%", text)
     return float(m.group(1)) if m else None
 
@@ -167,8 +167,18 @@ def grab_ms(text, label):
 
 def check_scores(path):
     """优先拿原始结果文件的 summary.http；文件不在（换台机器、没跑过）就用仓库里的基准数字。
-    基准数字是那一次跑完固化下来的，`tools\\基准数字.json` 里写明了条件和出处。"""
-    if path.is_file():
+    基准数字是那一次跑完固化下来的，`tools\\基准数字.json` 里写明了条件和出处。
+    0.43 起对外口径是「六次中位」：基准数字里 `basis=median6` 时直接用它比，
+    不再拿单次原始结果（那是最优那一次，会跟中位对不上）。"""
+    base_p = ROOT / "tools" / "基准数字.json"
+    base = {}
+    if base_p.is_file():
+        base = json.loads(base_p.read_text(encoding="utf-8"))
+    if base.get("basis") == "median6":
+        real = {"@1": float(base["at1"]), "@3": float(base["at3"]), "@5": float(base["at5"])}
+        p50 = float(base.get("p50_ms")) if base.get("p50_ms") is not None else None
+        src = "六次中位（基准数字.json）"
+    elif path.is_file():
         s = json.loads(path.read_text(encoding="utf-8"))
         try:
             h = s["summary"]["http"]
