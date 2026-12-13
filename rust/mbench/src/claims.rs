@@ -586,3 +586,77 @@ fn block_of(txt: &str) -> Option<String> {
     let b = txt[a..].find("<!-- claims:end -->")? + a;
     Some(txt[a..b].trim_matches('\n').to_string())
 }
+
+#[cfg(test)]
+mod tests {
+    //! 守卫的反证：把数字改坏，`recompute` 必须当场报。
+    //! 这些不测「算得对」，只测「错了会说」，所以每条都断言「错误信息里点到那个数」。
+
+    use super::*;
+    use serde_json::json;
+
+    fn root() -> std::path::PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    }
+
+    fn c(kind: &str, src: &str, metrics: Value) -> Value {
+        json!({
+            "id": "C-900", "say": "", "kind": kind, "source": src,
+            "metrics": metrics, "status": "active"
+        })
+    }
+
+    fn err_of(v: &Value) -> String {
+        match recompute(&root(), v) {
+            Ok(s) => panic!("本该报错，却通过了：{}", s),
+            Err(e) => e,
+        }
+    }
+
+    #[test]
+    fn 把一百题的第一名命中改大必须报错() {
+        let e = err_of(&c("score100", "bench/results/v51_100.json", json!({"at1": 68.0})));
+        assert!(e.contains("at1 写 68.0"), "{}", e);
+        assert!(e.contains("65.0"), "{}", e);
+    }
+
+    #[test]
+    fn 把比例写错必须报错() {
+        let mut v = c(
+            "ratio",
+            "bench/results/v51_absent_curve.json",
+            json!({"num": 10, "den": 38, "pct": 30.0}),
+        );
+        v["basis"] = json!("测试：分子分母从别处数出来");
+        let e = err_of(&v);
+        assert!(e.contains("26.3"), "{}", e);
+    }
+
+    #[test]
+    fn 把探针行数写错必须报错() {
+        let e = err_of(&c("lines", "bench/_发布/v2/absent_probes.jsonl", json!({"lines": 25})));
+        assert!(e.contains("24 行"), "{}", e);
+    }
+
+    #[test]
+    fn 把多答案题的前五全中写错必须报错() {
+        let e = err_of(&c(
+            "multi",
+            "bench/results/v51_100.json",
+            json!({"multi_n": 33, "multi_at5": 25}),
+        ));
+        assert!(e.contains("multi_at5"), "{}", e);
+    }
+
+    #[test]
+    fn 只能人工复算的条目没给命令必须报错() {
+        let e = err_of(&c("manual", "docs/结论台账.md", json!({})));
+        assert!(e.contains("verify"), "{}", e);
+    }
+
+    #[test]
+    fn 来源文件不存在必须报错() {
+        let e = err_of(&c("lines", "bench/results/没有这个文件.jsonl", json!({"lines": 1})));
+        assert!(e.contains("读不了"), "{}", e);
+    }
+}
