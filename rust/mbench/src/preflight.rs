@@ -232,8 +232,8 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
         let webc = names.iter().filter(|n| n.starts_with("web/")).count();
         let adp = names.iter().filter(|n| n.starts_with("adapters/")).count();
         t.ck(
-            top == 17 && webc == 7 && adp == 2 && names.len() == 29,
-            "29 条目（17 顶层含 CITATION.cff、收分.py、提交.py + 7 页 + 3 份 v2 + 2 份 adapters）",
+            top == 17 && webc == 7 && adp == 2 && names.len() == 30,
+            "30 条目（17 顶层含 CITATION.cff、收分.py、提交.py + 7 页 + 4 份 v2 + 2 份 adapters）",
             &format!("{} 条目", names.len()),
         );
         // 体积 + 「这包就是当前提交打的」一起判：重打一遍，条目逐条比
@@ -250,7 +250,7 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
             }
         };
         t.ck(
-            size == 272575 && repro,
+            size == 274712 && repro,
             "包体积，且这包是当前提交打出来的（条目逐一致）",
             &format!("{} 字节；{}", size, if repro { "可复现" } else { "对不上当前提交" }),
         );
