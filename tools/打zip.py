@@ -67,13 +67,19 @@ def collect(src: Path):
 
 
 def head_time() -> tuple:
-    """用 HEAD 那次提交的时间当包里所有条目时间戳。
+    """用"最后一次改到 bench/_发布 的那次提交"的时间，当包里所有条目时间戳。
 
     不能用文件 mtime：git checkout 会把 mtime 刷成"现在"，同一个提交在
     两台机器上打出来的 zip 就只差时间戳、sha256 不一样，"复现"两个字就没了。
-    提交时间跟着提交走，谁都一样。
+
+    也不能直接用 HEAD：改完 tools/ 或文档再提交一次，HEAD 变了、内容没变，
+    包却跟着变，总检里"这包是当前提交打的"那条就会永远红。锚在最后一次
+    动过 _发布 的提交上，工具和文档怎么提交都不影响包。
     """
-    s = git("log", "-1", "--format=%cd", "--date=format:%Y-%m-%dT%H:%M:%S").decode().strip()
+    s = git("log", "-1", "--format=%cd", "--date=format:%Y-%m-%dT%H:%M:%S",
+            "--", "bench/_发布").decode().strip()
+    if not s:
+        s = git("log", "-1", "--format=%cd", "--date=format:%Y-%m-%dT%H:%M:%S").decode().strip()
     y, mo, d = (int(x) for x in s[:10].split("-"))
     hh, mm, ss = (int(x) for x in s[11:19].split(":"))
     return (y, mo, d, hh, mm, ss)
