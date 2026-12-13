@@ -94,11 +94,11 @@ html[data-theme="dark"] .foot {color:#5d6670;border-color:#242a31}
 </head><body>
 <div class="topbar"><div class="in">
   <div class="brand"><i></i>题库清单</div>
-  <div class="stat">82 道真题 · <b>10 档</b> · 118 条语料</div>
+  <div class="stat">90 道真题 · <b>10 档</b> · 118 条语料</div>
 </div></div>
 <div class="wrap">
 <p style="margin:8px 0 0"><a href="记忆库评测器.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:14px">← 回评测首页（跑分 / 报告 / 横评）</a></p>
-<h1>82 道题，按 10 档排好</h1>
+<h1>90 道题，按 10 档排好</h1>
 <p class="lead">每一道题下面直接跟着它该命中的那条语料原文——照着录进库就行，不用再翻文件。</p>
 <p class="lead" style="margin-top:10px"><b>先说清楚：这页不算「防作弊」手段。</b>包里 <code>v2\questions.jsonl</code> 每道题都写着该命中的语料 id（<code>gold</code>），<code>corpus.jsonl</code> 就是那 118 条原文——记事本一开就能对上。这页只是把它们摆在一起方便人读；想靠「不显示答案」来保密是不成立的。真正能防刷分的办法是把判分搬到线上（后面版本的事），眼下靠的是公开榜要求跑三次取中位、把配置一起报出来。</p>
 
@@ -403,7 +403,7 @@ html[data-theme="dark"] .foot {color:#5d6670;border-color:#242a31}
 </article>
 </section>
 <section class="sec" id="s-time">
-<div class="sech"><h2>时间指认</h2><span class="cnt">10 题</span></div>
+<div class="sech"><h2>时间指认</h2><span class="cnt">14 题</span></div>
 <p class="secp">「上个月」「今年国庆」这种相对说法。先换成具体日期，再去找。</p>
 <article class="q" id="q-T01">
 <div class="qh"><span class="qid">T01</span><div class="qt">今年国庆那趟出门，晚上住的什么地方</div></div>
@@ -471,9 +471,37 @@ html[data-theme="dark"] .foot {color:#5d6670;border-color:#242a31}
 <div class="ans"><div class="at">库里的这一条 · <b>装修预算那次的记录</b> · 2025-11-20</div><div class="ac">装修预算那次前后改了七八版：先按面积估，再按项目拆，最后落到一张表上。中间为了省钱砍过吊顶、换过瓷砖品牌，也为了工期加过钱，具体数字现在看已经不准了。</div></div>
 <div class="note">考点：跨年排序：2024-07 早于 2025-11</div>
 </article>
+<article class="q" id="q-T11">
+<div class="qh"><span class="qid">T11</span><div class="qt">旧单反和驾照，哪样是先办的，差几年</div></div>
+<div class="ori need">这道要 2 条都对上才算答完</div>
+<div class="ans"><div class="at">库里的这一条 · <b>旧单反</b> · 2026-04-10</div><div class="ac">那台旧单反是 2015 年买的，一直没卖，偶尔拿出来充个电按两张。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>驾照</b> · 2026-04-08</div><div class="ac">驾照是 2018 年考的，C1，之后一直没怎么开。</div></div>
+<div class="note">考点：两条各自带年份，要比较再相减，差 3 年</div>
+</article>
+<article class="q" id="q-T12">
+<div class="qh"><span class="qid">T12</span><div class="qt">装修做预算那次和表妹结婚，中间隔了多久</div></div>
+<div class="ori need">这道要 2 条都对上才算答完</div>
+<div class="ans"><div class="at">库里的这一条 · <b>装修预算那次的记录</b> · 2025-11-20</div><div class="ac">装修预算那次前后改了七八版：先按面积估，再按项目拆，最后落到一张表上。中间为了省钱砍过吊顶、换过瓷砖品牌，也为了工期加过钱，具体数字现在看已经不准了。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>表妹结婚</b> · 2025-12-20</div><div class="ac">表妹结婚随了 1200，去年冬天在老家办的，人不多，当天就回来了。</div></div>
+<div class="note">考点：一条写月、一条写「去年冬天」，要把两件事落到同一根时间轴上</div>
+</article>
+<article class="q" id="q-T13">
+<div class="qh"><span class="qid">T13</span><div class="qt">体检改期和青禾上线推迟，哪件事是先定下来的</div></div>
+<div class="ori need">这道要 2 条都对上才算答完</div>
+<div class="ans"><div class="at">库里的这一条 · <b>青禾上线推迟</b> · 2026-11-03</div><div class="ac">青禾一期上线推到 11 月底，客户那边盘点没做完，功能范围不变。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>体检改期</b> · 2026-11-08</div><div class="ac">体检改到 12 月 3 号了，原来 11 月那个时间排不上，其他要求不变。</div></div>
+<div class="note">考点：问的是「哪条记录早」，不是事件本身早——青禾 11-03，体检 11-08</div>
+</article>
+<article class="q" id="q-T14">
+<div class="qh"><span class="qid">T14</span><div class="qt">我的生日和爱人的生日，差几天，各按什么历过</div></div>
+<div class="ori need">这道要 2 条都对上才算答完</div>
+<div class="ans"><div class="at">库里的这一条 · <b>生日</b> · 2026-09-26</div><div class="ac">生日是农历八月十六，一般按农历过，阳历每次都不一样。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>爱人生日</b> · 2026-03-18</div><div class="ac">爱人的生日是阳历 3 月 20 号，每年按阳历过，和我的不是一天。</div></div>
+<div class="note">考点：一条农历、一条阳历，先要认出两套历法，再谈差几天</div>
+</article>
 </section>
 <section class="sec" id="s-multi">
-<div class="sech"><h2>跨条聚合</h2><span class="cnt">10 题</span></div>
+<div class="sech"><h2>跨条聚合</h2><span class="cnt">12 题</span></div>
 <p class="secp">一个数分散在几条里，要合并起来算；数个数、问「哪一个不是」也算这一档。</p>
 <article class="q" id="q-C02">
 <div class="qh"><span class="qid">C02</span><div class="qt">爸妈家那台扫地机，跟着我一起改过点吗</div></div>
@@ -540,6 +568,35 @@ html[data-theme="dark"] .foot {color:#5d6670;border-color:#242a31}
 <div class="ans"><div class="at">库里的这一条 · <b>公司工作站</b> · 2026-09-21</div><div class="ac">公司那台工作站是 4070，只用来跑渲染，平时不碰。</div></div>
 <div class="ans"><div class="at">库里的这一条 · <b>公司显示器</b> · 2026-09-23</div><div class="ac">公司工位上是 24 寸 1080p 的显示器，凑合用，颜色不太准。</div></div>
 <div class="note">考点：答案在三条里，要数设备，别把软件算进去</div>
+</article>
+<article class="q" id="q-M09">
+<div class="qh"><span class="qid">M09</span><div class="qt">我手上现在这几块盘，容量加起来一共多少 T</div></div>
+<div class="ori need">这道要 3 条都对上才算答完</div>
+<div class="ans"><div class="at">库里的这一条 · <b>NAS 硬件规格</b> · 2026-11-20</div><div class="ac">家里的 NAS 是两盘位，插了两块 8T 硬盘做镜像，实际可用 8T。内存加过一条，现在是 4G+4G=8G。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>新仓库盘</b> · 2026-10-30</div><div class="ac">仓库盘换成 8T 了，原来那块 4T 退役下来当冷备。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>移动硬盘</b> · 2026-05-11</div><div class="ac">移动硬盘是 2T 的，专门放素材，不存系统也不放备份。</div></div>
+<div class="note">考点：跨条相加，别把镜像那 16T 当容量——两块 8T 做镜像只剩 8T</div>
+</article>
+<article class="q" id="q-M10">
+<div class="qh"><span class="qid">M10</span><div class="qt">家里的咖啡和办公室里那台机器，各自是怎么个喝法</div></div>
+<div class="ori need">这道要 2 条都对上才算答完</div>
+<div class="ans"><div class="at">库里的这一条 · <b>咖啡口味</b> · 2026-10-05</div><div class="ac">咖啡只喝美式，不加糖也不加奶；下午三点以后不喝，不然晚上睡不着。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>办公室咖啡</b> · 2026-10-08</div><div class="ac">办公室那台咖啡机只出浓缩，得兑很多水才喝得下去。</div></div>
+<div class="note">考点：两条都在讲咖啡，要分开认「家里」和「办公室」，不能合成一句</div>
+</article>
+<article class="q" id="q-M11">
+<div class="qh"><span class="qid">M11</span><div class="qt">青禾一期上线前后挪过几次，最后定在什么时候</div></div>
+<div class="ori need">这道要 2 条都对上才算答完</div>
+<div class="ans"><div class="at">库里的这一条 · <b>青禾上线第一次往后挪</b> · 2026-10-20</div><div class="ac">青禾一期先往后挪到 11 月中，客户那边盘点进度没跟上，挪了这一次之后又挪了一次。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>青禾上线推迟</b> · 2026-11-03</div><div class="ac">青禾一期上线推到 11 月底，客户那边盘点没做完，功能范围不变。</div></div>
+<div class="note">考点：要数「挪过几次」，取最后那次的时间，不能只报第一次</div>
+</article>
+<article class="q" id="q-M12">
+<div class="qh"><span class="qid">M12</span><div class="qt">扫地机现在几点扫，原来定的是几点</div></div>
+<div class="ori need">这道要 2 条都对上才算答完</div>
+<div class="ans"><div class="at">库里的这一条 · <b>扫地机原计划</b> · 2026-06-20</div><div class="ac">扫地机原来设的是每天上午十点自动扫，只扫客厅和卧室，卫生间不进。</div></div>
+<div class="ans"><div class="at">库里的这一条 · <b>扫地机新时间</b> · 2026-11-28</div><div class="ac">扫地机改到早上七点半扫了，因为上午经常要出门，十点那个时间总是撞上。</div></div>
+<div class="note">考点：新旧两条都在库里，要按时间分「现在」和「原来」</div>
 </article>
 </section>
 <section class="sec" id="s-longdoc">
@@ -636,7 +693,7 @@ html[data-theme="dark"] .foot {color:#5d6670;border-color:#242a31}
 这 14 道<b>故意不在这份清单里</b>：列出来就等于把答案递给被测系统。文件在 <code>v2/questions_absent.jsonl</code>，交给 AI 时一起给，但别让它打印出来。分数上它们<b>不进分母</b>，只单独看「有没有硬答」。</p>
 </section>
 <div class="foot">
-题库 0.30 · 82 道真题 + 14 道假题 · 指纹 6d0223bcbb976c93<br>
+题库 0.45 · 90 道真题 + 14 道假题 · 指纹 4a99dcde35991b42<br>
 档位说明：原来是 12 档，「过期与时效」2 题并入「已被更新」、「计数与排除」2 题并入「跨条聚合」，只合并展示，题库本身没改。
 </div>
 </div></body></html>

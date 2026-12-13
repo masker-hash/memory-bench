@@ -30,9 +30,11 @@ RESULTS = ROOT / "bench" / "results" / "v30_k5_fresh_82.json"
 
 # 现役五个 + 历史三个（历史指纹允许出现，但只能用来讲「别拿它比」）
 ALLOWED_FP = {
-    "6d0223bcbb976c93": "现役 96 题",
-    "1e396f9ed8b4aa7c": "现役 82 题",
-    "3013026d453ff212": "现役 62 内部复测集",
+    "4a99dcde35991b42": "现役 90 题",
+    "1a1074834a8b87e2": "现役 104 题（90 真 + 14 假）",
+    "6d0223bcbb976c93": "历史：0.30–0.44 的 96 题",
+    "1e396f9ed8b4aa7c": "历史：0.30–0.44 的 82 题（90 里摘掉 0.45 补的 8 道）",
+    "3013026d453ff212": "现役 62 内部复测集（从 82 里摘，0.45 起题数不变）",
     "1480203349817748": "现役语料 118 条",
     "638611d6": "现役写入顺序",
     "06577d22d916335a": "历史：0.25／0.26 的 92 题",
@@ -100,9 +102,10 @@ def check_text_hygiene():
         pkg = m.group(1) if m else None
     lic = read(SRC / "LICENSE")
     bad_ver = re.findall(r"评测题(?:库)?\s*0\.\d\d", lic)
-    if "题库版本 0.30" not in lic:
-        bad.append("LICENSE 里没有「题库版本 0.30」这一行（它必须写清题库版本）")
-    if any(not v.startswith("评测题") or "0.30" not in v for v in bad_ver):
+    qver = re.search(r"题库版本\s*(0\.\d\d)", lic)
+    if not qver:
+        bad.append("LICENSE 里没有「题库版本 0.xx」这一行（它必须写清题库版本）")
+    if any(not v.startswith("评测题") or (qver and qver.group(1) not in v) for v in bad_ver):
         bad.append("LICENSE 版本行里有对不上的版本：%s" % bad_ver)
     if pkg:
         heads = {"README.md": read(SRC / "README.md").splitlines()[0],
@@ -114,7 +117,7 @@ def check_text_hygiene():
         if pkg not in lic:
             bad.append("LICENSE 里没写包版本 %s" % pkg)
     if not [b for b in bad if ("LICENSE" in b or "包版本" in b)]:
-        print("  [OK]   版本行：LICENSE 写题库 0.30%s" % ("，包 %s 三处一致" % pkg if pkg else ""))
+        print("  [OK]   版本行：LICENSE 写题库 %s%s" % (qver.group(1) if qver else "?", "，包 %s 三处一致" % pkg if pkg else ""))
         ok.append("版本行")
 
 

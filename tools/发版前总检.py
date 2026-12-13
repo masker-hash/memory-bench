@@ -2,7 +2,7 @@
 
 用法：
     python tools\\发版前总检.py
-    python tools\\发版前总检.py --zip 发布\\记忆库评测题库-0.44.zip --unzip F:\\Temp\\打包根12\\记忆库评测题库-0.40
+    python tools\\发版前总检.py --zip 发布\\记忆库评测题库-0.45.zip --unzip F:\\Temp\\打包根14\\记忆库评测题库-0.45
 
 只读，不改任何文件。
 """
@@ -21,7 +21,7 @@ BENCH = ROOT / "bench"
 PUB = BENCH / "_发布"
 REPO = Path(r"F:\AI-WORK\记忆库\repo")
 FORBIDDEN = ["国产嵌入模型", "国外某库", "某开源库Z", "某开源库L", "某开源库S", "某开源库C", "某开源库B", "某开源库G"]
-FP82, FP96, FP62NEW, FPCORPUS, FPSEQ = "1e396f9ed8b4aa7c", "6d0223bcbb976c93", "3013026d453ff212", "1480203349817748", "638611d6"
+FP90, FP104, FP82, FP96, FP62NEW, FPCORPUS, FPSEQ = "4a99dcde35991b42", "1a1074834a8b87e2", "1e396f9ed8b4aa7c", "6d0223bcbb976c93", "3013026d453ff212", "1480203349817748", "638611d6"
 
 ok = []
 bad = []
@@ -56,8 +56,8 @@ def loose_text(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.44.zip"))
-    ap.add_argument("--unzip", default=r"F:\Temp\打包根13\记忆库评测题库-0.44")
+    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.45.zip"))
+    ap.add_argument("--unzip", default=r"F:\Temp\打包根14\记忆库评测题库-0.45")
     a = ap.parse_args()
     zp, uz = Path(a.zip), Path(a.unzip)
     g = load_grader()
@@ -65,15 +65,16 @@ def main():
     print("=== 一、题库 ===")
     q1, q2 = BENCH / "v2" / "questions.jsonl", PUB / "v2" / "questions.jsonl"
     n = len(q1.read_text(encoding="utf-8").strip().splitlines())
-    check(n == 82, "questions.jsonl 是 82 行", "实际 %d 行" % n)
+    check(n == 90, "questions.jsonl 是 90 行", "实际 %d 行" % n)
     same3 = sha(q1) == sha(q2) == sha(REPO / "mnemo" / "bench_site" / "v2" / "questions.jsonl")
     check(same3, "三份 questions.jsonl 逐字节一致（bench / _发布 / 产品仓）")
     names = [p.name for p in uz.rglob("*")] if uz.exists() else []
     check(not any("holdout" in x for x in names), "包内没有 holdout（留出池）")
     qs, ng = g.load_bank()
     # 口径（与 判分.py 一致）：82 = 真题集、不带假题；96 = 82 + 14 道假题；62 新集 = 82 里那 62 道、不带假题。
-    check(g.fingerprint(g.pick_qset(qs, 82), []) == FP82, "82 题指纹", g.fingerprint(g.pick_qset(qs, 82), []))
-    check(g.fingerprint(qs, ng) == FP96, "96 全量指纹", g.fingerprint(qs, ng))
+    check(g.fingerprint(g.pick_qset(qs, 90), []) == FP90, "90 题指纹", g.fingerprint(g.pick_qset(qs, 90), []))
+    check(g.fingerprint(qs, ng) == FP104, "104 全量指纹", g.fingerprint(qs, ng))
+    check(g.fingerprint(g.pick_qset(qs, 82), []) == FP82, "82 老口径指纹", g.fingerprint(g.pick_qset(qs, 82), []))
     check(g.fingerprint(g.pick_qset(qs, 62), []) == FP62NEW, "62 新集指纹",
           g.fingerprint(g.pick_qset(qs, 62), []))
     check(g.corpus_fingerprint() == FPCORPUS, "语料指纹", g.corpus_fingerprint())
@@ -109,7 +110,7 @@ def main():
     check(len(pick62) == 62, "内部复测档 --set 62 还能筛出 62 道", "实际 %d" % len(pick62))
     page = (PUB / "web" / "记忆库评测器.html").read_text(encoding="utf-8")
     check('data-v="62"' not in page, "跑分页没有 62 这个按钮")
-    check(all(('data-v="%d"' % k) in page for k in (12, 82, 96)), "跑分页保留了 12 / 82 / 96")
+    check(all(('data-v="%d"' % k) in page for k in (12, 90, 104)), "跑分页保留了 12 / 90 / 104")
 
     print("=== 三、页面 ===")
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "页面一致性检查.py")],
@@ -136,7 +137,7 @@ def main():
         adp = [e for e in ents if e.startswith("adapters/")]
         check(len(top) == 12 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 24,
               "24 条目（12 顶层 + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
-        check(zp.stat().st_size == 239565, "包体积", "%d 字节" % zp.stat().st_size)
+        check(zp.stat().st_size == 242574, "包体积", "%d 字节" % zp.stat().st_size)
     else:
         check(False, "包存在", str(zp))
     r = subprocess.run([sys.executable, "发布自检.py"], cwd=str(uz), capture_output=True,

@@ -21,9 +21,9 @@ else:
     SRC  = os.path.join(ROOT, "v2")
     SITE = os.path.join(ROOT, "..", "..", "repo", "mnemo", "bench_site", "v2")
 WEB   = os.path.join(BASE, "web")
-FP_EXPECT = "6d0223bcbb976c93"
+FP_EXPECT = "1a1074834a8b87e2"
 BAND10 = [("fact",8),("alias",8),("hard",8),("superseded",12),("pref",8),
-          ("event",8),("time",10),("multi",10),("longdoc",6),("conflict",4)]
+          ("event",8),("time",14),("multi",14),("longdoc",6),("conflict",4)]
 
 ok_n = 0
 bad = []
@@ -55,7 +55,7 @@ print("=" * 62)
 # ---------- 1. 题库 ----------
 print("\n[1] 题库 questions.jsonl")
 qs = jl(os.path.join(SRC, "questions.jsonl"))
-line("行数 82", len(qs) == 82, "实际 %d" % len(qs))
+line("行数 90", len(qs) == 90, "实际 %d" % len(qs))
 
 def band10(b):
     return {"count":"multi", "expire":"superseded"}.get(b, b)
@@ -64,14 +64,15 @@ cnt = {}
 for q in qs:
     b = band10(q.get("band",""))
     cnt[b] = cnt.get(b,0) + 1
+# multi 这一档在页面上把 count 两道并进去，所以这里按并档后的数核（12 + 2）
 for name, want in BAND10:
     line("档 %s = %d 题" % (name, want), cnt.get(name,0) == want, "实际 %d" % cnt.get(name,0))
 
 multi_gold = sum(1 for q in qs if len(q.get("gold") or []) >= 2)
 has_needs  = sum(1 for q in qs if q.get("needs"))
-line("多答案题 16 道", multi_gold == 16, "实际 %d" % multi_gold)
+line("多答案题 24 道", multi_gold == 24, "实际 %d" % multi_gold)
 line("带 needs 的题 7 道", has_needs == 7, "实际 %d" % has_needs)
-line("多跳合计 23 道", multi_gold + has_needs == 23, "实际 %d" % (multi_gold + has_needs))
+line("多跳合计 31 道", multi_gold + has_needs == 31, "实际 %d" % (multi_gold + has_needs))
 ids = [q["id"] for q in qs]
 line("id 不重复", len(ids) == len(set(ids)), "共 %d 个" % len(ids))
 
@@ -178,8 +179,8 @@ else:
     # 旧口径不许再混进这页；我们那一行的数必须是最新那一组。
     line("横评页不含旧口径数据", not re.search(r"/\s*78\s*[）)]", t) and "78 道真题" not in t and "92 道真题" not in t,
          "页里还留着 /78 的旧成绩或「78 道真题」字样")
-    line("横评页我们这行 73.8%（六次中位）", ("73.8%" in t) and ("六次中位" in t),
-         "我们那一行不是 73.8% 六次中位")
+    line("横评页我们这行 72.2%（65/90）", ("72.2%" in t) and ("65 / 90" in t),
+         "我们那一行不是 72.2%（65/90）")
     line("横评页有「贴 GitHub 地址」的选库入口", ("贴个 GitHub 地址" in t) and ("看能不能跑" in t),
          "横评页缺少让用户自己添库的入口")
 
@@ -213,7 +214,8 @@ else:
 print("\n[6] 文档里的指纹")
 import re
 ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748",
-           "6d0223bcbb976c93", "1e396f9ed8b4aa7c", "3013026d453ff212"}
+           "1a1074834a8b87e2", "4a99dcde35991b42",
+                         "6d0223bcbb976c93", "1e396f9ed8b4aa7c", "3013026d453ff212"}
 for fn in ["AGENT.md", "README.md", "LICENSE", "发布说明.md"]:
     p = os.path.join(BASE, fn)
     if not os.path.exists(p):
@@ -248,6 +250,6 @@ if bad:
     print("这些改完再发，别带着旧数据出门。")
 else:
     print("全部 %d 项通过，可以发。" % ok_n)
-    print("（96 题口径的指纹应该是 %s，判分器自检会打出来，顺手对一下）" % FP_EXPECT)
+    print("（104 题口径的指纹应该是 %s，判分器自检会打出来，顺手对一下）" % FP_EXPECT)
 print("=" * 62)
 

@@ -52,6 +52,9 @@ BANDS = ['fact', 'alias', 'hard', 'superseded', 'pref', 'event',
 ABSENT = _data(os.path.join('v2', 'questions_absent.jsonl'), 'questions_absent.jsonl')
 
 # 0.30 补的 4 道 + 轮换换进的 16 道，共 20 道。「老口径 62」= 82 道删掉这 20 道，和网页、判分器同一套规则。
+# 0.45 起 90 = 82 + 8 道（跨条聚合 4、时间指认 4）；82 / 96 是老口径，按 id 把 8 道摘掉。
+# 0.45 补的 8 道（跨条聚合 + 时间指认各 4 道）：90 = 82 + 8；104 = 90 + 14 道假题。
+NEW90_IDS = {'M09', 'M10', 'M11', 'M12', 'T11', 'T12', 'T13', 'T14'}
 NEW_IDS = {'LD05', 'LD06', 'CF03', 'CF04',
            'HO03', 'HO04', 'HO06', 'HO07', 'HO08', 'HO10', 'HO11', 'HO12',
            'HO14', 'HO15', 'HO17', 'HO18', 'HO19', 'HO23', 'HO24', 'HO26'}
@@ -61,10 +64,12 @@ BAND_ORDER = ['fact', 'alias', 'hard', 'superseded', 'pref', 'event',
 
 def pick_qset(questions, qset):
     """按网页同一套规则挑这一轮要问哪几道（12 快测 / 62 内部老口径 / 82 真题 / 96 全量）。"""
-    if qset in (82, 96):
+    if qset in (90, 104):
         return questions
+    if qset in (82, 96):
+        return [q for q in questions if q['id'] not in NEW90_IDS]
     if qset == 62:
-        return [q for q in questions if q['id'] not in NEW_IDS]
+        return [q for q in questions if q['id'] not in NEW_IDS and q['id'] not in NEW90_IDS]
     by_band = {}
     for q in questions:
         by_band.setdefault(q.get('band') or '?', []).append(q['id'])
@@ -678,7 +683,7 @@ def main():
     ap.add_argument('--results', help='--backend results 时：你的结果文件（JSON 或 CSV）')
     ap.add_argument('--cmd', help='--backend cmd 时：每条题跑一次的命令，问句用 {q} 占位')
     ap.add_argument('--k', type=int, default=8)
-    ap.add_argument('--set', type=int, default=82, choices=[12, 62, 82, 96], dest='qset',
+    ap.add_argument('--set', type=int, default=90, choices=[12, 62, 82, 90, 96, 104], dest='qset',
                     help='问几道：12 快测 / 62 老口径（内部复测）/ 82 真题（默认，横评就是这个口径）/ 96 连 14 道假题一起问')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--print-config', action='store_true',
@@ -693,7 +698,7 @@ def main():
     corpus = load_jsonl(CORPUS)
     qs_all = load_jsonl(QUESTIONS)             # 自检始终看全 82 道，不受 --set 影响
     questions = pick_qset(qs_all, a.qset)
-    absent = load_jsonl(ABSENT) if (a.qset >= 96 and a.absent_mode != 'off') else []
+    absent = load_jsonl(ABSENT) if (a.qset >= 104 and a.absent_mode != 'off') else []
     if not a.quiet and a.qset != 78:
         print('这一轮按 --set %d 问：%d 道真题%s'
               % (a.qset, len(questions), '，外加 %d 道假题' % len(absent) if absent else ''), file=sys.stderr)

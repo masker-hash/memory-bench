@@ -2,7 +2,7 @@
 
 中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.30，发布包 0.44。
 
-A small, offline, rule-graded benchmark for **personal memory stores**: 118 fictional life entries, 82 real questions plus 14 questions whose answer is deliberately **not** in the store (abstention（拒答）), scored in 10 buckets. Questions are Chinese by design.
+A small, offline, rule-graded benchmark for **personal memory stores**: 118 fictional life entries, 90 real questions plus 14 questions whose answer is deliberately **not** in the store (abstention（拒答）), scored in 10 buckets. Questions are Chinese by design.
 
 ## What it measures
 
@@ -12,12 +12,12 @@ A small, offline, rule-graded benchmark for **personal memory stores**: 118 fict
 
 ## Quick start
 
-1. Hand `AGENT.md` to your coding agent and say: "write the bench corpus into my memory store, run all 96 questions, give me the score sheet."
+1. Hand `AGENT.md` to your coding agent and say: "write the bench corpus into my memory store, run all 104 questions, give me the score sheet."
 2. Or run it yourself:
 
 ```
-python run_bench.py --backend http --base-url http://127.0.0.1:PORT --set 82 --k 5 --absent-mode inject
-python 判分.py --answers result.jsonl --set 96 --out my_score.json
+python run_bench.py --backend http --base-url http://127.0.0.1:PORT --set 104 --k 5 --repeat 6 --absent-mode inject
+python 判分.py --answers result.jsonl --set 104 --out my_score.json
 ```
 
 `判分.py` uses the Python standard library only. No Python? Drag `result.jsonl` into `web/记忆库评测器.html` and the page computes it locally.
@@ -28,43 +28,37 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 
 | Metric | Result |
 |---|---|
-| First hit (@1) | **73.8%** (median of six runs: 72.0-74.4, 59-61 / 82) |
-| Top three (@3) | **91.5%** (75 / 82) |
-| Top five (@5) | **98.2%** (median; six runs 97.6-98.8, 80-81 / 82) |
+| First hit (@1) | **72.2%** (65 / 90) |
+| Top three (@3) | **92.2%** (83 / 90) |
+| Top five (@5) | **98.9%** (89 / 90) |
 | Abstention, hard (no entry returned) | **0 / 14** |
-| Abstention, soft signal ("probably not stored") | 8 / 14, at the cost of 4 / 82 false flags |
-| Median retrieval latency | 16.9 ms |
+| Abstention, soft signal ("probably not stored") | not reported in this round (the interface exposed no signal) |
+| Median retrieval latency | 18.5 ms (17.6-20.1 over ten fresh stores) |
 | MRR | 0.840 |
 
-Fingerprints（指纹）must match before numbers are comparable: questions `1e396f9ed8b4aa7c`, corpus `1480203349817748`, write order `638611d6`.
+Fingerprints（指纹）must match before numbers are comparable: questions `1a1074834a8b87e2` (all 104) / `4a99dcde35991b42` (the 90 real ones), corpus `1480203349817748`, write order `638611d6`.
 
-**This number moves by itself.** Same setup, fresh empty store, six runs: @1 came out 72.0, 73.2, 73.2, 74.4, 74.4, 74.4; @3 was 91.5 every time; @5 alternated 97.6 and 98.8. The shift is confined to six borderline questions (A05, CF02, H04, LD02, M01, S04); the other 76 were identical every run. The table above reports the median of six runs — read it as a range, and do not treat a two-point difference between two runs as a real difference.
+**This number now holds still.** Six consecutive runs on one store plus one run each on four freshly built empty stores: all ten came out 65 / 83 / 89 (72.2% / 92.2% / 98.9%), a spread of zero. The 2-3 point wobble reported in earlier versions came from rebuilding the store between runs and from swapping policy rows, not from query randomness.
 
 **What "clean store" means here.** These numbers come from an empty store that carries 178 tuned policy rows (threshold and ranking weights) but no alias table:
 
-| What you carry over | @1 | @3 | @5 |
-|---|---|---|---|
-| nothing (code defaults) | 70.7% (58/82) | 91.5% | 98.8% |
-| 178 tuned policy rows | 74.4% (61/82) | 91.5% | 98.8% |
-| policy + 66 alias rows | 73.2 to 74.4% | 90.2 to 91.5% | 97.6 to 98.8% |
-
-So the tuned parameters buy about 3.7 points of first-hit accuracy and nothing at top-three or top-five — and that gap sits inside the run-to-run noise. When you submit a score, say whether you carried your own policy and alias tables.
+All ten runs behind 72.2% used the same setup: 178 tuned policy rows (thresholds and ranking weights), no alias table. The three-way comparison of what you carry over was measured on the previous 82-question round and is not re-run here; when you submit a score, say whether you carried your own policy and alias tables.
 
 ## Submitted scores
 
-Five rows, all on the same 118-entry corpus and the same 82 real questions. The last three are offline baselines built into the package, used as a floor reference — not other people's submissions.
+Five rows, all on the same 118-entry corpus and the same 90 real questions. The last three are offline baselines built into the package, used as a floor reference — not other people's submissions.
 
 | Store | @1 | @3 | @5 |
 |---|---|---|---|
-| Our own store (0.30 questions) | 73.8% | 91.5% | 98.2% |
-| A foreign open-source store (code name A) | 70.7% | 95.1% | 98.8% |
-| Offline baseline: keyword (BM25) | 52.4% | 85.4% | 90.2% |
-| Offline baseline: pure vector | 48.8% | 80.5% | 86.6% |
-| Offline baseline: both fused | 54.9% | 82.9% | 89.0% |
+| Our own store (0.45 questions) | 72.2% | 92.2% | 98.9% |
+| A foreign open-source store (code name A) | 66.7% | 88.9% | 96.7% |
+| Offline baseline: keyword (BM25) | 55.6% | 85.6% | 90.0% |
+| Offline baseline: pure vector | 51.1% | 81.1% | 86.7% |
+| Offline baseline: both fused | 57.8% | 83.3% | 88.9% |
 
 ## Limits, stated up front
 
-- **96 items is too small for significance**: one item is 1.2 percentage points. We do not claim a ranking.
+- **90 items is too small for significance**: one item is 1.1 percentage points. We do not claim a ranking.
 - **One fictional corpus, Chinese only.** Swapping in your own domain does not work.
 - **Rule-based grading** (`gold` ids plus a declared `needs` set), not an LLM judge: cheap and reproducible, but it cannot reward a correct answer phrased differently.
 - **Self-authored**: the same people wrote the questions and the store under test. Nothing here is a third-party blind test.

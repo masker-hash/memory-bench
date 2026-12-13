@@ -1,4 +1,4 @@
-"""题库体检：只读，不改题。检查 82 真题 + 14 假题 + 118 条语料的内部一致性。
+"""题库体检：只读，不改题。检查 90 真题 + 14 假题 + 118 条语料的内部一致性。
 
 用法：python tools\\题库体检.py
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 V2 = ROOT / "bench" / "v2"
 BANDS = {"fact": 8, "alias": 8, "hard": 8, "superseded": 10, "pref": 8, "event": 8,
-         "time": 10, "multi": 8, "longdoc": 6, "count": 2, "expire": 2, "conflict": 4}
+         "time": 14, "multi": 12, "longdoc": 6, "count": 2, "expire": 2, "conflict": 4}
 
 ok, bad = [], []
 
@@ -31,7 +31,7 @@ def main():
     cor = load(V2 / "corpus.jsonl")
 
     print("=== 规模 ===")
-    ck(len(qs) == 82, "真题 82 道", "实际 %d" % len(qs))
+    ck(len(qs) == 90, "真题 90 道", "实际 %d" % len(qs))
     ck(len(ng) == 14, "假题 14 道", "实际 %d" % len(ng))
     ck(len(cor) == 118, "语料 118 条", "实际 %d" % len(cor))
 
@@ -69,7 +69,7 @@ def main():
         ck(bands.get(b, 0) == n, "档 %-10s %d 道" % (b, n), "实际 %d" % bands.get(b, 0))
     extra = [b for b in bands if b not in BANDS]
     ck(not extra, "没有未登记的新档位", "多出：%s" % extra)
-    ck(sum(bands.values()) == 82, "各档加起来 = 82", "实际 %d" % sum(bands.values()))
+    ck(sum(bands.values()) == 90, "各档加起来 = 90", "实际 %d" % sum(bands.values()))
 
     print("=== 问句本身 ===")
     dup = [t for t, n in Counter(q["q"].strip() for q in qs).items() if n > 1]
