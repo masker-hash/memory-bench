@@ -279,8 +279,9 @@ want = ["fact", "alias", "hard", "superseded", "scope", "pref", "event", "time",
         "multi", "longdoc", "count", "expire", "conflict"]
 missing = [b for b in want if b not in listed]
 line("体检页的档位顺序覆盖 13 档", listed == want,
-     ("页面列 %d 档；缺：%s" % (len(listed), "、".join(missing))) if missing
-     else "顺序不对：%s" % " ".join(listed))
+     ("页面列 %d 档，题库 13 档；%s" % (len(listed),
+      ("缺：%s" % "、".join(missing)) if missing else "顺序不同：%s" % " ".join(listed)))
+     if listed != want else "13 档，顺序与题库一致")
 
 # ---------- 8.3 横评页的 13 档分档表 ----------
 # 表是手写的：某档题数改了表里没改、四行合计跟汇总表的 65/55/52/48 打架、少写一档，
@@ -320,8 +321,61 @@ if not _problems and _sums != [65, 55, 52, 48]:
 line("横评页的 13 档分档表与题库一致", not _problems,
      "；".join(_problems) if _problems else "13 档、题数一致、四行合计 %d / %d / %d / %d" % tuple(_sums))
 
-# ---------- 8.3 README 写的自检项数（含这一项） ----------
-print("\n[8.4] README 里的自检项数")
+# ---------- 8.4 横评页「差在哪儿」那张表 ----------
+# 这张表是回库重查 100 道原始结果算出来的，手抄容易三处一起漂：档位顺序、每档题数、中位数。
+# 题数合计还必须等于 33（34 道近失里 1 道取不到分数）。跟 Rust 版同一套判定。
+print("\n[8.4] 横评页「差在哪儿」表")
+_tx = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
+_i = _tx.find('id="tgap"')
+_body = ""
+if _i >= 0:
+    _j = _tx.find("<tbody>", _i)
+    _k = _tx.find("</tbody>", _j if _j >= 0 else 0)
+    if _j >= 0 and _k > _j:
+        _body = _tx[_j + len("<tbody>"):_k]
+_want_names = ["要认准归属", "已被更新", "过往事件", "直接事实", "换个说法", "过期与时效",
+               "要推理", "冲突并存", "长文取细节", "跨条聚合", "时间指认", "计数与排除"]
+_want_band = ["scope", "superseded", "event", "fact", "alias", "expire",
+              "hard", "conflict", "longdoc", "multi", "time", "count"]
+_want_n = [5, 3, 1, 1, 3, 4, 4, 2, 1, 2, 4, 3]
+_want_med = [11.2, 12.5, 15.7, 19.3, 21.7, 27.8, 28.5, 32.0, 33.8, 38.0, 40.2, 40.4]
+_rows = []
+for _tr in _body.split("</tr>"):
+    _cells = [c.split("</td>")[0].strip() for c in _tr.split("<td>")[1:]]
+    if len(_cells) == 3:
+        _rows.append(_cells)
+_problems = []
+if len(_rows) != 12:
+    _problems.append("表里 %d 行，应为 12 行" % len(_rows))
+_tot = 0
+for _i2, _r in enumerate(_rows[:12]):
+    _head, _medtxt = _r[0], _r[1]
+    _name = _head.split("（")[0]
+    try:
+        _n = int(_head.split("（")[1].split("）")[0])
+    except Exception:
+        _n = -1
+    try:
+        _med = float(_medtxt.rstrip("%"))
+    except Exception:
+        _med = -1.0
+    if _name != _want_names[_i2]:
+        _problems.append("第 %d 行是「%s」，应为「%s」" % (_i2 + 1, _name, _want_names[_i2]))
+    if _n != _want_n[_i2]:
+        _problems.append("%s 档题数写 %s，实测 %s" % (_name, _n, _want_n[_i2]))
+    if _n > _ns.get(_want_band[_i2], 0):
+        _problems.append("%s 档说失手 %s 道，这档一共才 %s 道"
+                         % (_name, _n, _ns.get(_want_band[_i2], 0)))
+    if abs(_med - _want_med[_i2]) > 0.05:
+        _problems.append("%s 档中位差距写 %s%%，实测 %s%%" % (_name, _med, _want_med[_i2]))
+    _tot += max(_n, 0)
+if not _problems and _tot != 33:
+    _problems.append("12 档题数合计 %s，应为 33" % _tot)
+line("横评页的「差在哪儿」表与实测一致", not _problems,
+     "；".join(_problems) if _problems else "12 档、题数合计 33、12 个中位数逐个吻合")
+
+# ---------- 8.5 README 写的自检项数（含这一项） ----------
+print("\n[8.5] README 里的自检项数")
 _rmp = os.path.join(BASE, "README.md")
 rm = rd(_rmp) if os.path.exists(_rmp) else ""
 claimed = ok_n + 1

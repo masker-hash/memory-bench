@@ -529,7 +529,96 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         t.ck("横评页的 13 档分档表与题库一致", good, &note);
     }
 
-    // 第五十三项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
+    // 第五十三项：横评页那张「差在哪儿」的表（金标离第一名的差距）。
+    // 这张表是回库重查 100 道原始结果算出来的，手抄进页面最容易出错：档位顺序、
+    // 每档题数、中位数三个数一起漂。题数合计还必须等于 33（34 道近失里 1 道取不到分数）。
+    {
+        let page = read(&base.join("web").join("别人跑出来多少.html")).unwrap_or_default();
+        let seg = page
+            .split("id=\"tgap\"")
+            .nth(1)
+            .and_then(|s| s.split("<tbody>").nth(1))
+            .and_then(|s| s.split("</tbody>").next());
+        let mut note = String::new();
+        let good = match seg {
+            Some(body) => {
+                // 每行三格：档位名（题数）、中位差距、最接近的一道
+                let cells = |row: &str| -> Vec<String> {
+                    row.split("<td>")
+                        .skip(1)
+                        .map(|s| s.split("</td>").next().unwrap_or("").trim().to_string())
+                        .collect()
+                };
+                let rows: Vec<Vec<String>> = body.split("</tr>").map(cells).filter(|c| c.len() == 3).collect();
+                let want_names = [
+                    "要认准归属", "已被更新", "过往事件", "直接事实", "换个说法", "过期与时效",
+                    "要推理", "冲突并存", "长文取细节", "跨条聚合", "时间指认", "计数与排除",
+                ];
+                let want_n = [5i64, 3, 1, 1, 3, 4, 4, 2, 1, 2, 4, 3];
+                let want_band = [
+                    "scope", "superseded", "event", "fact", "alias", "expire",
+                    "hard", "conflict", "longdoc", "multi", "time", "count",
+                ];
+                let want_med = [11.2f64, 12.5, 15.7, 19.3, 21.7, 27.8, 28.5, 32.0, 33.8, 38.0, 40.2, 40.4];
+                let mut ok = rows.len() == want_names.len();
+                let mut sum_n = 0i64;
+                if !ok {
+                    note = format!("表里 {} 行，应该是 {} 行", rows.len(), want_names.len());
+                }
+                for (i, row) in rows.iter().enumerate() {
+                    if i >= want_names.len() {
+                        break;
+                    }
+                    let head = &row[0];
+                    let name = head.split('（').next().unwrap_or("");
+                    let n: i64 = head
+                        .split('（')
+                        .nth(1)
+                        .and_then(|s| s.split('）').next())
+                        .and_then(|s| s.parse().ok())
+                        .unwrap_or(-1);
+                    let med: f64 = row[1].trim_end_matches('%').parse().unwrap_or(-1.0);
+                    if name != want_names[i] {
+                        ok = false;
+                        note = format!("第 {} 行是「{}」，应该是「{}」", i + 1, name, want_names[i]);
+                    }
+                    if n != want_n[i] {
+                        ok = false;
+                        note = format!("{} 档题数写 {}，实测是 {}", name, n, want_n[i]);
+                    }
+                    let bank_n = bank::questions()
+                        .iter()
+                        .filter(|q| q.band == want_band[i])
+                        .count() as i64;
+                    if n > bank_n {
+                        ok = false;
+                        note = format!("{} 档说失手 {} 道，这档一共才 {} 道", name, n, bank_n);
+                    }
+                    if (med - want_med[i]).abs() > 0.05 {
+                        ok = false;
+                        note = format!("{} 档中位差距写 {}%，实测 {}%", name, med, want_med[i]);
+                    }
+                    sum_n += n.max(0);
+                }
+                if ok {
+                    if sum_n != 33 {
+                        ok = false;
+                        note = format!("12 档题数合计 {}，应该是 33（34 道近失里 1 道金标没进前五）", sum_n);
+                    } else {
+                        note = "12 档、题数合计 33、12 个中位数逐个吻合".to_string();
+                    }
+                }
+                ok
+            }
+            None => {
+                note = "这页没有「差在哪儿」那张表（id=\"tgap\"）".to_string();
+                false
+            }
+        };
+        t.ck("横评页的「差在哪儿」表与实测一致", good, &note);
+    }
+
+    // 第五十四项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
     // 认的是**包里那份** README（`_发布/README.md`），因为 Python 版自检也在同一个目录里跑，
     // 两边必须对同一个数说话。
