@@ -35,6 +35,8 @@ BENCH_TAG = "0.30"
 
 MARK_S = "<!-- 榜单:开始 -->"
 MARK_E = "<!-- 榜单:结束 -->"
+NOTE = ("第一名／前三条／前五条的分母都是 82 道真题，82 与 96 两个口径在这一列上可以直接比；"
+        "「假题给了条目」只有 96 行才有数。")
 
 
 def load_scorer():
@@ -128,7 +130,9 @@ def rows_of(dirpath, g):
     qs, _ = g.load_bank()
     real_ids = {q["id"] for q in qs}
     out, rejected = [], 0
-    for p in sorted(Path(dirpath).glob("*.json")):
+    # 支持两种摆法：一堆 json 平铺，或者每家一个子目录（子目录里放自己的 result.jsonl）
+    cands = sorted(Path(dirpath).glob("*.json")) + sorted(Path(dirpath).glob("*/*.json"))
+    for p in cands:
         if p.name.startswith("result"):
             continue
         ok, band, bad, warn = verdict(p, g)
@@ -252,8 +256,8 @@ def main():
             sys.exit(2)
         pre, rest = txt.split(MARK_S, 1)
         _, post = rest.split(MARK_E, 1)
-        block = "%s\n\n%s\n共 %d 行（自家与外部一起算，同家同口径只留最新）。\n\n%s" % (
-            MARK_S, tbl.rstrip("\n"), len(rows), MARK_E)
+        block = "%s\n\n%s\n\n共 %d 行（自家与外部一起算，同家同口径只留最新）。%s\n\n%s" % (
+            MARK_S, tbl.rstrip("\n"), len(rows), NOTE, MARK_E)
         new = pre + block + post
         README.write_text(new, encoding="utf-8")
         print("已写进 %s" % README)
