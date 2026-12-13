@@ -2,7 +2,7 @@
 
 用法：
     python tools\\发版前总检.py
-    python tools\\发版前总检.py --zip 发布\\记忆库评测题库-0.46.zip --unzip F:\\Temp\\打包根15\\记忆库评测题库-0.46
+    python tools\\发版前总检.py --zip 发布\\记忆库评测题库-0.47.zip --unzip F:\\Temp\\打包根16\\记忆库评测题库-0.47
 
 只读，不改任何文件。
 """
@@ -56,8 +56,8 @@ def loose_text(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.46.zip"))
-    ap.add_argument("--unzip", default=r"F:\Temp\打包根15\记忆库评测题库-0.46")
+    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.47.zip"))
+    ap.add_argument("--unzip", default=r"F:\Temp\打包根16\记忆库评测题库-0.47")
     a = ap.parse_args()
     zp, uz = Path(a.zip), Path(a.unzip)
     g = load_grader()
@@ -137,7 +137,7 @@ def main():
         adp = [e for e in ents if e.startswith("adapters/")]
         check(len(top) == 12 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 24,
               "24 条目（12 顶层 + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
-        check(zp.stat().st_size == 243392, "包体积", "%d 字节" % zp.stat().st_size)
+        check(zp.stat().st_size == 243815, "包体积", "%d 字节" % zp.stat().st_size)
     else:
         check(False, "包存在", str(zp))
     r = subprocess.run([sys.executable, "发布自检.py"], cwd=str(uz), capture_output=True,
