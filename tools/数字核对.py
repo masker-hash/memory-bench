@@ -74,13 +74,19 @@ def check_text_hygiene():
     """三类靠人眼记不住、必须机械抓的错（2026-12-13 加，审核报告 P0-1/P0-6 的教训）。
 
     1. 控制字符：PowerShell 写中文时会把 \\u001b / \\u000b 塞进来，肉眼看不见；
+       2026-12-13 复核时发现 `tools\0.30-开工记录.md` 里 7 处 `\\b` `\\v` `\\f` 被吃成
+       退格／竖表／转义符（"bench" 开头那个 b 变成退格符），肉眼完全看不出来，
+       所以把 `交接.md` 和 `tools\\*.md` 也一起扫。
     2. LICENSE 里的版本行：0.26 出包时漏过一次，0.30 扩题后又漏一次；
     3. 包版本：README 首行 / 发布说明 / LICENSE 三处必须和 zip 名字里的版本对上。
     """
     # 1. 控制字符
     ctl = []
-    for p in sorted(list(SRC.glob("*.md")) + list((SRC / "web").glob("*.html"))
-                    + [SRC / "LICENSE", SRC / "判分.py", SRC / "run_bench.py", SRC / "发布自检.py"]):
+    docs = (sorted(list(SRC.glob("*.md")) + list((SRC / "web").glob("*.html")))
+            + sorted((ROOT / "tools").glob("*.md"))
+            + [ROOT / "交接.md"]
+            + [SRC / "LICENSE", SRC / "判分.py", SRC / "run_bench.py", SRC / "发布自检.py"])
+    for p in docs:
         if not p.exists():
             continue
         for i, ch in enumerate(read(p)):
