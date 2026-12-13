@@ -282,8 +282,46 @@ line("体检页的档位顺序覆盖 13 档", listed == want,
      ("页面列 %d 档；缺：%s" % (len(listed), "、".join(missing))) if missing
      else "顺序不对：%s" % " ".join(listed))
 
+# ---------- 8.3 横评页的 13 档分档表 ----------
+# 表是手写的：某档题数改了表里没改、四行合计跟汇总表的 65/55/52/48 打架、少写一档，
+# 这三种都能机器判。跟 Rust 版 `mbench selfcheck` 同一套规矩。
+print("\n[8.3] 横评页 13 档分档表")
+_tx = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
+_i = _tx.find("var B13=")
+_rows = []
+if _i >= 0:
+    try:
+        _rows, _ = _json.JSONDecoder().raw_decode(_tx[_i + len("var B13="):])
+    except Exception:
+        _rows = []
+BANDS13 = ["fact", "alias", "hard", "superseded", "scope", "pref", "event", "time",
+           "multi", "longdoc", "count", "expire", "conflict"]
+_ns = {}
+for ln in open(os.path.join(BASE, "v2", "questions.jsonl"), encoding="utf-8"):
+    if ln.strip():
+        _q = _json.loads(ln)
+        _ns[_q.get("band")] = _ns.get(_q.get("band"), 0) + 1
+_problems = []
+if len(_rows) != 13:
+    _problems.append("表里 %d 档，题库 13 档" % len(_rows))
+_sums = [0, 0, 0, 0]
+for i, r in enumerate(_rows[:13]):
+    band = r[0]
+    if band != BANDS13[i]:
+        _problems.append("第 %d 行是 %s，应为 %s" % (i + 1, band, BANDS13[i]))
+    if r[2] != _ns.get(band):
+        _problems.append("%s 档题数写 %s，题库是 %s" % (band, r[2], _ns.get(band)))
+    for c in range(4):
+        if r[3 + c] < 0 or r[3 + c] > r[2]:
+            _problems.append("%s 档第 %d 列命中 %s 道，题数才 %s" % (band, c + 1, r[3 + c], r[2]))
+        _sums[c] += max(r[3 + c], 0)
+if not _problems and _sums != [65, 55, 52, 48]:
+    _problems.append("四行合计 %s，汇总表是 [65, 55, 52, 48]" % _sums)
+line("横评页的 13 档分档表与题库一致", not _problems,
+     "；".join(_problems) if _problems else "13 档、题数一致、四行合计 %d / %d / %d / %d" % tuple(_sums))
+
 # ---------- 8.3 README 写的自检项数（含这一项） ----------
-print("\n[8.3] README 里的自检项数")
+print("\n[8.4] README 里的自检项数")
 _rmp = os.path.join(BASE, "README.md")
 rm = rd(_rmp) if os.path.exists(_rmp) else ""
 claimed = ok_n + 1

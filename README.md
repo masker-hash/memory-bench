@@ -1,6 +1,6 @@
 # 记忆库评测题库（memory-bench）
 
-![包自检](https://github.com/masker-hash/memory-bench/actions/workflows/selftest.yml/badge.svg)　每次推送都会跑判分器自检、包内 51 项、页面一致性——绿的就是没坏。
+![包自检](https://github.com/masker-hash/memory-bench/actions/workflows/selftest.yml/badge.svg)　每次推送都会跑判分器自检、包内 52 项、页面一致性——绿的就是没坏。
 
 给「记忆库」打分的一套题：**100 道真题 + 14 道假题 + 118 条虚构生活语料**，七张单文件页面、一个规则判分器、一个跑分器。
 全部在本机跑，不联网、不上传任何数据。
@@ -14,7 +14,7 @@
 | 目录 | 是什么 |
 |---|---|
 | `bench/` | 题库本体：题目、语料、七张页面、判分器、跑分器 |
-| `bench/_发布/` | 可以直接发给别人的发布包（0.51，含 51 项发布自检） |
+| `bench/_发布/` | 可以直接发给别人的发布包（0.51，含 52 项发布自检） |
 | `legacy/` | 归档的旧 Python 脚本（造题、拆档、调参那批），只作考古，不参与发版 |
 | `rust/mbench/` | 维护链本体：核题、判分、生成页面、打包、体检、收分，全在这一个二进制里 |
 

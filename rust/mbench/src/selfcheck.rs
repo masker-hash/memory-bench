@@ -465,7 +465,71 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         t.ck("体检页的档位顺序覆盖 13 档", good, &note);
     }
 
-    // 第五十项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
+    // 第五十二项：横评页那张「100 道按 13 档拆开」的表，跟题库和那页的汇总表必须对得上。
+    // 表是手写的，最容易出的错是：某档题数改了表里没改、四行合计跟汇总表的 65/55/52/48 打架、
+    // 档位少写一档。这三种都能机器判，别靠人眼。
+    {
+        let page = read(&base.join("web").join("别人跑出来多少.html")).unwrap_or_default();
+        let seg = page
+            .split("var B13=")
+            .nth(1)
+            .and_then(|s| s.split("];").next())
+            .map(|s| format!("{}]", s));
+        let mut note = String::new();
+        let good = match seg.as_deref().map(|s| serde_json::from_str::<Vec<Vec<serde_json::Value>>>(s)) {
+            Some(Ok(rows)) => {
+                let want: Vec<&str> = bank::BAND_ALL.to_vec();
+                let mut sums = [0i64; 4];
+                let mut ok = true;
+                if rows.len() != want.len() {
+                    ok = false;
+                    note = format!("表里 {} 档，题库 {} 档", rows.len(), want.len());
+                }
+                for (i, r) in rows.iter().enumerate() {
+                    let band = r.first().and_then(|v| v.as_str()).unwrap_or("");
+                    let n = r.get(2).and_then(|v| v.as_i64()).unwrap_or(-1);
+                    let bank_n = bank::questions().iter().filter(|q| q.band == band).count() as i64;
+                    if want.get(i).map(|b| *b != band).unwrap_or(true) {
+                        ok = false;
+                        note = format!("第 {} 行是 {}，题库这位置是 {}", i + 1, band, want.get(i).unwrap_or(&"?"));
+                    }
+                    if n != bank_n {
+                        ok = false;
+                        note = format!("{} 档题数表里写 {}，题库是 {}", band, n, bank_n);
+                    }
+                    for c in 0..4 {
+                        let v = r.get(3 + c).and_then(|v| v.as_i64()).unwrap_or(-1);
+                        if v < 0 || v > n {
+                            ok = false;
+                            note = format!("{} 档第 {} 列命中 {} 道，题数才 {}", band, c + 1, v, n);
+                        }
+                        sums[c] += v.max(0);
+                    }
+                }
+                if ok {
+                    let want_sums = [65i64, 55, 52, 48];
+                    if sums != want_sums {
+                        ok = false;
+                        note = format!("四行合计 {:?}，汇总表是 {:?}", sums, want_sums);
+                    } else {
+                        note = format!("13 档、题数一致、四行合计 {} / {} / {} / {}", sums[0], sums[1], sums[2], sums[3]);
+                    }
+                }
+                ok
+            }
+            Some(Err(e)) => {
+                note = format!("表里的 B13 读不出来：{}", e);
+                false
+            }
+            None => {
+                note = "这页没有 13 档那张表（var B13=[…]）".to_string();
+                false
+            }
+        };
+        t.ck("横评页的 13 档分档表与题库一致", good, &note);
+    }
+
+    // 第五十三项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
     // 认的是**包里那份** README（`_发布/README.md`），因为 Python 版自检也在同一个目录里跑，
     // 两边必须对同一个数说话。
