@@ -24,6 +24,7 @@
 | `mbench score --answers 结果.json --set 100 [--out 成绩.json] [--json]` | 判分，规则与旧 `判分.py` 逐条对齐 |
 | `mbench misses --answers 结果.json [--band 档位] [--top N]` | 失手台账：第一名没中的题逐条列出，第一条返回谁、金标排第几 |
 | `mbench spec [--doc 文档] [--results 结果.json] [--gaps 分差.json]` | 施工单对账：`docs/失手规格.md` 那 33 行逐列对 `v51_100.json` 和 `v51_100_gaps.json`——题号/档位/名次/题面/分差/第一名/金标标题，对不上逐条报。**不进包**（`docs/` 不随包发），挂在 CI 上 |
+| `mbench diff --a 旧结果.json --b 新结果.json [--show N]` | 两次跑分对比：第一名救回几道、丢掉几道、净变化，逐题名次怎么挪；两份题集不一致会单独告警。改完检索先用它出账 |
 | `mbench emit-web [--out 文件] [--check]` | 生成页面里那段 `const DATA = {...}`；`--check` 只比对现有页面，不一致就报错退出 |
 | `mbench emit-list [--out 文件] [--check]` | 生成「题库清单」整页（114 道逐题列，附 gold 语料原文）；`--check` 同上 |
 | `mbench pack [--out 文件] [--check] [--raw] [--root 仓库]` | 把 `bench/_发布` 打成 zip：内容取 `git show HEAD:`、时间戳锚「最后一次动过 `_发布` 的提交」、有未提交改动就拒绝。`--check` 按**条目**（名字/CRC/大小/属性/解压字节）跟 `发布/` 里的成品比，不比整包 sha256——压缩器已从 C 版 zlib 换成 Rust 版，字节必然不同而内容一致 |

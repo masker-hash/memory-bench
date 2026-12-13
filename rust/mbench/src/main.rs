@@ -40,6 +40,7 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("score") => cmd_score(args),
         Some("misses") => mbench::misses::run(args),
         Some("spec") => mbench::spec::run(args),
+        Some("diff") => mbench::diff::run(args),
         Some("emit-web") => cmd_emit_web(args),
         Some("emit-list") => cmd_emit_list(args),
         Some("pack") => cmd_pack(args),

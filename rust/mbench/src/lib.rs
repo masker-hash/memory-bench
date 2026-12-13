@@ -2,6 +2,7 @@
 pub mod audit;
 pub mod bank;
 pub mod collect;
+pub mod diff;
 pub mod list_page;
 pub mod misses;
 pub mod nums;

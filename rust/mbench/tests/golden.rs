@@ -160,3 +160,67 @@ fn 施工单被改坏时必须报出来() {
     assert!(r.bad[0].contains("S04"), "报的应该是 S04：{}", r.bad[0]);
 }
 
+
+#[test]
+fn 两次结果对比的账能对上() {
+    // 拿真实两份：离线混合基线（55.0%）与我们真跑（65.0%）。救 17 丢 7 净 +10 必须自洽。
+    let root = exe().join("../..");
+    let a = root.join("bench/results/v51_hybrid_100.json");
+    let b = root.join("bench/results/v51_100.json");
+    for p in [&a, &b] {
+        if !p.exists() {
+            eprintln!("跳过：本机没有 {}", p.display());
+            return;
+        }
+    }
+    let read = |p: &std::path::Path| -> Vec<(String, i64)> {
+        let txt = std::fs::read_to_string(p).unwrap();
+        let v: Value = serde_json::from_str(&txt).unwrap();
+        let d = v["detail"].as_object().unwrap().values().find(|x| x.is_array()).unwrap();
+        d.as_array()
+            .unwrap()
+            .iter()
+            .map(|e| {
+                (
+                    e["id"].as_str().unwrap().to_string(),
+                    e["rank"].as_i64().unwrap_or(-1),
+                )
+            })
+            .collect()
+    };
+    let c = mbench::diff::compare(&read(&a), &read(&b));
+    assert_eq!(c.sa.n, 100);
+    assert_eq!(c.sb.n, 100);
+    assert_eq!(c.sa.h1, 55, "离线混合基线第一名应是 55");
+    assert_eq!(c.sb.h1, 65, "我们真跑第一名应是 65");
+    assert_eq!(c.saved.len(), 17, "救回 17 道");
+    assert_eq!(c.lost.len(), 7, "丢掉 7 道");
+    // 净变化必须正好等于两个第一名命中数之差，否则就是算错了
+    assert_eq!(c.sb.h1 as i64 - c.sa.h1 as i64, c.saved.len() as i64 - c.lost.len() as i64);
+    assert!(c.only_a.is_empty() && c.only_b.is_empty(), "两份应是同一批 100 题");
+}
+
+#[test]
+fn 同一份结果自比自必须全是零() {
+    let root = exe().join("../..");
+    let p = root.join("bench/results/v51_100.json");
+    if !p.exists() {
+        eprintln!("跳过：本机没有 {}", p.display());
+        return;
+    }
+    let txt = std::fs::read_to_string(&p).unwrap();
+    let v: Value = serde_json::from_str(&txt).unwrap();
+    let d = v["detail"].as_object().unwrap().values().find(|x| x.is_array()).unwrap();
+    let rs: Vec<(String, i64)> = d
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| (e["id"].as_str().unwrap().to_string(), e["rank"].as_i64().unwrap_or(-1)))
+        .collect();
+    let c = mbench::diff::compare(&rs, &rs);
+    assert!(c.saved.is_empty() && c.lost.is_empty() && c.moved.is_empty());
+    assert_eq!(c.sa.h1, c.sb.h1);
+    assert!((c.sa.mrr - c.sb.mrr).abs() < 1e-12);
+    // 哨兵值不算命中：rank 99 不许被当成「第 99 名」混进 MRR
+    assert!(c.sa.mrr <= 1.0);
+}
