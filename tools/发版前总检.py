@@ -150,7 +150,7 @@ def main():
         r2 = subprocess.run([sys.executable, str(ROOT / "tools" / "打zip.py"), "--check", "--out", str(zp)],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         repro = "逐字节一致" in (r2.stdout or "")
-        check(zp.stat().st_size == 268153 and repro,
+        check(zp.stat().st_size == 268592 and repro,
               "包体积，且这包是当前提交打出来的（打zip --check 逐字节一致）",
               "%d 字节；%s" % (zp.stat().st_size, "可复现" if repro else "对不上当前提交"))
     else:
