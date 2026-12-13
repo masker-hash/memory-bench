@@ -68,10 +68,11 @@ fn run(args: &[String]) -> Result<i32, String> {
             let r = mbench::claims::run(args)?;
             Ok(r)
         }
+        Some("unique") => mbench::unique::run(args),
         Some("fp") => cmd_fp(),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
-            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] [--check] | emit-list [--out 文件] [--check] | pack [--out 文件] [--check] [--raw] | misses --answers <文件> [--band 档位] | claims [--md [--check]]");
+            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] [--check] | emit-list [--out 文件] [--check] | pack [--out 文件] [--check] [--raw] | misses --answers <文件> [--band 档位] | claims [--md [--check]] | unique [--answers 结果.json] [--min 3] [--max 6]");
             Ok(0)
         }
     }

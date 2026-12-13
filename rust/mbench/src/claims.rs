@@ -203,6 +203,30 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 Ok(format!("复算「{}」档 {:.0}/{:.0}", band, h, t))
             }
         }
+        "unique" => {
+            // 字面唯一性：独占片段越多，题越像送分。这里只认 unique 自己算的那套数。
+            let p = root.join(src);
+            let got = crate::unique::metrics(p.to_str().ok_or("路径不是 UTF-8")?)?;
+            let obj = m.as_object().ok_or("unique 类要给 metrics 对象")?;
+            let mut said = Vec::new();
+            for (k, want) in obj {
+                let w = want.as_f64().ok_or_else(|| format!("{} 不是数字", k))?;
+                match got.get(k) {
+                    Some(g) => {
+                        let tol = if k == "rest_at1" { 0.06 } else { 0.01 };
+                        if (w - g).abs() > tol {
+                            return Err(format!("{} 写 {:.1}，复算 {:.1}", k, w, g));
+                        }
+                        said.push(format!("{} {:.1}", k, g));
+                    }
+                    None => return Err(format!("不认识的指标 {}（只认 any/any_hit/strict/strict_hit/rest_n/rest_at1）", k)),
+                }
+            }
+            if said.is_empty() {
+                return Err("unique 类要给至少一个指标".into());
+            }
+            Ok(format!("复算 {}", said.join(" / ")))
+        }
         "det" => {
             let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
             let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;

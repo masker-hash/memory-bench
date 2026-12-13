@@ -217,6 +217,35 @@
    },
    "scope": "0.51 现役题面 + 118 条语料",
    "status": "active"
+  },
+  {
+   "id": "C-018",
+   "say": "12 道题的问句含 ≥4 字全库唯一片段，这 12 道 @1 全中；剔掉它们其余 88 道 @1 60.2%",
+   "kind": "unique",
+   "source": "bench/results/v51_100.json",
+   "metrics": {
+    "strict": 12,
+    "strict_hit": 12,
+    "rest_n": 88,
+    "rest_at1": 60.2
+   },
+   "scope": "0.51 题面 + 118 条语料；「唯一」指该片段在语料里只出现在金标条目里",
+   "status": "active"
+  },
+  {
+   "id": "C-019",
+   "say": "放宽到 3 字：24 道有独占片段，命中 22 道（91.7%），其余 76 道 @1 56.6%",
+   "kind": "unique",
+   "source": "bench/results/v51_100.json",
+   "metrics": {
+    "any": 24,
+    "any_hit": 22,
+    "any_rate": 91.7,
+    "rest3_n": 76,
+    "rest3_at1": 56.6
+   },
+   "scope": "3 字口径噪声多（跨词片段），只用来看方向",
+   "status": "active"
   }
  ]
 }

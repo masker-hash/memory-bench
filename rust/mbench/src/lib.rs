@@ -13,6 +13,7 @@ pub mod preflight;
 pub mod score;
 pub mod selfcheck;
 pub mod spec;
+pub mod unique;
 
 
 
