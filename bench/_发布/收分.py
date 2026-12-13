@@ -44,10 +44,10 @@ def _find_src():
 SRC = _find_src()
 README = SRC / "README.md"
 
-FP_104 = "9fd8c72cb542dd2b"
-FP_90 = "f408025d51db95a3"
+FP_114 = "f432fa08196fdd3e"
+FP_100 = "08848daf322c07a6"
 ORDER_FP = "638611d6"
-BENCH_TAG = "0.50"
+BENCH_TAG = "0.51"
 
 MARK_S = "<!-- 榜单:开始 -->"
 MARK_E = "<!-- 榜单:结束 -->"
@@ -112,10 +112,10 @@ def verdict(path, g):
         bad.append("版本是 %s，只收 %s 这一批" % (d["bench"], BENCH_TAG))
 
     qs, ng = g.load_bank()
-    fp_now = g.fingerprint(qs, ng)
     fp = d["fingerprint"]
-    if fp not in (FP_90, FP_104):
-        bad.append("指纹 %s 不是 0.50 这两个之一（90 的 %s、104 的 %s），八成是旧口径" % (fp, FP_90, FP_104))
+    fp_now = g.fingerprint(qs, ng if fp == FP_114 else [])
+    if fp not in (FP_100, FP_114):
+        bad.append("指纹 %s 不是现役两个之一（100 的 %s、114 的 %s），八成是旧口径" % (fp, FP_100, FP_114))
     elif fp != fp_now:
         bad.append("指纹 %s 与判分器现算的 %s 对不上——要么题被改过，要么成绩单被手改" % (fp, fp_now))
 
@@ -156,12 +156,12 @@ def verdict(path, g):
         bad.append("result.jsonl 读不了：%s" % e)
         return (not bad), band_name, bad, warn
 
-    r = g.grade(qs, ng, ans, 104 if absent_total == 14 else 90)
+    r = g.grade(qs, ng, ans, 114 if absent_total == 14 else 100)
     for key in ("at1", "at3", "hit", "n", "absent_answered", "absent_total"):
         if round(float(d.get(key) or 0), 1) != round(float(r.get(key) or 0), 1):
             bad.append("重判不一致：%s 报 %s，重判 %s" % (key, d.get(key), r.get(key)))
     if d.get("bands") != r.get("bands"):
-        bad.append("十档成绩与重判不一致（可能只报了总分，或分档被手改）")
+        bad.append("十三档成绩与重判不一致（可能只报了总分，或分档被手改）")
     if d.get("ranks") != r.get("ranks"):
         bad.append("逐题排名与重判不一致（ranks 对不上）")
 
