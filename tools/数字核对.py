@@ -81,25 +81,35 @@ def grab_ms(text, label):
 
 
 def check_scores(path):
-    if not path.is_file():
-        print("  [跳过] 成绩：没找到 %s（结果文件不进仓库，换台机器就没了）" % path.name)
-        return
-    s = json.loads(path.read_text(encoding="utf-8"))
-    try:
-        h = s["summary"]["http"]
-    except Exception:
-        print("  [跳过] 成绩：%s 里没有 summary.http" % path.name)
-        return
-    real = {
-        "@1": round(h["rate@1"] * 100, 1),
-        "@3": round(h["rate@3"] * 100, 1),
-        "@5": round(h["rate@5"] * 100, 1),
-    }
-    p50 = None
-    for k in ("p50_ms", "p50", "median_ms"):
-        if k in h:
-            p50 = round(float(h[k]), 1)
-            break
+    """优先拿原始结果文件的 summary.http；文件不在（换台机器、没跑过）就用仓库里的基准数字。
+    基准数字是那一次跑完固化下来的，`tools\\基准数字.json` 里写明了条件和出处。"""
+    if path.is_file():
+        s = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            h = s["summary"]["http"]
+            real = {
+                "@1": round(h["rate@1"] * 100, 1),
+                "@3": round(h["rate@3"] * 100, 1),
+                "@5": round(h["rate@5"] * 100, 1),
+            }
+            p50 = None
+            for k in ("p50_ms", "p50", "median_ms"):
+                if k in h:
+                    p50 = round(float(h[k]), 1)
+                    break
+            src = "原始结果 %s" % path.name
+        except Exception:
+            print("  [跳过] 成绩：%s 里没有 summary.http" % path.name)
+            return
+    else:
+        base_p = ROOT / "tools" / "基准数字.json"
+        if not base_p.is_file():
+            print("  [跳过] 成绩：既没有结果文件，也没有 tools\\基准数字.json")
+            return
+        b = json.loads(base_p.read_text(encoding="utf-8"))
+        real = {"@1": float(b["at1"]), "@3": float(b["at3"]), "@5": float(b["at5"])}
+        p50 = float(b.get("p50_ms")) if b.get("p50_ms") is not None else None
+        src = "仓库基准数字（%s，%s）" % (b.get("bench"), b.get("date"))
     txt = read(SRC / "README.md")
     said = {"@1": grab(txt, "第一名命中（@1）"), "@3": grab(txt, "前三条（@3）"),
             "@5": grab(txt, "前五条（@5）")}
@@ -121,9 +131,9 @@ def check_scores(path):
             bad.append("README 成绩块漂移：" + d)
         print("  [差] 成绩：%d 处对不上" % len(drift))
     else:
-        print("  [OK]   成绩：@1 %.1f%% / @3 %.1f%% / @5 %.1f%%%s 与实测一致"
+        print("  [OK]   成绩：@1 %.1f%% / @3 %.1f%% / @5 %.1f%%%s 与%s一致"
               % (real["@1"], real["@3"], real["@5"],
-                 ("，中位 %.1f 毫秒" % p50) if p50 is not None else ""))
+                 ("，中位 %.1f 毫秒" % p50) if p50 is not None else "", src))
         ok.append("成绩")
 
 

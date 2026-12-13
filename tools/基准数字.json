@@ -1,0 +1,22 @@
+{
+ "bench": "0.30",
+ "source": "bench/results/v30_k5_fresh_82.json",
+ "date": "2026-12-12",
+ "conditions": "干净空库（只写 118 条测试语料）+ 真 onnx 向量（bge-small-zh-v1.5-int8）+ 178 行调过的 policy；--set 82 --k 5",
+ "at1": 74.4,
+ "at3": 91.5,
+ "at5": 98.8,
+ "mrr": 0.84,
+ "p50_ms": 16.9,
+ "n": 82,
+ "absent_answered": 0,
+ "absent_total": 14,
+ "fingerprints": {
+  "96": "6d0223bcbb976c93",
+  "82": "1e396f9ed8b4aa7c",
+  "62": "3013026d453ff212",
+  "corpus": "1480203349817748",
+  "order": "638611d6"
+ },
+ "why": "结果文件按 .gitignore 不进仓库，换台机器就没有可核的原始数据。这份是那一次的对外数字，给 tools/数字核对.py 当兜底基准用；有原始结果文件时以原始文件为准。"
+}
