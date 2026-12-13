@@ -388,26 +388,32 @@ def _pick_results(obj):
     return []
 
 
-def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, absent_mode='search'):
+def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, absent_mode='search',
+                 mapping=None):
     base = base.rstrip('/')
-    mapping = {}
     t0 = time.time()
-    for i, d in enumerate(corpus, 1):
-        body = {'title': d['title'], 'content': d['content'],
-                'kind': d.get('kind', 'fact'), 'scope': 'bench',
-                'tags': ['bench-%s' % d['id']]}
-        try:
-            r = http_json(base + '/v1/memories', body, token)
-        except SystemExit:
-            raise SystemExit('写入语料 %s 时失败（见上面那条）。换个空库再试，别往生产库灌测试数据。' % d['id'])
-        mid = _pick_id(r)
-        if not mid:
-            raise SystemExit('写入 %s 后没拿到 id，返回是：%s' % (d['id'], json.dumps(r, ensure_ascii=False)[:200]))
-        mapping[d['id']] = mid
-        if not quiet and i % 20 == 0:
-            print('  已写入 %d/%d' % (i, len(corpus)), file=sys.stderr)
-    if not quiet:
-        print('  写入完成，用时 %.1fs' % (time.time() - t0), file=sys.stderr)
+    if mapping is None:
+        mapping = {}
+        for i, d in enumerate(corpus, 1):
+            body = {'title': d['title'], 'content': d['content'],
+                    'kind': d.get('kind', 'fact'), 'scope': 'bench',
+                    'tags': ['bench-%s' % d['id']]}
+            try:
+                r = http_json(base + '/v1/memories', body, token)
+            except SystemExit:
+                raise SystemExit('写入语料 %s 时失败（见上面那条）。换个空库再试，别往生产库灌测试数据。' % d['id'])
+            mid = _pick_id(r)
+            if not mid:
+                raise SystemExit('写入 %s 后没拿到 id，返回是：%s' % (d['id'], json.dumps(r, ensure_ascii=False)[:200]))
+            mapping[d['id']] = mid
+            if not quiet and i % 20 == 0:
+                print('  已写入 %d/%d' % (i, len(corpus)), file=sys.stderr)
+        if not quiet:
+            print('  写入完成，用时 %.1fs' % (time.time() - t0), file=sys.stderr)
+    else:
+        # --repeat 时：只写一遍，之后每遍只问。重复写入会把语料灌成 N 份，分数就不真了。
+        if not quiet:
+            print('  语料已写过一遍（干跑），这一遍只问不写', file=sys.stderr)
 
     def _get_ids(r):
         """取 id 列表，另外捞一条「库自己承不承认没有」：第一条带 lvl=2，或整体 confident=false。
@@ -512,7 +518,83 @@ def http_backend(base, token, corpus, questions, k, quiet=False, absent=None, ab
         ids = [back.get(x, x) for x in ids][:k]
         rows.append({'id': q['id'], 'band': 'absent', 'q': q['q'], 'mode': 'search',
                      'rank': 99, 'top': ids[:5], 'gold': [], 'lvl': lvl})
-    return rows, lat
+    return rows, lat, mapping
+
+
+# ---------------------------------------------------------------- 跑几遍，取中位
+def merge_runs(all_res, all_detail, repeat):
+    """把 N 遍的结果合成一份「中位 + 区间」。
+
+    为什么必须这么做：同一配置连跑六次，第一名命中在 72.0–74.4 之间晃 2.4 点，
+    抖动全在六道边界题上（A05、CF02、H04、LD02、M01、S04）。报最好那一次等于挑数，
+    因为读者无从知道下一次会掉到哪。中位数与区间一起报，才是这套题能对外的口径。
+    """
+    keys = ('rate@1', 'rate@3', 'rate@5', 'mrr@5', 'p50ms')
+    med = {}
+    for name in list(all_res[0].keys()):
+        runs = [r[name] for r in all_res]
+        m = {'range': {}}
+
+        def pick(vs):
+            s = sorted(vs)
+            n = len(s)
+            return s[n // 2] if n % 2 else round((s[n // 2 - 1] + s[n // 2]) / 2.0, 3)
+        for k in keys:
+            if k not in runs[0]:
+                continue
+            vals = [x[k] for x in runs]
+            m[k] = pick(vals)
+            m['range'][k] = [min(vals), max(vals)]
+        # 命中数也留中位，报告里两个数对得上
+        for k in ('hit@1', 'hit@3', 'hit@5', 'n', 'hit@1_absent', 'n_absent', 'reject', 'soft'):
+            if k in runs[0]:
+                vals = [x[k] for x in runs]
+                m[k] = sorted(vals)[len(vals) // 2]
+        # 分档与假题这两块也要合成，否则汇总表取「最差档」时会拿不到 bands
+        m['bands'] = {}
+        for b in (runs[0].get('bands') or {}):
+            vals1 = [r['bands'][b]['rate1'] for r in runs if b in r.get('bands', {})]
+            m['bands'][b] = {'n': runs[0]['bands'][b]['n'],
+                             'rate1': pick(vals1) if vals1 else runs[0]['bands'][b]['rate1'],
+                             'hit1': sorted([r['bands'][b]['hit1'] for r in runs if b in r.get('bands', {})])[len(runs) // 2],
+                             'hit3': sorted([r['bands'][b]['hit3'] for r in runs if b in r.get('bands', {})])[len(runs) // 2]}
+        if 'absent' in runs[0]:
+            m['absent'] = dict(runs[0]['absent'])
+            m['absent']['rejected'] = sorted([r['absent']['rejected'] for r in runs])[len(runs) // 2]
+            m['absent']['low'] = sorted([r['absent']['low'] for r in runs])[len(runs) // 2]
+        m['p50ms'] = m.pop('p50ms', None)
+        m['p50_ms'] = sorted([r['p50_ms'] for r in runs if r.get('p50_ms')])[len(runs) // 2] if runs[0].get('p50_ms') else None
+        m['repeat'] = repeat
+        med[name] = m
+    # 逐题名次取中位：边界题会显示它真实的稳定位置
+    detail = {}
+    for name in all_detail[0].keys():
+        rows = []
+        for i in range(len(all_detail[0][name])):
+            ranks = [d[name][i]['rank'] for d in all_detail]
+            s = sorted(ranks)
+            rk = s[len(s) // 2] if len(s) % 2 else int(round((s[len(s) // 2 - 1] + s[len(s) // 2]) / 2.0 + 1e-9))
+            row = dict(all_detail[0][name][i])
+            row['rank'] = rk
+            row['rank_runs'] = ranks
+            rows.append(row)
+        detail[name] = rows
+    return med, detail
+
+
+def fmt_repeat(res):
+    """一行说清：每一遍各是多少、中位是多少、区间多宽。"""
+    lines = []
+    for name, r in res.items():
+        if r.get('repeat', 1) < 2:
+            continue
+        for k, lab in (('rate@1', '第一名'), ('rate@3', '前三条'), ('rate@5', '前五条')):
+            if k not in r:
+                continue
+            rg = (r.get('range') or {}).get(k) or [r[k], r[k]]
+            lines.append('%s %s：中位 %.1f%%（区间 %.1f–%.1f，%d 遍）' % (
+                name, lab, r[k] * 100, rg[0] * 100, rg[1] * 100, r['repeat']))
+    return '\n'.join(lines)
 
 
 # ---------------------------------------------------------------- 不带服务器也能打分
@@ -687,6 +769,10 @@ def main():
     ap.add_argument('--out', default=os.path.join(HERE, 'results', 'bench.json'))
     ap.add_argument('--absent-mode', default='off', choices=['off', 'search', 'inject'],
                     help='假题那 14 道怎么问：off=不测（接口测不了这一维，默认）/ search=只记给没给条目 / inject=问 /v1/inject，它自己说没有才算拒答')
+    ap.add_argument('--repeat', type=int, default=1, metavar='N',
+                    help='同一批题在同一个库里重问 N 遍，取中位并给区间（对外报分建议 5）。'
+                         '写库只写一遍，后面几遍只问。注意：这只量「查询侧」的抖动；'
+                         '要是想量「重新建库」的抖动，得每遍都清库重写（自家用 tools\\调参台.py）。')
     ap.add_argument('--quiet', action='store_true')
     a = ap.parse_args()
 
@@ -751,29 +837,49 @@ def main():
         backends['hybrid'] = mk_hybrid
 
     results, detail = {}, {}
-    for name, fn in backends.items():
-        rows, lat = evaluate(fn, corpus, questions, k=a.k)
-        results[name] = summarize(rows, lat)
-        detail[name] = rows
+    all_res, all_detail = [], []
+    repeat = max(1, a.repeat)
+    if a.backend == 'results' and not a.results:
+        raise SystemExit('--backend results 要配 --results 文件路径（JSON 或 CSV）。')
+    if a.backend == 'cmd' and not a.cmd:
+        raise SystemExit('--backend cmd 要配 --cmd "你的命令 {q}"。')
+    http_map = None
+    for turn in range(repeat):
+        if repeat > 1 and not a.quiet:
+            print('\n===== 第 %d / %d 遍 =====' % (turn + 1, repeat), file=sys.stderr)
+        one_res, one_detail = {}, {}
+        for name, fn in backends.items():
+            rows, lat = evaluate(fn, corpus, questions, k=a.k)
+            one_res[name] = summarize(rows, lat)
+            one_detail[name] = rows
+        if a.backend == 'http':
+            rows, lat, http_map = http_backend(a.base_url, a.token, corpus, questions, a.k,
+                                               a.quiet, absent, a.absent_mode, mapping=http_map)
+            one_res['http'] = summarize(rows, lat, a.absent_mode)
+            one_detail['http'] = rows
+        if a.backend == 'results':
+            rows, lat = external_backend(load_results(a.results), questions, a.k)
+            one_res['yours'] = summarize(rows, lat)
+            one_detail['yours'] = rows
+        if a.backend == 'cmd':
+            rows, lat = cmd_backend(a.cmd, questions, a.k)
+            one_res['yours'] = summarize(rows, lat)
+            one_detail['yours'] = rows
+        all_res.append(one_res)
+        all_detail.append(one_detail)
 
-    if a.backend == 'http':
-        rows, lat = http_backend(a.base_url, a.token, corpus, questions, a.k, a.quiet, absent, a.absent_mode)
-        results['http'] = summarize(rows, lat, a.absent_mode)
-        detail['http'] = rows
-
-    if a.backend == 'results':
-        if not a.results:
-            raise SystemExit('--backend results 要配 --results 文件路径（JSON 或 CSV）。')
-        rows, lat = external_backend(load_results(a.results), questions, a.k)
-        results['yours'] = summarize(rows, lat)
-        detail['yours'] = rows
-
-    if a.backend == 'cmd':
-        if not a.cmd:
-            raise SystemExit('--backend cmd 要配 --cmd "你的命令 {q}"。')
-        rows, lat = cmd_backend(a.cmd, questions, a.k)
-        results['yours'] = summarize(rows, lat)
-        detail['yours'] = rows
+    if repeat > 1:
+        results, detail = merge_runs(all_res, all_detail, repeat)
+        noise = fmt_repeat(results)
+        if noise:
+            print('\n重复 %d 遍（取中位，别看最好那次）：' % repeat)
+            print(noise)
+        if not a.quiet:
+            print('\n[口径] 报分请写「中位 + 区间」，并注明是哪种重复：库内重问，还是每遍重建库。'
+                  '实测：同一个库内重问三遍，分一模一样（查询是确定的）；'
+                  '换一次新建的空库重跑才会动 2–3 点。两件事别混着说。', file=sys.stderr)
+    else:
+        results, detail = all_res[0], all_detail[0]
 
     print(fmt_table(results))
     print()
@@ -808,3 +914,4 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
+
