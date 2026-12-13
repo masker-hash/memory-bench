@@ -1,26 +1,31 @@
 # -*- coding: utf-8 -*-
-"""收分：把别人交上来的一份成绩核对完，再排成一张能比的表。
+"""收分：把别人交上来的一份成绩核完，再排成一张能比的表。
 
 用法：
-    python tools/收分.py 验 提交目录/            # 逐个核，打印「上表 / 退回 + 原因」
+    python tools/收分.py 验 提交目录/            # 逐份核，打印「上表 / 退回 + 原因」
     python tools/收分.py 表 提交目录/            # 打印 markdown 表
     python tools/收分.py 表 提交目录/ --写        # 直接写进 README 里的标记块
 
 提交目录里一份成绩要包含：
     我的成绩.json      # 判分.py --out 生成，不许手改
-    result.jsonl       # 可选；有就重判一遍比对
-    result_corpus_fp.txt 可省；语料指纹直接写在 json 的 corpus_fingerprint 里更好
+    result.jsonl       # 必需；没有就只剩字段可核，退回
 
-核四件事（和 提交成绩.md 第四节一一对应）：
-    1. 版本对：bench 是 0.30
-    2. 指纹对：题库指纹必须是 96 的 6d0223bcbb976c93 或 82 的 1e396f9ed8b4aa7c
-    3. 口径清：qset=82 且 absent_total=14 → 96 表；absent_total=0 → 82 表；62/12 一律退回
-    4. 重判一致：有 result.jsonl 就拿判分器重判，at1/at3/absent 必须一模一样
+核这些（和 提交成绩.md 第四节一一对应）：
+    0. 判分器自检九项全过（证明判分器没被改）
+    1. 版本对：bench 是 0.48 这一批
+    2. 指纹对：成绩单写的、判分器现算的，都必须是当前两个之一（90 的 4a99… / 104 的 1a10…）
+    3. 口径清：qset=90；absent_total=14 → 104 表，=0 → 90 表；62 / 12 / 82 / 96 一律退回
+    4. 环境清：嵌入不是退化档；写入顺序指纹是 638611d6
+    5. 重判一致：拿 result.jsonl 重判，at1 / at3 / hit / absent / 十档 / 逐题排名一模一样
+    6. 抽 5 道：逐题排名与重判对得上，且第一名那条确实是标准答案里的一条
 """
 
 import argparse
+import contextlib
 import importlib.util
+import io as _io
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -30,16 +35,14 @@ SRC = REPO / "bench" / "_发布"
 README = SRC / "README.md"
 
 FP_104 = "1a1074834a8b87e2"
-FP_96 = "6d0223bcbb976c93"
 FP_90 = "4a99dcde35991b42"
-FP_82 = "1e396f9ed8b4aa7c"
-BENCH_TAG = "0.30"
+ORDER_FP = "638611d6"
+BENCH_TAG = "0.48"
 
 MARK_S = "<!-- 榜单:开始 -->"
 MARK_E = "<!-- 榜单:结束 -->"
-NOTE = ("第一名／前三条／前五条的分母都是 90 道真题（0.45 起）；82 / 96 是摘掉新补的 8 道后的老口径，"
-        "交数时写清自己跑的是哪一档，别把 90 和 82 并排当一张榜看；"
-        "「假题给了条目」只有 104 行才有数。标着「离线基线」的三行是包内自带的参照尺"
+NOTE = ("第一名／前三条／前五条的分母都是 90 道真题（0.45 起）；82 / 96 / 62 / 12 是老口径，"
+        "只在命令行复测，不上表；「假题给了条目」只有 104 行才有数。标着「离线基线」的三行是包内自带的参照尺"
         "（关键词／纯向量／两路融合，不调模型、不联网），用来看分数的下限，不是别人的提交。")
 
 
@@ -71,12 +74,25 @@ def at5_of(d, real_ids):
 def verdict(path, g):
     """核一份。返回 (ok, 口径, 原因列表, 警告列表)。"""
     bad, warn = [], []
+
+    # 0) 判分器自检：先证明尺子没被改，再谈分数
     try:
-        d = json.loads(path.read_text(encoding="utf-8"))
+        buf = _io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = g.selftest()
+    except Exception as e:
+        return False, None, ["判分器自检跑不起来：%s" % e], []
+    if rc != 0:
+        print("判分器自检没全过：\n" + buf.getvalue())
+    if rc != 0:
+        return False, None, ["判分器自检没全过，这份分先不核"], []
+
+    try:
+        d = json.loads(path.read_text(encoding="utf-8-sig"))
     except Exception as e:
         return False, None, ["读不了这份 JSON：%s" % e], []
 
-    for k in ("bench", "fingerprint", "qset", "at1", "at3", "n", "bands", "ranks"):
+    for k in ("bench", "fingerprint", "qset", "at1", "at3", "hit", "n", "bands", "ranks", "rows"):
         if k not in d:
             bad.append("缺字段 %s" % k)
     if bad:
@@ -85,47 +101,78 @@ def verdict(path, g):
     if BENCH_TAG not in str(d["bench"]):
         bad.append("版本是 %s，只收 %s 这一批" % (d["bench"], BENCH_TAG))
 
+    qs, ng = g.load_bank()
+    fp_now = g.fingerprint(qs, ng)
     fp = d["fingerprint"]
-    if fp not in (FP_104, FP_90, FP_96, FP_82):
-        bad.append("题库指纹 %s 对不上（要 90 的 %s、104 的 %s；老口径 96 / 82 也认）" % (fp, FP_90, FP_104))
+    if fp not in (FP_90, FP_104):
+        bad.append("指纹 %s 不是 0.48 这两个之一（90 的 %s、104 的 %s），八成是旧口径" % (fp, FP_90, FP_104))
+    elif fp != fp_now:
+        bad.append("指纹 %s 与判分器现算的 %s 对不上——要么题被改过，要么成绩单被手改" % (fp, fp_now))
 
     absent_total = d.get("absent_total") or 0
-    if d["qset"] != 82:
-        bad.append("qset 是 %s，只收 82（96 那道口径也是 82 道真题 + 14 假题）" % d["qset"])
-    band_name = "96 道（真题 82 + 假题 14）" if absent_total == 14 else "82 道（只真题）"
+    if d["qset"] != 90:
+        bad.append("qset 是 %s，只收 90（104 口径也是 90 道真题）" % d["qset"])
     if absent_total not in (0, 14):
         bad.append("absent_total 是 %s，既不是 0 也不是 14，口径不明" % absent_total)
+    band_name = "104 道（真题 90 + 假题 14）" if absent_total == 14 else "90 道（只真题）"
+    if d["n"] != 90:
+        bad.append("n 是 %s，90 道口径必须是 90" % d["n"])
 
-    # 62 / 12 这两套在提交里根本不该出现：指纹和题量都拦得住，这里再明说一次
-    if d["n"] not in (82, 62, 12):
-        warn.append("n 是 %s，看着不像 82 道口径" % d["n"])
-
-    if not d.get("policy"):
-        warn.append("没写策略口径（默认策略／调过策略），表里会显示「未写」")
-    if not d.get("backend"):
-        warn.append("没写 backend 代号，表里会用文件名顶上")
-
-    # 退化嵌入的成绩一律不收：这一步在提交端最容易翻车，且分数会掉到 40% 上下
     env = d.get("env") or {}
     q = str(env.get("embed_quality") or "").lower()
     if "degraded" in q:
         bad.append("嵌入是退化档（%s），这份分数不成立" % env.get("embed_quality"))
     elif not q:
         warn.append("结果里没有 embed_quality，核不了是真向量还是退化哈希")
+    if env.get("corpus_fp") and env.get("corpus_fp") != ORDER_FP:
+        bad.append("写入顺序指纹是 %s，不是本批的 %s" % (env.get("corpus_fp"), ORDER_FP))
+    elif not env.get("corpus_fp"):
+        warn.append("没带写入顺序指纹（env.corpus_fp），查不了顺序对分数的影响")
 
-    # 有 result.jsonl 就重判，核「你说的」和「判出来的」是不是一回事
+    if not d.get("policy"):
+        warn.append("没写策略口径（默认策略／调过策略），表里会显示「未写」")
+    if not d.get("backend"):
+        warn.append("没写 backend 代号，表里会用文件名顶上")
+
+    # 5) 重判：拿 result.jsonl 逐题再算一遍
     rj = path.with_name("result.jsonl")
-    if rj.is_file():
-        qs, ng = g.load_bank()
+    if not rj.is_file():
+        bad.append("没有 result.jsonl —— 字段核得再对，也没有逐题证据，退回")
+        return (not bad), band_name, bad, warn
+
+    try:
         ans = g.load_answers(rj)
-        r = g.grade(qs, ng, ans, 96 if absent_total == 14 else 82)
-        for key, mine in (("at1", r["at1"]), ("at3", r["at3"]),
-                          ("absent_answered", r["absent_answered"]),
-                          ("absent_total", r["absent_total"])):
-            if round(float(d.get(key) or 0), 1) != round(float(mine or 0), 1):
-                bad.append("重判不一致：%s 报 %s，重判 %s" % (key, d.get(key), mine))
-    else:
-        warn.append("没找到同目录的 result.jsonl，这一份只能核字段，核不了逐题")
+    except Exception as e:
+        bad.append("result.jsonl 读不了：%s" % e)
+        return (not bad), band_name, bad, warn
+
+    r = g.grade(qs, ng, ans, 104 if absent_total == 14 else 90)
+    for key in ("at1", "at3", "hit", "n", "absent_answered", "absent_total"):
+        if round(float(d.get(key) or 0), 1) != round(float(r.get(key) or 0), 1):
+            bad.append("重判不一致：%s 报 %s，重判 %s" % (key, d.get(key), r.get(key)))
+    if d.get("bands") != r.get("bands"):
+        bad.append("十档成绩与重判不一致（可能只报了总分，或分档被手改）")
+    if d.get("ranks") != r.get("ranks"):
+        bad.append("逐题排名与重判不一致（ranks 对不上）")
+
+    # 6) 抽 5 道：排名对得上，且第一名确实是标准答案里的一条
+    rows_sub = d.get("rows") or []
+    rows_now = r.get("rows") or []
+    by_id = {x.get("id"): x for x in rows_now if isinstance(x, dict)}
+    real_rows = [x for x in rows_sub if isinstance(x, dict) and x.get("id") in by_id]
+    random.seed(0)
+    picks = random.sample(real_rows, min(5, len(real_rows)))
+    for x in picks:
+        i = x.get("id")
+        mine = by_id.get(i, {})
+        if x.get("rank") != mine.get("rank"):
+            bad.append("抽题 %s：报第 %s 名，重判第 %s 名" % (i, x.get("rank"), mine.get("rank")))
+            continue
+        if x.get("rank") == 1:
+            gold = mine.get("gold") or []
+            top = mine.get("top") or []
+            if gold and (not top or top[0] not in gold):
+                bad.append("抽题 %s：排第 1 的那条不在标准答案里" % i)
 
     return (not bad), band_name, bad, warn
 
@@ -142,7 +189,7 @@ def rows_of(dirpath, g):
         ok, band, bad, warn = verdict(p, g)
         name = Path(str(p)).stem
         try:
-            d = json.loads(p.read_text(encoding="utf-8"))
+            d = json.loads(p.read_text(encoding="utf-8-sig"))
         except Exception:
             d = {}
         label = d.get("backend") or name
@@ -156,7 +203,6 @@ def rows_of(dirpath, g):
             continue
         a5, n5 = at5_of(d, real_ids)
 
-        # 语料与顺序指纹不必手填：语料是包内固定的，顺序指纹 run_bench 已写进 result.jsonl 的 env 里
         filled = []
         if not d.get("corpus_fingerprint"):
             d["corpus_fingerprint"] = g.corpus_fingerprint()
@@ -183,7 +229,6 @@ def rows_of(dirpath, g):
             print("    + " + f)
         for w in warn:
             print("    ! " + w)
-    # 同一家、同口径、同策略交多次，只留最新一份
     newest = {}
     for r in out:
         k = (r["库"], r["口径"], r["策略"])
@@ -243,7 +288,7 @@ def main():
         for r in rows:
             for b in (r["bands"] or {}):
                 if b not in order:
-                    order.append(b)          # 0.30 新增的 count / expire 不在老顺序表里
+                    order.append(b)
         bt, weak = bands_table(rows, order)
         print("\n十二档（分子=第一名命中，分母=该档题数）：\n")
         print(bt)
