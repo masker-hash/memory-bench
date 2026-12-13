@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "如果你在论文、报告或评测文章里用到这套题，按下面的格式引用；版本号请写你实际用的那一版。"
+title: "记忆库评测题库（memory-bench）"
+version: "0.48"
+date-released: 2026-12-13
+authors:
+  - alias: masker-hash
+repository-code: "https://github.com/masker-hash/memory-bench"
+url: "https://masker-hash.github.io/memory-bench/"
+license: MIT
+license-url: "https://github.com/masker-hash/memory-bench/blob/main/bench/_发布/LICENSE"
+abstract: >-
+  一套中文记忆库评测题库：118 条虚构生活记忆当语料，90 道真题 + 14 道假题，
+  按十档子项各自给分（答准、拒答、多跳、时效、冲突、长文取细节等），不打综合总分。
+  代码 MIT，题目与语料 CC BY 4.0。
+keywords:
+  - memory benchmark
+  - retrieval
+  - LLM memory
+  - evaluation

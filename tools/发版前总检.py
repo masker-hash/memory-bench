@@ -135,14 +135,14 @@ def main():
         top = [e for e in ents if "/" not in e]
         webc = [e for e in ents if e.startswith("web/")]
         adp = [e for e in ents if e.startswith("adapters/")]
-        check(len(top) == 14 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 26,
-              "26 条目（14 顶层 + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
-        check(zp.stat().st_size == 250488, "包体积", "%d 字节" % zp.stat().st_size)
+        check(len(top) == 15 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 27,
+              "27 条目（15 顶层含 CITATION.cff + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
+        check(zp.stat().st_size == 251865, "包体积", "%d 字节" % zp.stat().st_size)
     else:
         check(False, "包存在", str(zp))
     r = subprocess.run([sys.executable, "发布自检.py"], cwd=str(uz), capture_output=True,
                        text=True, encoding="utf-8", errors="replace")
-    check("全部 45 项通过" in (r.stdout or ""), "包内 发布自检 45/45")
+    check("全部 46 项通过" in (r.stdout or ""), "包内 发布自检 46/46")
 
     print("\n=== 结论 ===")
     print("通过 %d 项，不通过 %d 项" % (len(ok), len(bad)))
@@ -156,6 +156,8 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
 
 
 

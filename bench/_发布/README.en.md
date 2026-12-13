@@ -78,3 +78,18 @@ The trade-off is explicit: use this to check whether your own store got retrieva
 ## Files
 
 `AGENT.md` (instructions for your agent), `run_bench.py`, `判分.py`, `发布自检.py`, `v2/` (corpus and questions), `web/` (seven offline pages), `提交成绩.md` (how to submit your score), `CHANGELOG.md`, `LICENSE` (CC BY 4.0).
+## Citation
+
+```bibtex
+@misc{memorybench2026,
+  author       = {masker-hash},
+  title        = {Memory Benchmark (memory-bench, Chinese)},
+  year         = {2026},
+  version      = {0.48},
+  howpublished = {\url{https://github.com/masker-hash/memory-bench}},
+  note         = {90 real + 14 fake questions, scored by 10 sub-bands}
+}
+```
+
+`CITATION.cff` sits in the package root; GitHub also offers "Cite this repository". Always cite the version and fingerprint you actually used.
+

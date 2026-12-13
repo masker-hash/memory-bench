@@ -127,6 +127,7 @@ H01「家里一共几台电脑」、M01「两台内存加起来」、CF01「两�
 | `LICENSE` | MIT，只管代码（判分、跑库、页面里的脚本） |
 | `LICENSE-CONTENT` | CC BY 4.0，管题目、语料和文档 |
 | `NOTICE` | 分界说明：代码、内容各按哪个许可，分数和库名不在许可内 |
+| `CITATION.cff` | 引用信息，GitHub 侧栏和 Zotero 能直接读；怎么引见「引用」一节 |
 
 **单档的百分比只当趋势看。** 长文取细节只有 6 道、冲突并存只有 4 道，一道翻转就是 17 到 25 个点——这两档的「67%」和「100%」差别可能只是一道题。要看稳的，看总体的第一名命中率（90 道分母），那才是能跟别人比的数。
 
@@ -215,6 +216,25 @@ H01「家里一共几台电脑」、M01「两台内存加起来」、CF01「两�
 
 1. 在 `CHANGELOG.md` 里记一笔，并起一个新版本号；
 2. 重新算指纹，写进 `判分.py` 的 `EXPECT_FP`，页面上那个值也一起改。
+
+## 引用
+
+论文、报告、评测文章里用到这套题，按下面引（版本号写你实际用的那一版；`CITATION.cff` 在包根目录，GitHub 侧边栏也能一键拿 BibTeX）：
+
+```bibtex
+@misc{memorybench2026,
+  author       = {masker-hash},
+  title        = {记忆库评测题库（memory-bench）},
+  year         = {2026},
+  version      = {0.48},
+  howpublished = {\url{https://github.com/masker-hash/memory-bench}},
+  note         = {90 道真题 + 14 道假题，十档子项计分}
+}
+```
+
+不带 BibTeX 的写法：masker-hash. 记忆库评测题库（0.48）[CP/OL]. 2026. https://github.com/masker-hash/memory-bench
+
+引了成绩、没引题，别人复现不了；所以引用请带上版本号和指纹（见上一节）。
 
 ## 许可
 
