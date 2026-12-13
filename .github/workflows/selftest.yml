@@ -20,8 +20,8 @@ jobs:
       - name: 包内 48 项自检
         working-directory: bench/_发布
         run: python 发布自检.py
-      - name: 页面两处副本一致
-        run: python tools/页面一致性检查.py
+      - name: 页面两处副本一致（已搬进 Rust，见 rust job）
+        run: echo "由 rust job 的 mbench pages 负责"
       - name: 文档数字与实测对得上（指纹 / 成绩 / 旧口径 / 控制字符）
         run: python tools/数字核对.py
       - name: 老口径开关还在（--set 62 / 82 / 96）
@@ -46,3 +46,9 @@ jobs:
         run: |
           cargo run --release -- emit-web --check
           cargo run --release -- emit-list --check
+      - name: 页面两处副本一致 + 入口页在 + 每段脚本语法（node 自带）
+        working-directory: rust/mbench
+        run: cargo run --release -- pages
+      - name: 题库体检 37 项（编号/答案/分档/问句/语料/假题）
+        working-directory: rust/mbench
+        run: cargo run --release -- audit

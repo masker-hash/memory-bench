@@ -110,7 +110,7 @@ def main():
           "写入顺序指纹（两轮结果文件 env.corpus_fp 一致）", "、".join(str(x) for x in seqs))
 
     print("=== 一（续）、题库体检 ===")
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "题库体检.py")],
+    r = subprocess.run([mbench(), "audit"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     line = ((r.stdout or "").strip().splitlines() or [""])[-1]
     ck_line = [x for x in (r.stdout or "").splitlines() if x.startswith("通过 ")]
@@ -135,7 +135,7 @@ def main():
     check(all(('data-v="%d"' % k) in page for k in (12, 100, 114)), "跑分页保留了 12 / 100 / 114")
 
     print("=== 三、页面 ===")
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "页面一致性检查.py")],
+    r = subprocess.run([mbench(), "pages"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
     check(r.returncode == 0, "页面一致性检查（脚本自己判 0 失败）", tail[0])

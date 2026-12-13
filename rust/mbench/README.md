@@ -13,6 +13,8 @@
 | 命令 | 干什么 |
 |---|---|
 | `mbench verify` | 自检：100 道真题 / 14 道假题 / 118 条语料，六类指纹对不对，磁盘副本和内嵌的逐字节是否一致 |
+| `mbench audit` | 题库体检 37 项：规模、编号、答案与语料对得上、13 档计数、问句质量（重复/过短/超长/送分泄漏）、语料质量、假题标记词 |
+| `mbench pages [--no-node]` | 六页两处副本逐份比哈希、发布包入口页在不在、每段 `<script>` 交给 `node --check` |
 | `mbench fp` | 只打印指纹（114 / 100 / 92 / 106 / 62 / 题面 / 语料），给脚本用 |
 | `mbench dump questions\|absent\|corpus --out 文件` | 从内嵌数据重建 JSONL（重建副本、打包都走它） |
 | `mbench score --answers 结果.json --set 100 [--out 成绩.json] [--json]` | 判分，规则与旧 `判分.py` 逐条对齐 |

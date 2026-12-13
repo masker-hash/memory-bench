@@ -41,6 +41,8 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("emit-web") => cmd_emit_web(args),
         Some("emit-list") => cmd_emit_list(args),
         Some("pack") => cmd_pack(args),
+        Some("audit") => cmd_audit(),
+        Some("pages") => mbench::pages::run(args.iter().any(|a| a == "--no-node")),
         Some("fp") => cmd_fp(),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
@@ -48,6 +50,17 @@ fn run(args: &[String]) -> Result<i32, String> {
             Ok(0)
         }
     }
+}
+
+fn cmd_audit() -> Result<i32, String> {
+    let r = mbench::audit::run()?;
+    println!();
+    println!("=== 结论 ===");
+    println!("通过 {} 项，不通过 {} 项", r.ok, r.bad.len());
+    for b in &r.bad {
+        println!("  要处理：{}", b);
+    }
+    Ok(if r.ok() { 0 } else { 1 })
 }
 
 fn cmd_pack(args: &[String]) -> Result<i32, String> {

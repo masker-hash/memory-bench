@@ -1,0 +1,159 @@
+//! 发布前把页面过一遍：两处副本是不是同一份、入口页在不在、每页脚本语法对不对。
+//!
+//! 三件事对应三段输出：一、`bench/` 与 `bench/_发布/web/` 六页逐份比哈希；二、发布包有没有
+//! `index.html`；三、把每页的 `<script>` 段抽出来交给 `node --check`（没有 node 就跳过并明说）。
+//!
+//! 哈希用 sha256 前 8 位（原来是 MD5，只是为了"两份一样不一样"，不承担加密职责）。
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use sha2::{Digest, Sha256};
+
+pub const PAGES: [&str; 6] = [
+    "记忆库评测器.html",
+    "体检报告.html",
+    "别人跑出来多少.html",
+    "接入你的库.html",
+    "题库清单.html",
+    "怎么挑.html",
+];
+
+fn hash8(p: &Path) -> Result<String, String> {
+    let b = fs::read(p).map_err(|e| format!("{}：{}", p.display(), e))?;
+    let mut h = Sha256::new();
+    h.update(&b);
+    Ok(format!("{:x}", h.finalize())[..8].to_uppercase())
+}
+
+/// 抽 `<script>...</script>` 里真正的 JS：跳过 `src=` 与外链/文本类型的段
+fn scripts_of(html: &str) -> Vec<String> {
+    let lower = html.to_lowercase();
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while let Some(rel) = lower[i..].find("<script") {
+        let s = i + rel;
+        let Some(gt_rel) = lower[s..].find('>') else { break };
+        let body_start = s + gt_rel + 1;
+        let attr = &lower[s + 7..s + gt_rel];
+        let Some(end_rel) = lower[body_start..].find("</script>") else { break };
+        let body = &html[body_start..body_start + end_rel];
+        let skip = attr.contains("text/plain") || attr.contains("src=");
+        if !skip && !body.trim().is_empty() {
+            out.push(body.to_string());
+        }
+        i = body_start + end_rel + "</script>".len();
+    }
+    out
+}
+
+fn node_path() -> Option<PathBuf> {
+    let exe = if cfg!(windows) { "node.exe" } else { "node" };
+    let path = std::env::var_os("PATH")?;
+    for d in std::env::split_paths(&path) {
+        let c = d.join(exe);
+        if c.is_file() {
+            return Some(c);
+        }
+    }
+    None
+}
+
+pub fn run(skip_node: bool) -> Result<i32, String> {
+    let root = crate::pack::find_root()?;
+    let bench = root.join("bench");
+    let release = bench.join("_发布").join("web");
+    let mut fails: Vec<String> = Vec::new();
+
+    println!("一、两处副本是否同一份");
+    for name in PAGES {
+        let a = bench.join(name);
+        let b = release.join(name);
+        if !a.is_file() {
+            fails.push(format!("bench 里缺 {}", name));
+            println!("  [缺失] {}（bench 里没有）", name);
+            continue;
+        }
+        if !b.is_file() {
+            fails.push(format!("_发布/web 里缺 {}", name));
+            println!("  [缺失] {}（发布包里没有）", name);
+            continue;
+        }
+        let (ha, hb) = (hash8(&a)?, hash8(&b)?);
+        if ha == hb {
+            println!("  [一致] {:<20} {}", name, ha);
+        } else {
+            fails.push(format!("不一致 {}", name));
+            println!("  [不一致] {:<18} bench={}  发布={}", name, ha, hb);
+        }
+    }
+
+    println!();
+    println!("二、发布包有没有入口页");
+    let entry = release.join("index.html");
+    if entry.is_file() {
+        println!("  [有] index.html {}", hash8(&entry)?);
+    } else {
+        fails.push("发布包没有 index.html".into());
+        println!("  [缺] 没有 index.html");
+    }
+
+    println!();
+    println!("三、脚本语法");
+    match (skip_node, node_path()) {
+        (false, Some(node)) => {
+            println!("  用 {} 检查", node.file_name().unwrap_or_default().to_string_lossy());
+            let tmp = std::env::temp_dir().join(format!("benchjs_{}", std::process::id()));
+            fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+            let mut total = 0usize;
+            let mut bad = 0usize;
+            for name in PAGES {
+                let p = release.join(name);
+                if !p.is_file() {
+                    continue;
+                }
+                let html = fs::read_to_string(&p).map_err(|e| format!("{}：{}", p.display(), e))?;
+                let parts = scripts_of(&html);
+                println!("  {} → {} 段脚本", name, parts.len());
+                for (i, body) in parts.iter().enumerate() {
+                    total += 1;
+                    let js = tmp.join(format!("s{}.js", i));
+                    fs::write(&js, body).map_err(|e| e.to_string())?;
+                    let out = Command::new(&node)
+                        .arg("--check")
+                        .arg(&js)
+                        .output()
+                        .map_err(|e| format!("跑不了 node：{}", e))?;
+                    if !out.status.success() {
+                        bad += 1;
+                        println!("    第 {} 段语法错：", i);
+                        let msg = String::from_utf8_lossy(&out.stderr);
+                        let msg = if msg.trim().is_empty() { String::from_utf8_lossy(&out.stdout).to_string() } else { msg.to_string() };
+                        println!("{}", msg.trim().chars().take(600).collect::<String>());
+                    }
+                }
+            }
+            let _ = fs::remove_dir_all(&tmp);
+            if bad > 0 {
+                fails.push(format!("{} 段脚本语法错", bad));
+            }
+            println!("  共 {} 段，失败 {} 段", total, bad);
+        }
+        _ => {
+            println!("  这台机器没有 node（或要求跳过），语法检查跳过——页面本身不受影响，只是没验过");
+        }
+    }
+
+    println!();
+    println!("{}", "=".repeat(46));
+    if !fails.is_empty() {
+        println!("有 {} 处要处理：", fails.len());
+        for f in &fails {
+            println!("  - {}", f);
+        }
+        return Ok(1);
+    }
+    println!("全过：两处副本一致、入口页在、脚本语法没问题。");
+    Ok(0)
+}
