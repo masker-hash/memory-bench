@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "如果你在论文、报告或评测文章里用到这套题，按下面的格式引用；版本号请写你实际用的那一版。"
 title: "记忆库评测题库（memory-bench）"
-version: "0.48"
+version: "0.50"
 date-released: 2026-12-13
 authors:
   - alias: masker-hash

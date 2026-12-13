@@ -47,7 +47,7 @@ def _data(*names):
 
 CORPUS = _data(os.path.join('v2', 'corpus.jsonl'), 'corpus.jsonl')
 QUESTIONS = _data(os.path.join('v2', 'questions.jsonl'), 'questions.jsonl')
-BANDS = ['fact', 'alias', 'hard', 'superseded', 'pref', 'event',
+BANDS = ['fact', 'alias', 'hard', 'superseded', 'scope', 'pref', 'event',
          'time', 'multi', 'longdoc', 'count', 'expire', 'conflict']
 ABSENT = _data(os.path.join('v2', 'questions_absent.jsonl'), 'questions_absent.jsonl')
 
@@ -58,7 +58,7 @@ NEW90_IDS = {'M09', 'M10', 'M11', 'M12', 'T11', 'T12', 'T13', 'T14'}
 NEW_IDS = {'LD05', 'LD06', 'CF03', 'CF04',
            'HO03', 'HO04', 'HO06', 'HO07', 'HO08', 'HO10', 'HO11', 'HO12',
            'HO14', 'HO15', 'HO17', 'HO18', 'HO19', 'HO23', 'HO24', 'HO26'}
-BAND_ORDER = ['fact', 'alias', 'hard', 'superseded', 'pref', 'event',
+BAND_ORDER = ['fact', 'alias', 'hard', 'superseded', 'scope', 'pref', 'event',
               'time', 'multi', 'longdoc', 'conflict']
 
 

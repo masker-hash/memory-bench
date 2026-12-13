@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 V2 = ROOT / "bench" / "v2"
-BANDS = {"fact": 8, "alias": 8, "hard": 8, "superseded": 10, "pref": 8, "event": 8,
+BANDS = {"fact": 8, "alias": 8, "hard": 8, "superseded": 7, "scope": 3, "pref": 8, "event": 8,
          "time": 14, "multi": 12, "longdoc": 6, "count": 2, "expire": 2, "conflict": 4}
 
 ok, bad = [], []

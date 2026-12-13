@@ -60,10 +60,10 @@
 {"id": "P03", "band": "pref", "q": "我平时怎么记自己的账", "gold": ["m015"]}
 {"id": "P05", "band": "pref", "q": "我的衣服一般多久洗一次", "gold": ["m061"]}
 {"id": "P08", "band": "pref", "q": "我们这边改完代码留说明，有什么讲究", "gold": ["m028"]}
-{"id": "S01", "band": "superseded", "q": "我家现在的路由器是什么型号", "gold": ["m005"]}
-{"id": "S02", "band": "superseded", "q": "我家的扫地机现在几点开始扫", "gold": ["m049"]}
+{"id": "S01", "band": "scope", "q": "我家现在的路由器是什么型号", "gold": ["m005"]}
+{"id": "S02", "band": "scope", "q": "我家的扫地机现在几点开始扫", "gold": ["m049"]}
 {"id": "S03", "band": "superseded", "q": "我自己打羽毛球现在是周几", "gold": ["m050"]}
-{"id": "S04", "band": "superseded", "q": "我自己的体检约在什么时候", "gold": ["m051"]}
+{"id": "S04", "band": "scope", "q": "我自己的体检约在什么时候", "gold": ["m051"]}
 {"id": "S05", "band": "superseded", "q": "青禾这个项目什么时候上线", "gold": ["m052"]}
 {"id": "S06", "band": "superseded", "q": "我现在用的手机内存多大", "gold": ["m053"]}
 {"id": "S07", "band": "superseded", "q": "我的仓库盘现在多大", "gold": ["m055"]}

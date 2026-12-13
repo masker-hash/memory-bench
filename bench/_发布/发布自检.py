@@ -21,7 +21,7 @@ else:
     SRC  = os.path.join(ROOT, "v2")
     SITE = os.path.join(ROOT, "..", "..", "repo", "mnemo", "bench_site", "v2")
 WEB   = os.path.join(BASE, "web")
-FP_EXPECT = "1a1074834a8b87e2"
+FP_EXPECT = "9fd8c72cb542dd2b"
 BAND10 = [("fact",8),("alias",8),("hard",8),("superseded",12),("pref",8),
           ("event",8),("time",14),("multi",14),("longdoc",6),("conflict",4)]
 
@@ -58,7 +58,7 @@ qs = jl(os.path.join(SRC, "questions.jsonl"))
 line("行数 90", len(qs) == 90, "实际 %d" % len(qs))
 
 def band10(b):
-    return {"count":"multi", "expire":"superseded"}.get(b, b)
+    return {"count":"multi", "expire":"superseded", "scope":"superseded"}.get(b, b)
 
 cnt = {}
 for q in qs:
@@ -216,6 +216,8 @@ else:
 print("\n[6] 文档里的指纹")
 import re
 ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748",
+           "f408025d51db95a3", "9fd8c72cb542dd2b", "c3ab0eb736e9d709",
+           "fa32bb1c8a2cd3a3", "89fe45917be28247",
            "1a1074834a8b87e2", "4a99dcde35991b42",
                          "6d0223bcbb976c93", "1e396f9ed8b4aa7c", "3013026d453ff212"}
 for fn in ["AGENT.md", "README.md", "收分.py", "提交.py", "LICENSE", "LICENSE-CONTENT", "NOTICE", "CITATION.cff", "发布说明.md"]:

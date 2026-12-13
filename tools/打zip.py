@@ -78,27 +78,33 @@ def main():
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     src, out = Path(a.src), Path(a.out)
-    tmp = out.with_name(out.stem + "-重打.zip")
-    if build(src, tmp) is None:
-        return 2
-    print("打好：%s" % tmp)
-    print("体积：%d 字节，条目 %d" % (tmp.stat().st_size, len(zipfile.ZipFile(tmp).namelist())))
-
-    if a.check and out.exists():
+    if a.check:
+        tmp = out.with_name(out.stem + "-重打.zip")
+        if build(src, tmp) is None:
+            return 2
+        print("重打：%d 字节，条目 %d" % (tmp.stat().st_size, len(zipfile.ZipFile(tmp).namelist())))
+        if not out.exists():
+            print("\n[!!] 没有可比的成品：%s" % out)
+            return 2
         h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
         same = h(tmp) == h(out)
-        print("\n跟现有成品比：%s" % ("逐字节一致" if same else "不一致"))
+        print("跟现存成品 %s 比：%s" % (out.name, "逐字节一致" if same else "不一致"))
         if not same:
-            zo, zn = zipfile.ZipFile(out), zipfile.ZipFile(tmp)
-            print("  体积 %d vs %d" % (out.stat().st_size, tmp.stat().st_size))
-            for i, j in zip(zo.infolist(), zn.infolist()):
-                if (i.filename, i.file_size, i.compress_size) != (j.filename, j.file_size, j.compress_size):
-                    print("  差异：%s %d/%d  vs  %s %d/%d" % (i.filename, i.file_size, i.compress_size,
-                                                              j.filename, j.file_size, j.compress_size))
-        if same:
-            tmp.unlink()
-            print("  （重打的那份已删，成品没动）")
+            with zipfile.ZipFile(out) as zo, zipfile.ZipFile(tmp) as zn:
+                print("  体积 %d vs %d" % (out.stat().st_size, tmp.stat().st_size))
+                for i, j in zip(zo.infolist(), zn.infolist()):
+                    if (i.filename, i.file_size, i.compress_size) != (j.filename, j.file_size, j.compress_size):
+                        print("  差异：%s %d/%d  vs  %s %d/%d" % (i.filename, i.file_size, i.compress_size,
+                                                                  j.filename, j.file_size, j.compress_size))
+        if tmp.exists():
+            tmp.unlink()   # 句柄没关会因为 WinError 32 删不掉，所以放在 with 外面
         return 0 if same else 1
+
+    if build(src, out) is None:
+        return 2
+    print("打好：%s" % out)
+    print("体积：%d 字节，条目 %d" % (out.stat().st_size, len(zipfile.ZipFile(out).namelist())))
+    print("记得：体积变了要同步 tools\\发版前总检.py 里那个常量。")
     return 0
 
 

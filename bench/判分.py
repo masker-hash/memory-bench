@@ -32,12 +32,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE / "v2"
-EXPECT_FP = "1a1074834a8b87e2"          # 104 题（90 真题 + 14 假题）的指纹；82/96 是摘掉 0.45 补的 8 道后算的老口径
+EXPECT_FP = "9fd8c72cb542dd2b"          # 104 题（90 真题 + 14 假题）的指纹；82/96 是摘掉 0.45 补的 8 道后算的老口径
 # 0.45 补的 8 道（跨条聚合 4 + 时间指认 4）。90 = 82 + 这 8 道；104 = 90 + 14 道假题。
 # 82 / 96 保留成「老口径」，按 id 把 8 道摘掉，历史分数还能对得上。
 NEW90_IDS = {"M09", "M10", "M11", "M12", "T11", "T12", "T13", "T14"}
-BAND_ORDER = ["fact", "alias", "hard", "superseded", "pref", "event", "time", "multi",
-              "longdoc", "count", "expire", "conflict"]
+BAND_ORDER = ["fact", "alias", "hard", "superseded", "scope", "pref", "event", "time",
+              "multi", "longdoc", "count", "expire", "conflict"]
 
 
 # ---------------------------------------------------------------- 读题
@@ -180,10 +180,11 @@ def peek_meta(path: Path) -> dict:
 NEW_IDS = {"LD05", "LD06", "CF03", "CF04",
            "HO03", "HO04", "HO06", "HO07", "HO08", "HO10", "HO11", "HO12",
            "HO14", "HO15", "HO17", "HO18", "HO19", "HO23", "HO24", "HO26"}
-BAND_ORDER = ["fact", "alias", "hard", "superseded", "pref", "event",
+BAND_ORDER = ["fact", "alias", "hard", "superseded", "scope", "pref", "event",
               "time", "multi", "longdoc", "conflict"]
-# 打印用：题库本身是 12 档，页面上把 count / expire 并进前两档，命令行照实排
-BAND_ALL = ["fact", "alias", "hard", "superseded", "pref", "event",
+# 打印用：题库本身是 13 档（0.50 起的 scope），页面上把 count / expire / scope 并进
+# superseded 与 multi，命令行照实排
+BAND_ALL = ["fact", "alias", "hard", "superseded", "scope", "pref", "event",
             "time", "multi", "longdoc", "count", "expire", "conflict"]
 
 
@@ -203,7 +204,7 @@ def pick_qset(questions, qset):
     for q in questions:
         by_band.setdefault(q.get("band") or "?", []).append(q["id"])
     order = [b for b in BAND_ORDER if by_band.get(b)]
-    ids = [by_band[b][0] for b in order]          # 10 档各取第 1 道
+    ids = [by_band[b][0] for b in order]          # 各档各取第 1 道
     for i in range(1, 6):
         if len(ids) >= 12:
             break
@@ -271,7 +272,7 @@ def grade(qs, ng, answers, qset=62):
                 neg_low += 1
 
     return {
-        "build": "0.45", "fingerprint": fingerprint(qs, ng if qset >= 104 else []),
+        "build": "0.50", "fingerprint": fingerprint(qs, ng if qset >= 104 else []),
         "qset": qset, "qset_n": len(qs),
         "n": n, "hit": hit, "at1": round(100 * hit / n, 1) if n else None,
         "at3": round(100 * at3 / n, 1) if n else None,
@@ -373,10 +374,10 @@ def selftest():
     r7 = run(a, 104)
     c7 = (r7["n"] + (r7["absent_total"] or 0)) == 104 and r7["absent_answered"] == 0
 
-    # 8) 老口径 62：该筛到 62 道，指纹得和文档里的 188e519c1c2f2a31 对得上
+    # 8) 老口径 62：该筛到 62 道，指纹得和文档里的 89fe45917be28247 对得上
     a = [{"id": q["id"], "top": (q.get("gold") or [])} for q in qs]
     r8 = run(a, 62)
-    c8 = r8["qset_n"] == 62 and r8["fingerprint"] == "3013026d453ff212"
+    c8 = r8["qset_n"] == 62 and r8["fingerprint"] == "89fe45917be28247"
     # 9) 快测 12：筛到 12 道，10 档各留一道
     r9 = run(a, 12)
     c9 = r9["qset_n"] == 12 and r9["n"] == 12
@@ -445,7 +446,7 @@ def main():
         out = {
             # 有 at 就用答案自己那次的时间：同一份答案重判两次，这里必须一样。
             "submit_time": meta.get("at") or __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "bench": "2026-12-12 0.30", "build": r["build"], "fingerprint": r["fingerprint"],
+            "bench": "2026-12-13 0.50", "build": r["build"], "fingerprint": r["fingerprint"],
             "qset": r["qset_n"],                        # 0.27：成绩单自己带「题量」，免得 82 和 96 被并排看成同一个榜
             "hit": r["hit"], "n": r["n"], "at1": r["at1"], "at3": r["at3"],
             "absent_answered": r["absent_answered"], "absent_total": r["absent_total"],

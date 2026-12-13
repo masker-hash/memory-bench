@@ -12,7 +12,7 @@
 
 核这些（和 提交成绩.md 第四节一一对应）：
     0. 判分器自检九项全过（证明判分器没被改）
-    1. 版本对：bench 是 0.48 这一批
+    1. 版本对：bench 是 0.50 这一批
     2. 指纹对：成绩单写的、判分器现算的，都必须是当前两个之一（90 的 4a99… / 104 的 1a10…）
     3. 口径清：qset=90；absent_total=14 → 104 表，=0 → 90 表；62 / 12 / 82 / 96 一律退回
     4. 环境清：嵌入不是退化档；写入顺序指纹是 638611d6
@@ -44,10 +44,10 @@ def _find_src():
 SRC = _find_src()
 README = SRC / "README.md"
 
-FP_104 = "1a1074834a8b87e2"
-FP_90 = "4a99dcde35991b42"
+FP_104 = "9fd8c72cb542dd2b"
+FP_90 = "f408025d51db95a3"
 ORDER_FP = "638611d6"
-BENCH_TAG = "0.48"
+BENCH_TAG = "0.50"
 
 MARK_S = "<!-- 榜单:开始 -->"
 MARK_E = "<!-- 榜单:结束 -->"
@@ -115,7 +115,7 @@ def verdict(path, g):
     fp_now = g.fingerprint(qs, ng)
     fp = d["fingerprint"]
     if fp not in (FP_90, FP_104):
-        bad.append("指纹 %s 不是 0.48 这两个之一（90 的 %s、104 的 %s），八成是旧口径" % (fp, FP_90, FP_104))
+        bad.append("指纹 %s 不是 0.50 这两个之一（90 的 %s、104 的 %s），八成是旧口径" % (fp, FP_90, FP_104))
     elif fp != fp_now:
         bad.append("指纹 %s 与判分器现算的 %s 对不上——要么题被改过，要么成绩单被手改" % (fp, fp_now))
 
@@ -259,7 +259,7 @@ def table(rows):
 
 
 def bands_table(rows, order):
-    """十二档并排。分档才是「能比」的地方：总分接近的两家，短板常常完全不同。"""
+    """十三档并排。分档才是「能比」的地方：总分接近的两家，短板常常完全不同。"""
     libs = [r["库"] for r in rows]
     head = "| 档 | " + " | ".join(libs) + " |\n|---|" + "|".join(["---"] * len(libs)) + "|\n"
     body = ""
@@ -300,7 +300,7 @@ def main():
                 if b not in order:
                     order.append(b)
         bt, weak = bands_table(rows, order)
-        print("\n十二档（分子=第一名命中，分母=该档题数）：\n")
+        print("\n十三档（分子=第一名命中，分母=该档题数）：\n")
         print(bt)
         if weak:
             print(weak)

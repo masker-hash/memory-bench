@@ -1,6 +1,6 @@
-# Memory Retrieval Bench 0.48 (English)
+# Memory Retrieval Bench 0.50 (English)
 
-中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.45（发布包 0.48）。
+中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.50（发布包 0.50）。0.50 只把 3 道实体范围题从 `superseded` 挪到新档 `scope`，题面与语料未动。
 
 **Online pages:** <https://masker-hash.github.io/memory-bench/> — seven single-file pages; to actually run the bench, start your memory store locally or download the package and follow `AGENT.md`.
 
@@ -38,7 +38,7 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 | Median retrieval latency | 19.5 ms (18.7-20.9 over ten fresh stores) |
 | MRR | 0.840 |
 
-Fingerprints（指纹）must match before numbers are comparable: questions `1a1074834a8b87e2` (all 104) / `4a99dcde35991b42` (the 90 real ones), corpus `1480203349817748`, write order `638611d6`.
+Fingerprints（指纹）must match before numbers are comparable: questions `9fd8c72cb542dd2b` (all 104) / `f408025d51db95a3` (the 90 real ones), corpus `1480203349817748`, write order `638611d6`.
 
 **This number now holds still.** Six consecutive runs on one store plus one run each on four freshly built empty stores: all ten came out 65 / 83 / 89 (72.2% / 92.2% / 98.9%), a spread of zero. The 2-3 point wobble reported in earlier versions came from rebuilding the store between runs and from swapping policy rows, not from query randomness.
 
@@ -85,7 +85,7 @@ The trade-off is explicit: use this to check whether your own store got retrieva
   author       = {masker-hash},
   title        = {Memory Benchmark (memory-bench, Chinese)},
   year         = {2026},
-  version      = {0.48},
+  version      = {0.50},
   howpublished = {\url{https://github.com/masker-hash/memory-bench}},
   note         = {90 real + 14 fake questions, scored by 10 sub-bands}
 }

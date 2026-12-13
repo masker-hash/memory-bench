@@ -23,7 +23,7 @@ REPO = Path(r"F:\AI-WORK\记忆库\repo")
 # 外部系统真名不进明文：这串是 base64，跑的时候还原，扫描照样扫
 import base64 as _b64
 FORBIDDEN = [ _b64.b64decode(x).decode() for x in ["cXdlbg==", "bWVtMA==", "emVw", "bGV0dGE=", "bWVtb3M=", "Y29nbmVl", "bWVtb2Jhc2U=", "Z3JhcGhpdGk="] ]
-FP90, FP104, FP82, FP96, FP62NEW, FPCORPUS, FPSEQ = "4a99dcde35991b42", "1a1074834a8b87e2", "1e396f9ed8b4aa7c", "6d0223bcbb976c93", "3013026d453ff212", "1480203349817748", "638611d6"
+FP90, FP104, FP82, FP96, FP62NEW, FPCORPUS, FPSEQ = "f408025d51db95a3", "9fd8c72cb542dd2b", "c3ab0eb736e9d709", "fa32bb1c8a2cd3a3", "89fe45917be28247", "1480203349817748", "638611d6"
 
 ok = []
 bad = []
@@ -58,8 +58,8 @@ def loose_text(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.48.zip"))
-    ap.add_argument("--unzip", default=r"F:\Temp\打包根17\记忆库评测题库-0.48")
+    ap.add_argument("--zip", default=str(ROOT / "发布" / "记忆库评测题库-0.50.zip"))
+    ap.add_argument("--unzip", default=r"F:\Temp\打包根18\记忆库评测题库-0.50")
     a = ap.parse_args()
     zp, uz = Path(a.zip), Path(a.unzip)
     g = load_grader()
@@ -139,7 +139,7 @@ def main():
         adp = [e for e in ents if e.startswith("adapters/")]
         check(len(top) == 17 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 29,
               "29 条目（17 顶层含 CITATION.cff、收分.py、提交.py + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
-        check(zp.stat().st_size == 259634, "包体积", "%d 字节" % zp.stat().st_size)
+        check(zp.stat().st_size == 261068, "包体积", "%d 字节" % zp.stat().st_size)
     else:
         check(False, "包存在", str(zp))
     r = subprocess.run([sys.executable, "发布自检.py"], cwd=str(uz), capture_output=True,
