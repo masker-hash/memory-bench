@@ -22,6 +22,7 @@ pub const FP_92: &str = "819071c92cf38232";
 pub const FP_106: &str = "cb5df8a890534926";
 pub const FP_62: &str = "458459dff9cf0e50";
 pub const FP_CORPUS: &str = "1480203349817748";
+pub const FP_SEQ: &str = "638611d6";
 
 /// 打印用的 13 档顺序
 pub const BAND_ALL: [&str; 13] = [
@@ -190,4 +191,5 @@ pub fn pick_qset(qs: &[Question], qset: usize) -> Result<Vec<Question>, String> 
         .cloned()
         .collect())
 }
+
 

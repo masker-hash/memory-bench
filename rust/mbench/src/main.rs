@@ -43,6 +43,10 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("pack") => cmd_pack(args),
         Some("audit") => cmd_audit(),
         Some("pages") => mbench::pages::run(args.iter().any(|a| a == "--no-node")),
+        Some("preflight") => {
+            let t = mbench::preflight::run(flag(args, "--zip"), flag(args, "--unzip"))?;
+            Ok(if t.bad.is_empty() { 0 } else { 1 })
+        }
         Some("nums") => {
             let r = mbench::nums::run(flag(args, "--results").as_deref())?;
             Ok(if r.bad.is_empty() { 0 } else { 2 })

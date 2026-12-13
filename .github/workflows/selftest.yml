@@ -55,3 +55,6 @@ jobs:
       - name: 文档数字与实测对得上（指纹 / 成绩 / 版本行 / 控制字符 / 旧口径）
         working-directory: rust/mbench
         run: cargo run --release -- nums
+      - name: 发版前总检 20 项（题库/脚本/页面/真名/包）
+        working-directory: rust/mbench
+        run: cargo run --release -- preflight
