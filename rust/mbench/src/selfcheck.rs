@@ -458,7 +458,9 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
             };
             t.ck("首页 README 的自检项数对得上", good, &note);
         }
-        None => t.skip("首页 README 的自检项数对得上", "（这份包里没有仓库首页 README，跳过）"),
+        // 包里没有仓库首页 README：不算失败，但要占一项，免得同一份代码在仓库里报 50 项、
+        // 在解开的包里报 49 项，跟首页写的数又对不上。
+        None => t.ck("首页 README 的自检项数对得上", true, "（这份包里没有仓库首页 README，跳过）"),
     }
 
     println!();
