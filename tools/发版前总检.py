@@ -31,6 +31,20 @@ ok = []
 bad = []
 
 
+def mbench():
+    """Rust 版工具的位置：先看环境变量 MBENCH，再看默认构建目录。"""
+    import os
+    exe = os.environ.get("MBENCH")
+    if exe:
+        return exe
+    for c in (ROOT / "rust" / "mbench" / "target" / "release" / "mbench.exe",
+              ROOT / "rust" / "mbench" / "target" / "release" / "mbench",
+              Path(r"F:\Temp\mb-target\release\mbench.exe")):
+        if c.exists():
+            return str(c)
+    raise SystemExit("找不到 mbench，先 cargo build --release，或设环境变量 MBENCH")
+
+
 def check(cond, label, detail=""):
     (ok if cond else bad).append(label)
     print(("[OK]  " if cond else "[!!]  ") + label + (("  " + detail) if detail else ""))
@@ -145,13 +159,14 @@ def main():
         adp = [e for e in ents if e.startswith("adapters/")]
         check(len(top) == 17 and len(webc) == 7 and len(adp) == 2 and len(set(ents)) == 29,
               "29 条目（17 顶层含 CITATION.cff、收分.py、提交.py + 7 页 + 3 份 v2 + 2 份 adapters）", "%d 条目" % len(set(ents)))
-        # 体积 + 「这包就是当前提交打的」一起判。打zip --check 会按 HEAD 的内容和提交时间
-        # 重打一遍再逐字节比，_发布 有未提交改动时它会直接拒绝——这正是要防的漏。
-        r2 = subprocess.run([sys.executable, str(ROOT / "tools" / "打zip.py"), "--check", "--out", str(zp)],
+        # 体积 + 「这包就是当前提交打的」一起判。mbench pack --check 按 HEAD 的内容和
+        # 提交时间重打一遍，再把条目逐条比（名字/CRC/大小/属性/解压字节）；_发布 有未提交
+        # 改动时它会直接拒绝——这正是要防的漏。压缩器不同，整包 sha256 不再强求相同。
+        r2 = subprocess.run([mbench(), "pack", "--check", "--out", str(zp)],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
-        repro = "逐字节一致" in (r2.stdout or "")
-        check(zp.stat().st_size == 264317 and repro,
-              "包体积，且这包是当前提交打出来的（打zip --check 逐字节一致）",
+        repro = "条目逐一致" in (r2.stdout or "")
+        check(zp.stat().st_size == 263476 and repro,
+              "包体积，且这包是当前提交打出来的（mbench pack --check 条目逐一致）",
               "%d 字节；%s" % (zp.stat().st_size, "可复现" if repro else "对不上当前提交"))
     else:
         check(False, "包存在", str(zp))

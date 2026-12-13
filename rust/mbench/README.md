@@ -18,6 +18,7 @@
 | `mbench score --answers 结果.json --set 100 [--out 成绩.json] [--json]` | 判分，规则与旧 `判分.py` 逐条对齐 |
 | `mbench emit-web [--out 文件] [--check]` | 生成页面里那段 `const DATA = {...}`；`--check` 只比对现有页面，不一致就报错退出 |
 | `mbench emit-list [--out 文件] [--check]` | 生成「题库清单」整页（114 道逐题列，附 gold 语料原文）；`--check` 同上 |
+| `mbench pack [--out 文件] [--check] [--raw] [--root 仓库]` | 把 `bench/_发布` 打成 zip：内容取 `git show HEAD:`、时间戳锚「最后一次动过 `_发布` 的提交」、有未提交改动就拒绝。`--check` 按**条目**（名字/CRC/大小/属性/解压字节）跟 `发布/` 里的成品比，不比整包 sha256——压缩器已从 C 版 zlib 换成 Rust 版，字节必然不同而内容一致 |
 
 ## 怎么构建
 

@@ -7,7 +7,7 @@
 
 **在线看**：<https://masker-hash.github.io/memory-bench/>（七页都是静态页，只读；跑分要在本机，见下）
 
-**直接下包**：[v0.51 发布包](https://github.com/masker-hash/memory-bench/releases/latest)（264,317 字节，29 个文件，SHA-256 `413a5182ef38b47a8242cf75b67497269df441be5595fcba16515baa63fc2dfd`）。
+**直接下包**：[v0.51 发布包](https://github.com/masker-hash/memory-bench/releases/latest)（263,476 字节，29 个文件，SHA-256 `c8d5571f12a0f220b47568904b3209b0a9dffd9eb7afb15492655dd0028bd691`）。
 
 ## 里面有什么
 
@@ -33,12 +33,13 @@ python bench/判分.py --help          # 判分器，把 result.jsonl 和 gold �
 
 两条都能离线跑，只读本地 `v2/questions.jsonl` / `v2/questions_absent.jsonl` / `v2/corpus.jsonl`。
 
-**改过页面之后**：`python tools/页面一致性检查.py`，比 `bench/` 与 `_发布/web/` 两处副本是否同一份、
+**改过页面之后**：`python tools/页面一致性检查.py`（或 `mbench emit-web --check` / `emit-list --check`），比 `bench/` 与 `_发布/web/` 两处副本是否同一份、
 发布包有没有入口页、每页脚本语法有没有坏。
 
 **发版之前**：`python tools/发版前总检.py`（20 项：结构、体积、包内自检、题库体检、数字核对），
-全绿才发。重打包用 `python tools/打zip.py`，加 `--check` 会跟 `发布/` 里的成品逐字节比对
-（`_发布/` 改了却没重打包，这里会当场报不一致）。
+全绿才发。重打包用 `mbench pack`（Rust 版，见 `rust/mbench`），加 `--check` 会按当前提交的内容重打一遍、
+跟 `发布/` 里的成品逐条比（名字、CRC、大小、属性、解压后字节）——`_发布/` 改了却没重打包，这里当场报不一致。
+压缩器不再是 C 版 zlib，同样的内容打出来比旧包小几百字节、整包 sha256 也不同；**内容逐条一致**，这条已核过。
 
 **交一份成绩**：开 issue（模板「交一份成绩」），附 `我的成绩.json` 和 `result.jsonl`；
 维护者用 `python tools/收分.py 验 提交目录/` 核验——版本、指纹、题数、退化嵌入、重判、抽题比对，一样不过就退回。

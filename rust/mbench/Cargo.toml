@@ -7,3 +7,5 @@ description = "记忆库检索评测题库：题库编在二进制里，判分/�
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.10"
+flate2 = "1"
+

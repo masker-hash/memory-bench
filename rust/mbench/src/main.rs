@@ -40,17 +40,81 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("score") => cmd_score(args),
         Some("emit-web") => cmd_emit_web(args),
         Some("emit-list") => cmd_emit_list(args),
+        Some("pack") => cmd_pack(args),
         Some("fp") => cmd_fp(),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
-            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] | emit-list [--out 文件]");
+            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] [--check] | emit-list [--out 文件] [--check] | pack [--out 文件] [--check] [--raw]");
             Ok(0)
         }
     }
 }
 
-fn cmd_fp() -> Result<i32, String> {
-    let qs = bank::questions();
+fn cmd_pack(args: &[String]) -> Result<i32, String> {
+    let root = match flag(args, "--root") {
+        Some(r) => PathBuf::from(r),
+        None => mbench::pack::find_root()?,
+    };
+    let raw = args.iter().any(|a| a == "--raw");
+    let out = match flag(args, "--out") {
+        Some(o) => PathBuf::from(o),
+        None => root.join(format!("发布/记忆库评测题库-{}.zip", bank::BUILD)),
+    };
+    if args.iter().any(|a| a == "--check") {
+        let tmp = out.with_file_name(format!(
+            "{}-重打.zip",
+            out.file_stem().unwrap_or_default().to_string_lossy()
+        ));
+        if let Err(e) = mbench::pack::write_zip(&root, &tmp, raw) {
+            println!("{}", e);
+            return Ok(2);
+        }
+        let newbuf = fs::read(&tmp).map_err(|e| e.to_string())?;
+        println!(
+            "重打：{} 字节，sha256 {}",
+            newbuf.len(),
+            &mbench::pack::sha256_hex(&newbuf)[..16]
+        );
+        let _ = fs::remove_file(&tmp);
+        if !out.exists() {
+            println!("[!!] 没有可比的成品：{}", out.display());
+            return Ok(2);
+        }
+        let oldbuf = fs::read(&out).map_err(|e| e.to_string())?;
+        let same_file = oldbuf == newbuf;
+        let bad = mbench::pack::diff(&oldbuf, &newbuf)?;
+        if bad.is_empty() {
+            println!(
+                "跟 {} 比：条目逐一致（{} 字节 vs {} 字节{})",
+                out.file_name().unwrap_or_default().to_string_lossy(),
+                oldbuf.len(),
+                newbuf.len(),
+                if same_file { "，整包也逐字节相同" } else { "，压缩字节不同、整包 sha256 不同" }
+            );
+            Ok(0)
+        } else {
+            println!("[!!] 跟成品不一致：");
+            for b in bad.iter().take(12) {
+                println!("     {}", b);
+            }
+            Ok(1)
+        }
+    } else {
+        let (size, n) = match mbench::pack::write_zip(&root, &out, raw) {
+            Ok(v) => v,
+            Err(e) => {
+                println!("{}", e);
+                return Ok(2);
+            }
+        };
+        println!("打好：{}", out.display());
+        println!("体积：{} 字节，条目 {}", size, n);
+        println!("记得：体积变了要同步发版前总检里那条常量。");
+        Ok(0)
+    }
+}
+
+fn cmd_fp() -> Result<i32, String> {    let qs = bank::questions();
     let ng = bank::absents();
     let q92 = bank::pick_qset(&qs, 92)?;
     let q62 = bank::pick_qset(&qs, 62)?;
@@ -400,3 +464,4 @@ fn cmd_emit_list(args: &[String]) -> Result<i32, String> {
     }
     Ok(0)
 }
+
