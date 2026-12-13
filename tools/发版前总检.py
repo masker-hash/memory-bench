@@ -94,6 +94,13 @@ def main():
     check(r.returncode == 0, "题库体检（编号/答案/分档/语料/假题全过）",
           ck_line[-1] if ck_line else line)
 
+    print("=== 一（续二）、数字核对 ===")
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "数字核对.py")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    tail = ((r.stdout or "").strip().splitlines() or [""])[-2:]
+    check(r.returncode == 0, "数字核对（文档里的指纹与成绩对得上实测）",
+          " / ".join(x.strip() for x in tail if x.strip()))
+
     print("=== 二、脚本 ===")
     r = subprocess.run([sys.executable, "判分.py", "--selftest"], cwd=str(uz if uz.exists() else BENCH),
                        capture_output=True, text=True, encoding="utf-8", errors="replace")

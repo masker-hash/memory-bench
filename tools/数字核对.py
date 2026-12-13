@@ -1,0 +1,149 @@
+# -*- coding: utf-8 -*-
+"""数字核对：文档里写的数字，和实测结果是不是一回事。
+
+为什么要它：这套题已经出过两次「文档里的数和实测不一致」——
+一次是 README 里假题中位还写着 0.25 的 0.36／0.41（实测 0.474／0.602），
+一次是包体积常量停在 247,930（改完页面变 247,928）。
+两个都是靠人眼发现的，说明该有个机械检查。
+
+查两类：
+
+  1. 指纹：文档、网页里出现的 16 位十六进制串，必须在「现役五个 + 历史三个」里面。
+     出现别的串，多半是旧版本的指纹漏在了正文里，读者会拿它去对分。
+  2. 成绩：README 顶部那张成绩表里的 @1 / @3 / @5 / 中位延迟，必须和
+     `bench\\results\\v30_k5_fresh_82.json`（0.30 干净库那次）对得上。
+
+用法：
+    python tools/数字核对.py
+    python tools/数字核对.py --results 别的结果文件.json
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "bench" / "_发布"
+RESULTS = ROOT / "bench" / "results" / "v30_k5_fresh_82.json"
+
+# 现役五个 + 历史三个（历史指纹允许出现，但只能用来讲「别拿它比」）
+ALLOWED_FP = {
+    "6d0223bcbb976c93": "现役 96 题",
+    "1e396f9ed8b4aa7c": "现役 82 题",
+    "3013026d453ff212": "现役 62 内部复测集",
+    "1480203349817748": "现役语料 118 条",
+    "638611d6": "现役写入顺序",
+    "06577d22d916335a": "历史：0.25／0.26 的 92 题",
+    "9283479580288d26": "历史：0.25 的 78 题",
+    "188e519c1c2f2a31": "历史：0.25／0.26 的 62 内部集",
+    "a51331be105089a6": "历史：0.24 的 92 题",
+    "80a16ddce7aa4b3a": "历史：0.23 的 74 题（作废）",
+}
+
+FP_RE = re.compile(r"\b[0-9a-f]{16}\b")
+DOCS = sorted([p for p in SRC.glob("*.md")] + [p for p in (SRC / "web").glob("*.html")])
+
+ok, bad = [], []
+
+
+def read(p):
+    return p.read_text(encoding="utf-8", errors="replace")
+
+
+def check_fp():
+    unknown = []
+    for p in DOCS:
+        for m in FP_RE.finditer(read(p)):
+            v = m.group(0)
+            if v not in ALLOWED_FP:
+                unknown.append((p.name, v))
+    if unknown:
+        for name, v in unknown:
+            bad.append("%s 里有个不在册的指纹 %s" % (name, v))
+        print("  [差] 指纹：%d 处不在册" % len(unknown))
+    else:
+        print("  [OK]   指纹：%d 份文档里的十六进制串全在册" % len(DOCS))
+        ok.append("指纹")
+
+
+def grab(text, label):
+    """从「| 第一名命中（@1） | **74.4%**（61 / 82） |」这类行里取百分数。"""
+    m = re.search(re.escape(label) + r".*?(\d+\.\d+)%", text)
+    return float(m.group(1)) if m else None
+
+
+def grab_ms(text, label):
+    """取毫秒数。中位延迟不是百分数，得单独抓，别让正则跑到下一行的百分比上去。"""
+    m = re.search(re.escape(label) + r"\s*\|\s*\**(\d+\.\d+)\s*毫秒", text)
+    return float(m.group(1)) if m else None
+
+
+def check_scores(path):
+    if not path.is_file():
+        print("  [跳过] 成绩：没找到 %s（结果文件不进仓库，换台机器就没了）" % path.name)
+        return
+    s = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        h = s["summary"]["http"]
+    except Exception:
+        print("  [跳过] 成绩：%s 里没有 summary.http" % path.name)
+        return
+    real = {
+        "@1": round(h["rate@1"] * 100, 1),
+        "@3": round(h["rate@3"] * 100, 1),
+        "@5": round(h["rate@5"] * 100, 1),
+    }
+    p50 = None
+    for k in ("p50_ms", "p50", "median_ms"):
+        if k in h:
+            p50 = round(float(h[k]), 1)
+            break
+    txt = read(SRC / "README.md")
+    said = {"@1": grab(txt, "第一名命中（@1）"), "@3": grab(txt, "前三条（@3）"),
+            "@5": grab(txt, "前五条（@5）")}
+    drift = []
+    for k, v in said.items():
+        if v is None:
+            drift.append("%s 在 README 里没找到" % k)
+        elif abs(v - real[k]) > 0.05:
+            drift.append("%s 写 %s%%，实测 %.1f%%" % (k, v, real[k]))
+    if p50 is not None:
+        said_p50 = grab_ms(txt, "单题检索中位数")
+        # 中位延迟每次跑都有 ±0.6 毫秒的抖动，一次的值不能要求分毫不差；给 1.5 毫秒的容忍
+        if said_p50 is None:
+            drift.append("README 里没找到中位延迟那一格")
+        elif abs(said_p50 - p50) > 1.5:
+            drift.append("中位延迟写 %.1f 毫秒，这次实测 %.1f，差超过 1.5 毫秒" % (said_p50, p50))
+    if drift:
+        for d in drift:
+            bad.append("README 成绩块漂移：" + d)
+        print("  [差] 成绩：%d 处对不上" % len(drift))
+    else:
+        print("  [OK]   成绩：@1 %.1f%% / @3 %.1f%% / @5 %.1f%%%s 与实测一致"
+              % (real["@1"], real["@3"], real["@5"],
+                 ("，中位 %.1f 毫秒" % p50) if p50 is not None else ""))
+        ok.append("成绩")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", default=str(RESULTS))
+    a = ap.parse_args()
+    print("\n一、指纹")
+    check_fp()
+    print("\n二、成绩")
+    check_scores(Path(a.results))
+    print("\n结果：%d 类通过，%d 处要处理" % (len(ok), len(bad)))
+    if bad:
+        print("要处理的：")
+        for b in bad:
+            print("  · " + b)
+        return 2
+    print("")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
