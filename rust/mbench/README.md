@@ -17,6 +17,7 @@
 | `mbench collect 验|表 目录 [--写]` | 核别人交的成绩：口径/指纹/环境/重判一致/抽 5 题；`表` 出 markdown，`--写` 写进 README 标记块 |
 | `mbench preflight [--zip 包] [--unzip 解包目录]` | 发版前总检 22 项（本机全量；没给包文件时少一项）：题库行数与三份逐字节、六类指纹、写入顺序、体检、数字、页面按钮、包内真名、包条目/体积/可复现、包内自检 |
 | `mbench nums [--results 结果.json]` | 数字核对四类：16 位指纹在不在册、README 成绩块与基准数字差多少、控制字符与版本行、旧口径有没有当场交代 |
+| `mbench claims [--list]` | 结论台账：`bench/claims.json` 里每条对外说法当场复算（分数重跑 / 分档重算 / 行数 / 体积 / 比例算术），active 的出处必须已入库，作废的必须写原因 |
 | `mbench audit` | 题库体检 37 项：规模、编号、答案与语料对得上、13 档计数、问句质量（重复/过短/超长/送分泄漏）、语料质量、假题标记词 |
 | `mbench pages [--no-node]` | 六页两处副本逐份比哈希、发布包入口页在不在、每段 `<script>` 交给 `node --check` |
 | `mbench fp` | 只打印指纹（114 / 100 / 92 / 106 / 62 / 题面 / 语料），给脚本用 |
@@ -38,7 +39,7 @@ mingw 链接器会打不开输出文件，必须把 target 目录指到纯 ASCII
 $env:CARGO_TARGET_DIR = "F:\Temp\mb-target"
 cd rust\mbench
 cargo build --release
-cargo test --release          # 6 项：指纹、分档、100 题真跑成绩、挑题规则、成绩单结构
+cargo test --release          # 11 项：指纹、分档、100 题真跑成绩、挑题规则、成绩单结构、施工单、对比账、结论台账
 ```
 
 `rust\build.ps1` 把上面这些包好了，直接跑它也行。

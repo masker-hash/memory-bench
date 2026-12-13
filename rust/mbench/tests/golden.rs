@@ -224,3 +224,12 @@ fn 同一份结果自比自必须全是零() {
     // 哨兵值不算命中：rank 99 不许被当成「第 99 名」混进 MRR
     assert!(c.sa.mrr <= 1.0);
 }
+
+#[test]
+fn 结论台账能对上结果文件() {
+    // 台账（bench/claims.json）里每一条 active 都要当场复算：分数从原始结果重跑、
+    // 行数量真文件、比例验算术、作废的写明原因。这里不重复那些判定，只把它接进
+    // `cargo test`——改错一个数，这条先红。
+    let code = mbench::claims::run(&[]).expect("台账跑不起来");
+    assert_eq!(code, 0, "台账里有对外说法与结果文件不一致，跑 mbench claims 看明细");
+}

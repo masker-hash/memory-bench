@@ -64,10 +64,14 @@ fn run(args: &[String]) -> Result<i32, String> {
             let r = mbench::nums::run(flag(args, "--results").as_deref())?;
             Ok(if r.bad.is_empty() { 0 } else { 2 })
         }
+        Some("claims") => {
+            let r = mbench::claims::run(args)?;
+            Ok(r)
+        }
         Some("fp") => cmd_fp(),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
-            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] [--check] | emit-list [--out 文件] [--check] | pack [--out 文件] [--check] [--raw] | misses --answers <文件> [--band 档位]");
+            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] [--check] | emit-list [--out 文件] [--check] | pack [--out 文件] [--check] [--raw] | misses --answers <文件> [--band 档位] | claims [--list]");
             Ok(0)
         }
     }

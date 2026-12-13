@@ -1,0 +1,475 @@
+//! 结论台账：对外说过的每个数字，都要能当场复算；已经作废的，必须写明作废。
+//!
+//! 为什么要有它：这套题最贵的教训不是「分低」，是「说过的话后来被自己推翻，但文档里还挂着」。
+//! 分数、体积、项数、比例散在十几份文档和页面里，没有任何一处能回答两个问题：
+//! 现在对外还剩哪些说法？其中哪条已经不作数了？
+//!
+//! `bench/claims.json` 就是那张表，每条一项：
+//! - `say`     对外那句话（人能读）；
+//! - `metrics` 那句话里的数字（机器能算）；
+//! - `source`  数字从哪个文件来；
+//! - `status`  active（还作数）/ superseded（被谁取代）/ withdrawn（撤回）；
+//! - `why`/`by` 作废的原因与取代者。
+//!
+//! 校验五件事：
+//! 1. 编号唯一且形如 C-001；
+//! 2. 作废必须交代：withdrawn 写 `why`，superseded 写 `why` + `by`（指向一条存在的 active）；
+//! 3. active 的 `source` 必须存在**且已入库**——只在本机、没进 git 的文件，外人复算不了；
+//! 4. 按 `kind` 当场复算：`score100` 用判分器重跑、`band` 重算某档、`det` 查多遍一致、
+//!    `lines` 数行、`bytes` 量体积、`ratio` 验算术、`manual` 必须给出复算命令；
+//! 5. `say` 里出现的百分数，必须在 `metrics` 里有对应值（防「说法改了、数字没改」）。
+//!
+//! 另加两条纪律：同一 `kind`+`source` 的两条 active 不许对同一个指标给出不同数值；
+//! `manual`（只能人工复算）占比不许过半，过了一半说明台账在偷懒。
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+use std::process::{Command, Stdio};
+
+use serde_json::Value;
+
+use crate::{bank, score};
+
+pub struct Report {
+    pub ok: usize,
+    pub bad: Vec<String>,
+    pub manual: usize,
+    pub total: usize,
+}
+
+fn round1(x: f64) -> f64 {
+    (x * 10.0).round() / 10.0
+}
+
+/// 已入库？`git ls-files --error-unmatch` 成功即已跟踪。
+fn tracked(root: &Path, rel: &str) -> bool {
+    Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["ls-files", "--error-unmatch", "--", rel])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+/// MRR@5：名次 ≤5 记 1/rank，其余记 0，按题数平均。rank 的哨兵值是 99。
+fn mrr5(r: &Value) -> f64 {
+    let n = r.get("n").and_then(Value::as_u64).unwrap_or(0);
+    if n == 0 {
+        return 0.0;
+    }
+    let mut sum = 0.0;
+    if let Some(ranks) = r.get("ranks").and_then(Value::as_object) {
+        for v in ranks.values() {
+            let k = v.as_u64().or_else(|| v.as_f64().map(|f| f as u64)).unwrap_or(99);
+            if (1..=5).contains(&k) {
+                sum += 1.0 / k as f64;
+            }
+        }
+    }
+    sum / n as f64
+}
+
+/// 从一句话里取出所有百分数的数值（`65.0%` → 65.0）。
+fn pcts(s: &str) -> Vec<f64> {
+    let b: Vec<char> = s.chars().collect();
+    let mut out = Vec::new();
+    for (i, c) in b.iter().enumerate() {
+        if *c != '%' {
+            continue;
+        }
+        // 往回取数字与小数点
+        let mut j = i;
+        while j > 0 && (b[j - 1].is_ascii_digit() || b[j - 1] == '.') {
+            j -= 1;
+        }
+        if j == i {
+            continue;
+        }
+        let t: String = b[j..i].iter().collect();
+        if let Ok(v) = t.parse::<f64>() {
+            out.push(v);
+        }
+    }
+    out
+}
+
+fn nums_of(v: &Value, out: &mut Vec<f64>) {
+    match v {
+        Value::Number(n) => {
+            if let Some(f) = n.as_f64() {
+                out.push(f);
+            }
+        }
+        Value::Array(a) => a.iter().for_each(|x| nums_of(x, out)),
+        Value::Object(o) => o.values().for_each(|x| nums_of(x, out)),
+        _ => {}
+    }
+}
+
+fn read_lines_count(p: &Path) -> Result<u64, String> {
+    let t = fs::read_to_string(p).map_err(|e| format!("读不了 {}：{}", p.display(), e))?;
+    Ok(t.lines().filter(|l| !l.trim().is_empty()).count() as u64)
+}
+
+fn num(m: &Value, k: &str) -> Option<f64> {
+    m.get(k).and_then(Value::as_f64)
+}
+
+/// 按 kind 当场复算。Ok(一句人话)，Err(对不上的具体位置)。
+fn recompute(root: &Path, c: &Value) -> Result<String, String> {
+    let kind = c.get("kind").and_then(Value::as_str).unwrap_or("");
+    let src = c.get("source").and_then(Value::as_str).unwrap_or("");
+    let m = c.get("metrics").cloned().unwrap_or(Value::Null);
+    let path = root.join(src);
+
+    match kind {
+        "score100" | "band" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let ans = score::load_answers(&txt)?;
+            let qset = c.get("qset").and_then(Value::as_u64).unwrap_or(100) as usize;
+            let r = score::grade(&bank::questions(), &bank::absents(), &ans, qset)?;
+            if kind == "score100" {
+                let mut said = Vec::new();
+                for k in ["at1", "at3", "at5"] {
+                    if let (Some(want), Some(got)) = (num(&m, k), r.get(k).and_then(Value::as_f64)) {
+                        if (want - got).abs() > 0.05 {
+                            return Err(format!("{} 写 {:.1}，复算 {:.1}", k, want, got));
+                        }
+                        said.push(format!("{} {:.1}", k, got));
+                    }
+                }
+                if let Some(want) = num(&m, "mrr") {
+                    let got = mrr5(&r);
+                    if (want - got).abs() > 0.002 {
+                        return Err(format!("mrr 写 {:.3}，复算 {:.3}", want, got));
+                    }
+                    said.push(format!("mrr {:.3}", got));
+                }
+                if said.is_empty() {
+                    return Err("metrics 里没有可复算的指标".into());
+                }
+                Ok(format!("复算 {}", said.join(" / ")))
+            } else {
+                let band = c.get("band").and_then(Value::as_str).unwrap_or("");
+                let arr = r
+                    .get("bands")
+                    .and_then(|b| b.get(band))
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| format!("判分结果里没有「{}」档", band))?;
+                let h = arr.first().and_then(Value::as_u64).unwrap_or(0) as f64;
+                let t = arr.get(1).and_then(Value::as_u64).unwrap_or(0) as f64;
+                let wh = num(&m, "hits");
+                let wt = num(&m, "total");
+                if wh.is_none() || wt.is_none() {
+                    return Err("band 类要给 hits 与 total".into());
+                }
+                if (h - wh.unwrap()).abs() > 0.01 || (t - wt.unwrap()).abs() > 0.01 {
+                    return Err(format!(
+                        "「{}」档写 {:.0}/{:.0}，复算 {:.0}/{:.0}",
+                        band,
+                        wh.unwrap(),
+                        wt.unwrap(),
+                        h,
+                        t
+                    ));
+                }
+                Ok(format!("复算「{}」档 {:.0}/{:.0}", band, h, t))
+            }
+        }
+        "det" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let runs = v
+                .get("runs")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{} 里没有 runs 数组", src))?;
+            if let Some(want) = num(&m, "runs") {
+                if runs.len() as f64 != want {
+                    return Err(format!("写 {} 遍，文件里 {} 遍", want, runs.len()));
+                }
+            }
+            if runs.len() < 2 {
+                return Err("少于两遍，谈不上稳不稳".into());
+            }
+            let key = |r: &Value, k: &str| r.get(k).and_then(Value::as_f64).unwrap_or(-1.0);
+            let first = runs[0].clone();
+            for (i, r) in runs.iter().enumerate().skip(1) {
+                for k in ["hit@1", "hit@3", "hit@5", "mrr@5"] {
+                    if (key(r, k) - key(&first, k)).abs() > 1e-9 {
+                        return Err(format!("第 {} 遍 {} 是 {}，第 1 遍是 {}", i + 1, k, key(r, k), key(&first, k)));
+                    }
+                }
+            }
+            Ok(format!(
+                "{} 遍逐遍一致（@1 {:.0} / mrr {:.3}）",
+                runs.len(),
+                key(&first, "hit@1"),
+                key(&first, "mrr@5")
+            ))
+        }
+        "lines" => {
+            let n = read_lines_count(&path)?;
+            match num(&m, "lines") {
+                Some(w) if (n as f64 - w).abs() > 0.01 => {
+                    Err(format!("写 {:.0} 行，文件里 {} 行", w, n))
+                }
+                Some(_) => Ok(format!("数出 {} 行", n)),
+                None => Err("lines 类要给 lines".into()),
+            }
+        }
+        "bytes" => {
+            let n = fs::metadata(&path)
+                .map_err(|e| format!("读不了 {}：{}", src, e))?
+                .len();
+            match num(&m, "bytes") {
+                Some(w) if (n as f64 - w).abs() > 0.5 => Err(format!("写 {:.0} 字节，文件 {} 字节", w, n)),
+                Some(_) => Ok(format!("量出 {} 字节", n)),
+                None => Err("bytes 类要给 bytes".into()),
+            }
+        }
+        "ratio" => {
+            let basis = c.get("basis").and_then(Value::as_str).unwrap_or("");
+            if basis.trim().is_empty() {
+                return Err("ratio 类要给 basis：分子分母是从哪里数出来的".into());
+            }
+            match (num(&m, "num"), num(&m, "den"), num(&m, "pct")) {
+                (Some(n), Some(d), Some(p)) => {
+                    if d <= 0.0 {
+                        return Err("分母是 0".into());
+                    }
+                    let got = round1(n / d * 100.0);
+                    if (got - p).abs() > 0.06 {
+                        return Err(format!("写 {:.1}%，{} / {} = {:.1}%", p, n, d, got));
+                    }
+                    Ok(format!("{:.0}/{:.0} = {:.1}%", n, d, got))
+                }
+                _ => Err("ratio 类要给 num、den、pct".into()),
+            }
+        }
+        "manual" => {
+            let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
+            if v.trim().is_empty() {
+                Err("manual 类必须给 verify：一条能复算的命令".into())
+            } else {
+                Ok(format!("人工复算：{}", v))
+            }
+        }
+        other => Err(format!("不认识的 kind「{}」", other)),
+    }
+}
+
+pub fn run(args: &[String]) -> Result<i32, String> {
+    let root = crate::pack::find_root()?;
+    let p = root.join("bench").join("claims.json");
+    let txt = fs::read_to_string(&p).map_err(|e| format!("读不了 {}：{}", p.display(), e))?;
+    let doc: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", p.display(), e))?;
+    let claims = doc
+        .get("claims")
+        .and_then(Value::as_array)
+        .ok_or("claims.json 里没有 claims 数组")?;
+    let list_only = args.iter().any(|a| a == "--list");
+
+    let mut rep = Report { ok: 0, bad: Vec::new(), manual: 0, total: claims.len() };
+    let mut ids: BTreeMap<String, String> = BTreeMap::new(); // id → status
+    let mut rows: Vec<(String, String, String, bool, String)> = Vec::new();
+
+    for c in claims {
+        let id = c.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+        let say = c.get("say").and_then(Value::as_str).unwrap_or("").to_string();
+        let status = c.get("status").and_then(Value::as_str).unwrap_or("").to_string();
+        let kind = c.get("kind").and_then(Value::as_str).unwrap_or("").to_string();
+        let src = c.get("source").and_then(Value::as_str).unwrap_or("").to_string();
+        let mut note = String::new();
+        let mut ok = true;
+
+        // 1. 编号
+        let shaped = id.len() == 5 && id.starts_with("C-") && id[2..].chars().all(|ch| ch.is_ascii_digit());
+        if !shaped {
+            ok = false;
+            note = format!("编号「{}」不是 C-001 这种形状", id);
+        } else if ids.contains_key(&id) {
+            ok = false;
+            note = format!("编号 {} 重复", id);
+        }
+        ids.insert(id.clone(), status.clone());
+
+        // 2. 状态
+        if ok && !["active", "superseded", "withdrawn"].contains(&status.as_str()) {
+            ok = false;
+            note = format!("status「{}」只认 active / superseded / withdrawn", status);
+        }
+        if ok && status != "active" {
+            let why = c.get("why").and_then(Value::as_str).unwrap_or("");
+            if why.trim().is_empty() {
+                ok = false;
+                note = "作废了但没写 why".into();
+            } else if status == "superseded" {
+                let by = c.get("by").and_then(Value::as_str).unwrap_or("");
+                if by.trim().is_empty() {
+                    ok = false;
+                    note = "superseded 要写 by：被哪一条取代".into();
+                } else {
+                    note = format!("已由 {} 取代", by);
+                }
+            } else {
+                note = format!("已撤回：{}", why);
+            }
+        }
+
+        // 3. 来源必须存在且已入库
+        if ok && status == "active" {
+            if src.is_empty() {
+                ok = false;
+                note = "active 必须给 source".into();
+            } else if !root.join(&src).exists() {
+                ok = false;
+                note = format!("source 不存在：{}", src);
+            } else if !tracked(&root, &src) {
+                ok = false;
+                note = format!("source 没入库：{}（外人复算不了）", src);
+            }
+        }
+
+        // 4. 当场复算
+        if ok && status == "active" {
+            match recompute(&root, c) {
+                Ok(s) => note = s,
+                Err(e) => {
+                    ok = false;
+                    note = e;
+                }
+            }
+            if kind == "manual" {
+                rep.manual += 1;
+            }
+        }
+
+        // 5. 说法里的百分数得在 metrics 里有对应值
+        if ok && status == "active" {
+            let mut pool = Vec::new();
+            nums_of(&m(&c), &mut pool);
+            for p in pcts(&say) {
+                if !pool.iter().any(|x| (x - p).abs() <= 0.06) {
+                    ok = false;
+                    note = format!("说法里写了 {:.1}%，metrics 里找不到这个数", p);
+                    break;
+                }
+            }
+        }
+
+        if ok {
+            rep.ok += 1;
+        } else {
+            rep.bad.push(format!("{}：{}", id, note));
+        }
+        rows.push((id, status, kind, ok, note));
+    }
+
+    // superseded 的 by 必须指向一条存在的 active
+    for c in claims {
+        let status = c.get("status").and_then(Value::as_str).unwrap_or("");
+        if status != "superseded" {
+            continue;
+        }
+        let by = c.get("by").and_then(Value::as_str).unwrap_or("");
+        let id = c.get("id").and_then(Value::as_str).unwrap_or("");
+        match ids.get(by) {
+            Some(s) if s == "active" => {}
+            Some(_) => rep.bad.push(format!("{}：被取代者 {} 自己也不 active", id, by)),
+            None => rep.bad.push(format!("{}：by 指向的 {} 不在台账里", id, by)),
+        }
+    }
+
+    // 同一 kind + source 的两条 active，不许对同一个指标给出不同数值
+    if !list_only {
+        let mut seen: BTreeMap<(String, String, String), (String, f64)> = BTreeMap::new();
+        for c in claims {
+            if c.get("status").and_then(Value::as_str) != Some("active") {
+                continue;
+            }
+            let id = c.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+            let kind = c.get("kind").and_then(Value::as_str).unwrap_or("").to_string();
+            let src = c.get("source").and_then(Value::as_str).unwrap_or("").to_string();
+            let band = c.get("band").and_then(Value::as_str).unwrap_or("").to_string();
+            if let Some(mv) = c.get("metrics").and_then(Value::as_object) {
+                for (k, val) in mv {
+                    if let Some(f) = val.as_f64() {
+                        // 指标键带上档位：不同档的 total 本来就该不一样
+                        let key = (kind.clone(), src.clone(), format!("{}/{}", band, k));
+                        if let Some((prev_id, prev)) = seen.get(&key) {
+                            if (prev - f).abs() > 0.005 {
+                                rep.bad.push(format!(
+                                    "{} 与 {} 对 {} 的 {} 说法不一：{:.3} vs {:.3}",
+                                    prev_id, id, src, k, prev, f
+                                ));
+                            }
+                        } else {
+                            seen.insert(key, (id.clone(), f));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 输出
+    println!();
+    println!("结论台账（bench/claims.json）");
+    println!();
+    for (id, status, kind, ok, note) in &rows {
+        let mark = match status.as_str() {
+            "active" => {
+                if *ok {
+                    "[对]"
+                } else {
+                    "[差]"
+                }
+            }
+            "superseded" => "[旧]",
+            _ => "[撤]",
+        };
+        let kind_s = if status == "active" { format!("{:<9}", kind) } else { format!("{:<9}", "-") };
+        println!("  {} {} {} {}", mark, id, kind_s, note);
+    }
+
+    // manual 占比
+    let active_n = rows.iter().filter(|r| r.1 == "active").count();
+    if active_n > 0 && rep.manual * 2 > active_n {
+        rep.bad.push(format!(
+            "只能人工复算的占 {}/{}，过半了——台账在偷懒",
+            rep.manual, active_n
+        ));
+    }
+
+    println!();
+    let act = rows.iter().filter(|r| r.1 == "active").count();
+    let old = rows.iter().filter(|r| r.1 == "superseded").count();
+    let gone = rows.iter().filter(|r| r.1 == "withdrawn").count();
+    println!(
+        "在册 {} 条：active {} / superseded {} / withdrawn {}；其中机器复算 {} 条、人工 {} 条",
+        rep.total,
+        act,
+        old,
+        gone,
+        act - rep.manual.min(act),
+        rep.manual
+    );
+    if rep.bad.is_empty() {
+        println!("全部 {} 条通过，台账和结果文件对得上。", rep.total);
+    } else {
+        println!("要处理 {} 处：", rep.bad.len());
+        for b in &rep.bad {
+            println!("  · {}", b);
+        }
+    }
+    println!();
+    Ok(if rep.bad.is_empty() { 0 } else { 1 })
+}
+
+fn m(c: &Value) -> Value {
+    c.get("metrics").cloned().unwrap_or(Value::Null)
+}

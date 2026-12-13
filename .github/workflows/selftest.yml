@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: cargo test（10 项金标准）
+      - name: cargo test（11 项金标准）
         working-directory: rust/mbench
         run: cargo test --release
       - name: mbench verify（磁盘副本与内嵌题库逐字节一致）
@@ -54,6 +54,9 @@ jobs:
       - name: 文档数字与实测对得上（指纹 / 成绩 / 版本行 / 控制字符 / 旧口径）
         working-directory: rust/mbench
         run: cargo run --release -- nums
+
+      - name: 结论台账（对外说法能当场复算，作废的写明原因）
+        run: cargo run --release -- claims
       - name: 施工单与实测一致（docs/失手规格.md 那 33 行逐列对账）
         working-directory: rust/mbench
         run: cargo run --release -- spec
