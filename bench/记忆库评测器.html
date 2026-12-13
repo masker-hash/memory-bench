@@ -321,9 +321,9 @@ h1,h2,h3{letter-spacing:-.01em}
 <div class="qq">复制这段话，发给 AI 让它替你接入并跑分</div>
 <div class="note">粘到 Claude Code / Cursor / 豆包的对话里就行：它自己取题库、写库、跑题、把分数报给你，你不用填接口地址，也不用下载任何东西。一般 5 到 10 分钟跑完，绝大部分时间花在把 118 条逐条写进库上。</div>
 <button class="bigbtn" onclick="copyPrompt()">一键复制</button>
-<pre id="aiprompt" class="pre">帮我用一套本地题库测一下我的长期记忆库。题库就在我打开这个网页的那个文件夹里：AGENT.md 是说明；v2\corpus.jsonl 是 118 条要写进库的语料（一个文件，全部写进去）；v2\questions.jsonl 是 78 道真题；v2\questions_absent.jsonl 是 14 道假题。网页文件叫「记忆库评测器.html」，在电脑上搜到这个文件，旁边就是这个题库文件夹；找不到就跟我说，我把整个文件夹发给你。
+<pre id="aiprompt" class="pre">帮我用一套本地题库测一下我的长期记忆库。题库就在我打开这个网页的那个文件夹里：AGENT.md 是说明；v2\corpus.jsonl 是 118 条要写进库的语料（一个文件，全部写进去）；v2\questions.jsonl 是 82 道真题；v2\questions_absent.jsonl 是 14 道假题。网页文件叫「记忆库评测器.html」，在电脑上搜到这个文件，旁边就是这个题库文件夹；找不到就跟我说，我把整个文件夹发给你。
 
-请按 AGENT.md 做完：把 corpus 里 118 条逐条写进我的记忆库，每条带上 bench-<id> 标记；然后把我下面给你的那些题逐个检索一次、各取前 5 条（题号和数量我都写在最后，别多跑也别少跑）；跑之前先做 AGENT.md 第 3 节的三步自检，自检不过先修别硬跑；最后产出 result.jsonl。产出之后别停：如果这台电脑有 Python 3.8+，接着跑 python 判分.py --answers result.jsonl --set 92（判分.py 就在同一个文件夹里），把它打出来的那几行原样贴给我，别自己另算一套；没有 Python 才按 AGENT.md 第 7 节自己数，并说明是手数的。
+请按 AGENT.md 做完：把 corpus 里 118 条逐条写进我的记忆库，每条带上 bench-<id> 标记；然后把我下面给你的那些题逐个检索一次、各取前 5 条（题号和数量我都写在最后，别多跑也别少跑）；跑之前先做 AGENT.md 第 3 节的三步自检，自检不过先修别硬跑；最后产出 result.jsonl。产出之后别停：如果这台电脑有 Python 3.8+，接着跑 python 判分.py --answers result.jsonl --set 96（判分.py 就在同一个文件夹里），把它打出来的那几行原样贴给我，别自己另算一套；没有 Python 才按 AGENT.md 第 7 节自己数，并说明是手数的。
 
 动手之前先跟我说一句大概要多久（写库大概几分钟、跑题大概几分钟），我心里有个数，然后再开始。
 
@@ -1183,7 +1183,7 @@ function copyPrompt(){
   const ids = qsetList().map(x=>x.id);
   let t=document.getElementById('aiprompt').textContent;
   t += '\n\n这次要考的题：一共 '+ids.length+' 道，题号是\n' + ids.join(' ') +
-       '\n\n（这是我在页面上选的题量：' + (QSET===12?'快测 12 道':QSET===96?'全部 96 道，含 14 道假题':QSET===78?'真题 78 道，不含假题':'老口径 62 道') +
+       '\n\n（这是我在页面上选的题量：' + (QSET===12?'快测 12 道':QSET===96?'全部 96 道，含 14 道假题':QSET===82?'真题 82 道，不含假题':'老口径 62 道') +
        '。就考这些，按 id 出 result.jsonl，一行一道。）';
   const done=()=>{ const b=document.getElementById('bundlemsg'); if(b) b.innerHTML='<div class="note" style="color:var(--good)">那句话已经复制好，粘到对话里就行。</div>'; };
   if(navigator.clipboard&&navigator.clipboard.writeText){

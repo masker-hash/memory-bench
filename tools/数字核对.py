@@ -68,6 +68,56 @@ def check_fp():
         ok.append("指纹")
 
 
+def check_text_hygiene():
+    """三类靠人眼记不住、必须机械抓的错（2026-12-13 加，审核报告 P0-1/P0-6 的教训）。
+
+    1. 控制字符：PowerShell 写中文时会把 \\u001b / \\u000b 塞进来，肉眼看不见；
+    2. LICENSE 里的版本行：0.26 出包时漏过一次，0.30 扩题后又漏一次；
+    3. 包版本：README 首行 / 发布说明 / LICENSE 三处必须和 zip 名字里的版本对上。
+    """
+    # 1. 控制字符
+    ctl = []
+    for p in sorted(list(SRC.glob("*.md")) + list((SRC / "web").glob("*.html"))
+                    + [SRC / "LICENSE", SRC / "判分.py", SRC / "run_bench.py", SRC / "发布自检.py"]):
+        if not p.exists():
+            continue
+        for i, ch in enumerate(read(p)):
+            if ord(ch) < 32 and ch not in "\n\r\t":
+                ctl.append((p.name, i, repr(ch)))
+    if ctl:
+        for name, i, c in ctl[:5]:
+            bad.append("%s 第 %d 个字符是控制字符 %s" % (name, i, c))
+        print("  [差] 控制字符：%d 处（%s）" % (len(ctl), ctl[0][0]))
+    else:
+        print("  [OK]   控制字符：文本里没有不可见的控制字符")
+        ok.append("控制字符")
+
+    # 2 & 3. 版本行
+    pkg = None
+    zips = sorted(SRC.parent.parent.joinpath("发布").glob("*.zip"))
+    if zips:
+        m = re.search(r"(\d+\.\d+)\.zip$", zips[-1].name)
+        pkg = m.group(1) if m else None
+    lic = read(SRC / "LICENSE")
+    bad_ver = re.findall(r"评测题(?:库)?\s*0\.\d\d", lic)
+    if "题库版本 0.30" not in lic:
+        bad.append("LICENSE 里没有「题库版本 0.30」这一行（它必须写清题库版本）")
+    if any(not v.startswith("评测题") or "0.30" not in v for v in bad_ver):
+        bad.append("LICENSE 版本行里有对不上的版本：%s" % bad_ver)
+    if pkg:
+        heads = {"README.md": read(SRC / "README.md").splitlines()[0],
+                 "发布说明.md": read(SRC / "发布说明.md")}
+        for name, txt in heads.items():
+            body = txt if isinstance(txt, str) else "\n".join(txt[:6])
+            if pkg not in body:
+                bad.append("%s 里没写包版本 %s" % (name, pkg))
+        if pkg not in lic:
+            bad.append("LICENSE 里没写包版本 %s" % pkg)
+    if not [b for b in bad if ("LICENSE" in b or "包版本" in b)]:
+        print("  [OK]   版本行：LICENSE 写题库 0.30%s" % ("，包 %s 三处一致" % pkg if pkg else ""))
+        ok.append("版本行")
+
+
 def grab(text, label):
     """从「| 第一名命中（@1） | **74.4%**（61 / 82） |」这类行里取百分数。"""
     m = re.search(re.escape(label) + r".*?(\d+\.\d+)%", text)
@@ -145,6 +195,8 @@ def main():
     check_fp()
     print("\n二、成绩")
     check_scores(Path(a.results))
+    print("\n三、文本卫生（控制字符 / LICENSE 版本行 / 包版本）")
+    check_text_hygiene()
     print("\n结果：%d 类通过，%d 处要处理" % (len(ok), len(bad)))
     if bad:
         print("要处理的：")

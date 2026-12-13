@@ -1,4 +1,4 @@
-本作品（记忆库检索评测题 0.26，含题目、语料、判分脚本与页面）采用
+本作品（记忆库检索评测题，题库版本 0.30，发布包 0.35，含题目、语料、判分脚本与页面）采用
 Creative Commons Attribution 4.0 International（CC BY 4.0）许可。
 
 你可以自由地：
@@ -7,7 +7,7 @@ Creative Commons Attribution 4.0 International（CC BY 4.0）许可。
 
 但必须遵守：
   署名 —— 必须给出适当的署名，提供指向本许可的链接，并说明是否作了修改。
-          署名方式：注明「记忆库检索评测题 0.26，作者 masker-hash，
+          署名方式：注明「记忆库检索评测题 0.30，作者 masker-hash，
           来源 https://github.com/masker-hash/memory-bench」。
           不得以任何方式暗示作者为你或你的使用背书。
   无附加限制 —— 不得适用法律术语或技术措施，限制他人依本许可可享有的权利。
@@ -18,7 +18,8 @@ Creative Commons Attribution 4.0 International（CC BY 4.0）许可。
   https://creativecommons.org/licenses/by/4.0/legalcode.zh-Hans
   https://creativecommons.org/licenses/by/4.0/legalcode
 
-题库指纹：92 题全集 = 06577d22d916335a（78 真题 + 14 假题），只算真题 = 9283479580288d26。
+题库指纹（题库版本 0.30，往后改题即变）：96 题全集 = 6d0223bcbb976c93
+（82 道真题 + 14 道假题）；只算真题 = 1e396f9ed8b4aa7c；语料 = 1480203349817748。
 改了题目、选项或 gold，指纹就会变，分数不再可比——这也是署名里要写版本号的原因。
 
 许可说明：题库本身按 CC BY 4.0 对外，题面和语料可以引用、可以转载，注明版本与指纹即可。

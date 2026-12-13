@@ -349,8 +349,8 @@ h1,h2,h3{letter-spacing:-.01em}
 <div class="note" style="margin:12px 0 18px;background:rgba(181,138,43,.08)">
 <b>这页分两段：上面两张是 0.30 这轮真跑出来的</b>（82 道同一批、62 道共同题），与题库现在的指纹 <code>1e396f9ed8b4aa7c</code> 对齐；<b>下面那张五行表是 0.25 的 78 道旧账</b>，只当历史记录，别拿它跟 0.30 的数直接比。
 </div>
-<h2 style="margin-top:26px">82 道同一批：一家外部库真跑了一次</h2>
-<p class="lede">六家里只有一家能在这台机器上不花钱跑起来（其余五家要么必须填模型 key，要么必须装 2GB 的 torch）。它装上了，也在同一份 118 条语料、同一批 82 道题上跑完了。<b>但它只跑到「存进去 + 向量检索」这一层</b>——它的抽取层、画像层都要 LLM，这台机器没有；关键词混合层也因为缺分词模型没打开。</p>
+<h2 style="margin-top:26px">82 道同一批：两家外部库真跑了一次</h2>
+<p class="lede">六家里有两家能在这台机器上不花钱跑起来（其余四家要么必须填模型 key，要么必须装 2GB 的 torch，要么必须有 Docker + 图数据库）。两家都装上了，也在同一份 118 条语料、同一批 82 道题上跑完了。<b>但它们都只跑到「存进去 + 本地向量检索」这一层</b>——甲乙的抽取层、画像层都要 LLM，这台机器没有；关键词混合层也因为缺分词模型没打开。</p>
 
 <table id="t82">
 <thead><tr><th>跑法</th><th>答得准（第一名命中）</th><th>放宽到前三条</th></tr></thead>
@@ -358,9 +358,10 @@ h1,h2,h3{letter-spacing:-.01em}
 <tr><td>我们的库（0.30，真向量 + 面板配置）</td><td><b>74.4%</b>（61 / 82）</td><td>91.5%（75 / 82）</td></tr>
 <tr><td>国外的某库（这轮真跑，只用向量那层）</td><td>70.7%（58 / 82）</td><td>95.1%（78 / 82）</td></tr>
 <tr><td>裸向量（同一个库里直接算余弦，作对照）</td><td>70.7%（58 / 82）</td><td>95.1%（78 / 82）</td></tr>
+<tr><td>本地笔记式记忆库（这轮真跑，自带中文小嵌入）</td><td>68.3%（56 / 82）</td><td><b>96.3%</b>（79 / 82）</td></tr>
 </tbody>
 </table>
-<p class="note">第三行是关键：<b>这家跑出来的数和「裸向量」一模一样（58 / 82）</b>，说明这轮它的加分项一个都没生效，测到的只是向量检索本身。别把它当成这家系统的真实水平——真水平得让它开抽取层，那要模型 key。<br>另一件值得说的：它的「前三条」比我们高 3.6 点（78 对 75），但「第一名」低 3.7 点（58 对 61）——它更爱把几个都像的条目一起塞进来，我们更倾向只押一个。</p>
+<p class="note">第三行是关键：<b>国内的某库跑出来的数和「裸向量」一模一样（58 / 82）</b>，说明这轮它的加分项一个都没生效，测到的只是向量检索本身。别把它当成这家系统的真实水平——真水平得让它开抽取层，那要模型 key。<br>最后一行是另一家：它前三条 96.3%，比我们高 4.8 点，第一名却低 6.1 点。原因是它「宽召回、窄精排」——几条相关的都塞进来，谁排第一看字面；我们反过来只押一个。它的短板也查到了：被新信息覆盖的那一档只拿 2/10（我们 7/10），因为它不认「旧的那条已经被新的取代」。<br>两家的共同局限：都只开了本地向量这一层，所以这两列不能代表它们开满时的水平，只能说明「不花钱、不上 LLM」能达到什么。</p>
 <p class="note">假题这一维这版第一次量：<b>14 道全给条目，0 道拒答</b>（用 <code>--absent-mode inject</code>，<code>count==0</code> 才算拒答）。不是门限没搬——是分数本身分不开：假题第一条相似度中位 <b>0.36</b>、真题 <b>0.41</b>；门槛 0.35 时假题只拦下 7 道，真题先误伤 20 道。如实记 0/14。</p>
 
 <h2 style="margin-top:26px">62 道共同题上的对齐对比</h2>
@@ -443,9 +444,9 @@ h1,h2,h3{letter-spacing:-.01em}
 
 
 <p class="foot">
-题库 0.26 ｜ 生成时间 2026-12-12 ｜ 语料 118 条 ｜ 正样本 78 题 ｜ 负样本 14 题 ｜ 全部在本机运行，不联网、不上传任何数据。<br>
+题库 0.30（发布包 0.35）｜ 语料 118 条 ｜ 正样本 82 题 ｜ 负样本 14 题 ｜ 全部在本机运行，不联网、不上传任何数据。页里 78 道那张表是 0.25 的旧账，只作历史记录。<br>
 下面五家的成绩都是这一批 <b>78 道真题 + 14 道假题</b>上真跑出来的，同一份 118 条语料、同一把尺子；十档里「数数」并进了跨条聚合、「过期失效」并进了已被更新，各家还是按同一把尺子量。<br>
-公开成绩收集处：<a href="https://github.com/masker-hash/memory-bench-scores" target="_blank" style="color:var(--accent)">github.com/masker-hash/memory-bench-scores</a>
+公开成绩收集处暂未开放——等题库正式发布之后再开榜，现在跑完的分先自己存着。
 </p>
 </div>
 <script>
@@ -699,7 +700,7 @@ renderQ();
   var host = document.getElementById('board');
   var BASE = (window.MB_UPLOAD_BASE || '').replace(/\/+$/, '');
   if(!host) return;
-  if(!BASE){ host.innerHTML = '<p class="note">这个页面没连成绩收集服务，所以这里不列榜。成绩榜在 GitHub：<a href="https://github.com/masker-hash/memory-bench-scores" target="_blank">masker-hash/memory-bench-scores</a>，点开就是最新的；想上榜，回首页跑一次，点右下角「生成成绩单」。</p>'; return; }
+  if(!BASE){ host.innerHTML = '<p class="note">这个页面没连成绩收集服务，所以这里不列榜；公开榜也还没开（等题库正式发布）。想留档，回首页跑一次，点右下角「生成成绩单」，自己存着。</p>'; return; }
   function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   fetch(BASE + '/top10?limit=20', {cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -886,7 +887,7 @@ details.fold{margin:10px 0}
 details.fold>summary{padding:10px 14px;font-size:13px}</style>
 <div class="fbfoot">
 <button id="fbBtn" onclick="fbOpen()">
-  <span>成绩单，贴到公开榜</span>
+  <span>成绩单，先自己存着</span>
   <small>这一页不联网，你自己贴</small>
 </button>
 </div>
@@ -1134,10 +1135,10 @@ details.fold>summary{padding:10px 14px;font-size:13px}</style>
     var copied = false;
     try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); copied = true; } } catch(e) {}
     box.className = 'fbMsg ok';
-    box.innerHTML = '成绩单好了。下面这段全选复制，去公开榜提一条就行。<br>'
+    box.innerHTML = '成绩单好了。下面这段全选复制、自己存着；公开榜等题库正式发布之后再开。<br>'
       + '<textarea id="fbOut" readonly spellcheck="false" style="width:100%;height:160px;margin-top:8px;font:inherit;line-height:1.5;padding:8px;border-radius:8px;background:var(--card-2,#f3f5f9);color:var(--ink,#16181d);border:1px solid var(--line-2,#d3d9e2)"></textarea>'
       + '<div style="margin-top:8px">' + (copied ? '已经复制到剪贴板。' : '没自动复制的话，上面那段全选复制。')
-      + ' 公开榜：<a href="https://github.com/masker-hash/memory-bench-scores/issues/new" target="_blank" rel="noopener">点这里提一条</a>。</div>';
+      + ' 现在没有公开榜可以贴，别去找了。</div>';
     var ta = document.getElementById('fbOut');
     if(ta){ ta.value = txt; ta.focus(); ta.select(); }
     btn.disabled = false; btn.textContent = '再生成一次';
@@ -1159,7 +1160,7 @@ details.fold>summary{padding:10px 14px;font-size:13px}</style>
                                   : (p.runs === 2 ? '跑了 2 次，还差一次才算得准' : '只跑了 1 次（换库可差 13 点）')));
     if(p.note) L.push('备注：' + p.note);
     L.push('');
-    L.push('想公开的话，把这段贴到公开榜的 issue，或者直接发给作者。');
+    L.push('想留档的话，把这段存进自己的笔记；题库存档版本号、指纹一起存，别只存分数。');
     var name = '成绩单-' + d.getFullYear() + '-' + q(d.getMonth()+1) + '-' + q(d.getDate()) + '-' + q(d.getHours()) + q(d.getMinutes()) + '.txt';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([L.join('\n')], {type:'text/plain;charset=utf-8'}));
