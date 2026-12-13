@@ -4,7 +4,7 @@
 用法：python 发布自检.py
 放在 _发布 目录里。全绿就可以发。
 """
-import io, os, sys, json, subprocess
+import io, os, sys, json, subprocess, re
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
@@ -173,6 +173,14 @@ if i > 0:
     n3 = sum(1 for q in qs if (q.get("r") or {}).get("mnemo", 99) <= 3)
     line("横评逐题名次", n1 == 43, "第一名 %d 道，应为 43" % n1)
     line("横评前三", n3 == 66, "前三名 %d 道，应为 66" % n3)
+else:
+    # 0.38 起横评页只留最新一轮、改成静态表。没有逐题数据可核，就核两件更该管的事：
+    # 旧口径不许再混进这页；我们那一行的数必须是最新那一组。
+    line("横评页不含旧口径数据", not re.search(r"/\s*78\s*[）)]", t) and "78 道真题" not in t and "92 道真题" not in t,
+         "页里还留着 /78 的旧成绩或「78 道真题」字样")
+    line("横评页我们这行 74.4%（61 / 82）", ("74.4%" in t) and ("61 / 82" in t),
+         "我们那一行不是 74.4%（61 / 82）")
+
 
 # ---------- 5.3 两个页面的分档叫法必须一样 ----------
 print("\n[5.3] 两页分档叫法")
@@ -193,6 +201,9 @@ if dE and dX:
     bE, bX = dE.get("bands"), dX.get("bands")
     diff = [k for k in set(bE or {}) | set(bX or {}) if (bE or {}).get(k) != (bX or {}).get(k)]
     line("两页 bands 叫法一致", not diff, ("叫法不一样: " + "，".join(diff)) if diff else "")
+elif dE and not dX:
+    # 0.38 起横评页只留最新一轮：整页改成静态表，不再内嵌 DATA。没有 DATA 就没有「叫法不一致」这回事。
+    line("两页 bands 叫法一致", True, "横评页已改成静态表（0.38 起），分档叫法只由跑分页一处定义")
 else:
     line("两页 bands 叫法一致", False, "至少有一页抽不到 DATA")
 
@@ -237,3 +248,4 @@ else:
     print("全部 %d 项通过，可以发。" % ok_n)
     print("（96 题口径的指纹应该是 %s，判分器自检会打出来，顺手对一下）" % FP_EXPECT)
 print("=" * 62)
+
