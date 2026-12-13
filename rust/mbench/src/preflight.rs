@@ -256,7 +256,8 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
             .output()
             .map_err(|e| e.to_string())?;
         let txt = String::from_utf8_lossy(&out.stdout).to_string();
-        let pass = txt.contains("全部 48 项通过");
+        // 不看固定项数：项数会随检查增加而变，只要求「退出码 0 + 明说全部通过」
+        let pass = out.status.success() && txt.contains("全部 ") && txt.contains("项通过");
         if !pass {
             let tail: Vec<&str> = txt.trim().lines().rev().take(3).collect();
             println!("     子进程末尾：{}", tail.join(" / "));

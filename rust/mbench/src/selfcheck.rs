@@ -359,6 +359,14 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
                 xt.contains("让 AI 帮你把记忆库搭好"),
                 "横评页三条硬条件下面缺「让 AI 搭库再接入」这条出路",
             );
+            t.ck(
+                "横评页有 100 道那一块（我们 65.0% + 三条离线基线）",
+                xt.contains("65 / 100")
+                    && xt.contains("55.0%（55 / 100）")
+                    && xt.contains("52.0%（52 / 100）")
+                    && xt.contains("48.0%（48 / 100）"),
+                "横评页缺 0.51 的 100 道对比块，或基线数没跟着重跑",
+            );
         }
     }
 
