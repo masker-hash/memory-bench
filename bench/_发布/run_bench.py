@@ -704,6 +704,13 @@ def main():
     if a.backend == 'http':
         env.update(lib_env(a.base_url, a.token))
         env['base'] = a.base_url
+        # 跑之前就把退化嵌入喊出来：这一档跑出来的分只能证明「连得上」，不能拿去比
+        q = str(env.get('embed_quality') or '').lower()
+        if 'degraded' in q:
+            print('\n[警告] 这个库的嵌入是退化档（%s）。分数会掉到 40%% 上下，只够证明连通，'
+                  '别拿去跟别人比。' % env.get('embed_quality'), file=sys.stderr)
+        elif not q:
+            print('\n[提醒] /health 里没有 embed_quality，确认它是真向量再拿去比。', file=sys.stderr)
 
     if a.print_config:
         print(json.dumps(env, ensure_ascii=False, indent=1))
