@@ -272,10 +272,12 @@ pub fn run(args: &[String]) -> Result<i32, String> {
         .and_then(Value::as_array)
         .ok_or("claims.json 里没有 claims 数组")?;
     let list_only = args.iter().any(|a| a == "--list");
+    let md = args.iter().any(|a| a == "--md");
+    let md_check = md && args.iter().any(|a| a == "--check");
 
     let mut rep = Report { ok: 0, bad: Vec::new(), manual: 0, total: claims.len() };
     let mut ids: BTreeMap<String, String> = BTreeMap::new(); // id → status
-    let mut rows: Vec<(String, String, String, bool, String)> = Vec::new();
+    let mut rows: Vec<(String, String, String, String, bool, String)> = Vec::new(); // id, say, status, kind, ok, note
 
     for c in claims {
         let id = c.get("id").and_then(Value::as_str).unwrap_or("").to_string();
@@ -366,7 +368,7 @@ pub fn run(args: &[String]) -> Result<i32, String> {
         } else {
             rep.bad.push(format!("{}：{}", id, note));
         }
-        rows.push((id, status, kind, ok, note));
+        rows.push((id, say, status, kind, ok, note));
     }
 
     // superseded 的 by 必须指向一条存在的 active
@@ -416,11 +418,42 @@ pub fn run(args: &[String]) -> Result<i32, String> {
         }
     }
 
+    // --md：把在册情况渲染成 markdown，文档里那块由它生成，别手抄。
+    if md {
+        let body = render_md(&rows);
+        if md_check {
+            let dp = root.join("docs").join("结论台账.md");
+            let txt = fs::read_to_string(&dp)
+                .map_err(|e| format!("读不了 {}：{}", dp.display(), e))?
+                .replace("\r\n", "\n");
+            match block_of(&txt) {
+                Some(b) if b.trim_end() == body.trim_end() => {
+                    println!("文档里的清单与台账一致（{} 条）。", rows.len());
+                }
+                Some(_) => {
+                    rep.bad.push("docs/结论台账.md 里的清单与台账不一致：重跑 mbench claims --md 覆盖".into());
+                }
+                None => {
+                    rep.bad.push("docs/结论台账.md 里找不到 <!-- claims:begin --> / <!-- claims:end --> 标记".into());
+                }
+            }
+        } else {
+            print!("{}", body);
+        }
+        if !rep.bad.is_empty() {
+            for b in &rep.bad {
+                eprintln!("要处理：{}", b);
+            }
+            return Ok(1);
+        }
+        return Ok(0);
+    }
+
     // 输出
     println!();
     println!("结论台账（bench/claims.json）");
     println!();
-    for (id, status, kind, ok, note) in &rows {
+    for (id, _say, status, kind, ok, note) in &rows {
         let mark = match status.as_str() {
             "active" => {
                 if *ok {
@@ -437,7 +470,7 @@ pub fn run(args: &[String]) -> Result<i32, String> {
     }
 
     // manual 占比
-    let active_n = rows.iter().filter(|r| r.1 == "active").count();
+    let active_n = rows.iter().filter(|r| r.2 == "active").count();
     if active_n > 0 && rep.manual * 2 > active_n {
         rep.bad.push(format!(
             "只能人工复算的占 {}/{}，过半了——台账在偷懒",
@@ -446,9 +479,9 @@ pub fn run(args: &[String]) -> Result<i32, String> {
     }
 
     println!();
-    let act = rows.iter().filter(|r| r.1 == "active").count();
-    let old = rows.iter().filter(|r| r.1 == "superseded").count();
-    let gone = rows.iter().filter(|r| r.1 == "withdrawn").count();
+    let act = rows.iter().filter(|r| r.2 == "active").count();
+    let old = rows.iter().filter(|r| r.2 == "superseded").count();
+    let gone = rows.iter().filter(|r| r.2 == "withdrawn").count();
     println!(
         "在册 {} 条：active {} / superseded {} / withdrawn {}；其中机器复算 {} 条、人工 {} 条",
         rep.total,
@@ -472,4 +505,38 @@ pub fn run(args: &[String]) -> Result<i32, String> {
 
 fn m(c: &Value) -> Value {
     c.get("metrics").cloned().unwrap_or(Value::Null)
+}
+
+fn status_cn(s: &str) -> &'static str {
+    match s {
+        "active" => "在册",
+        "superseded" => "被取代",
+        _ => "撤回",
+    }
+}
+
+/// 渲染文档里那块表。列：编号 / 说法 / 状态 / 复算。
+fn render_md(rows: &[(String, String, String, String, bool, String)]) -> String {
+    let mut out = String::new();
+    out.push_str("| 编号 | 说法 | 状态 | 复算 |\n");
+    out.push_str("|---|---|---|---|\n");
+    for (id, say, status, _kind, ok, note) in rows {
+        let st = if status == "active" && !*ok {
+            format!("{}（现在对不上）", status_cn(status))
+        } else {
+            status_cn(status).to_string()
+        };
+        // 表格里不能出现竖线
+        let n = note.replace('|', "／").replace('\n', " ");
+        out.push_str(&format!("| {} | {} | {} | {} |\n", id, say.replace('|', "／"), st, n));
+    }
+    out
+}
+
+/// 取标记块之间的内容（不含标记行）。
+fn block_of(txt: &str) -> Option<String> {
+    let a = txt.find("<!-- claims:begin -->")?;
+    let a = a + "<!-- claims:begin -->".len();
+    let b = txt[a..].find("<!-- claims:end -->")? + a;
+    Some(txt[a..b].trim_matches('\n').to_string())
 }
