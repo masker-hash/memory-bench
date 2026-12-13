@@ -21,6 +21,8 @@
 //!
 //! 另加两条纪律：同一 `kind`+`source` 的两条 active 不许对同一个指标给出不同数值；
 //! `manual`（只能人工复算）占比不许过半，过了一半说明台账在偷懒。
+//!
+//! `--md` 把台账渲染成文档里那块表，`--md --check` 逐字比，防手改。
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -271,7 +273,6 @@ pub fn run(args: &[String]) -> Result<i32, String> {
         .get("claims")
         .and_then(Value::as_array)
         .ok_or("claims.json 里没有 claims 数组")?;
-    let list_only = args.iter().any(|a| a == "--list");
     let md = args.iter().any(|a| a == "--md");
     let md_check = md && args.iter().any(|a| a == "--check");
 
@@ -387,7 +388,7 @@ pub fn run(args: &[String]) -> Result<i32, String> {
     }
 
     // 同一 kind + source 的两条 active，不许对同一个指标给出不同数值
-    if !list_only {
+    {
         let mut seen: BTreeMap<(String, String, String), (String, f64)> = BTreeMap::new();
         for c in claims {
             if c.get("status").and_then(Value::as_str) != Some("active") {

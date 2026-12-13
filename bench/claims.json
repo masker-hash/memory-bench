@@ -167,6 +167,42 @@
    "scope": "0.50 早期的 14 道假题口径",
    "status": "withdrawn",
    "why": "补 24 道近邻探针后只有 26.3%，「一半」是 14 道小样本 + 探针偏简单造成的错觉"
+  },
+  {
+   "id": "C-014",
+   "say": "离线基线（只用混合通道、不开 RRF）@1 55.0%",
+   "kind": "score100",
+   "source": "bench/results/v51_hybrid_100.json",
+   "qset": 100,
+   "metrics": {
+    "at1": 55.0
+   },
+   "scope": "只当基线；真实检索是 RRF 混合，见 C-001",
+   "status": "active"
+  },
+  {
+   "id": "C-015",
+   "say": "离线基线（只用词法通道）@1 52.0%",
+   "kind": "score100",
+   "source": "bench/results/v51_lex_100.json",
+   "qset": 100,
+   "metrics": {
+    "at1": 52.0
+   },
+   "scope": "只当基线",
+   "status": "active"
+  },
+  {
+   "id": "C-016",
+   "say": "离线基线（只用向量通道）@1 48.0%",
+   "kind": "score100",
+   "source": "bench/results/v51_vec_100.json",
+   "qset": 100,
+   "metrics": {
+    "at1": 48.0
+   },
+   "scope": "只当基线",
+   "status": "active"
   }
  ]
 }
