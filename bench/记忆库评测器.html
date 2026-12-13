@@ -312,7 +312,6 @@ h1,h2,h3{letter-spacing:-.01em}
   <button data-v="104" onclick="qset(104)"><b>全部 104 道</b><br><span>90 道真题 + 14 道「库里答不出来」的题，7 到 9 分钟。连瞎编一起查</span></button>
 </div>
 <div class="note" id="qmsg">已选 <b>真题 90 道</b>，横评表就是这个口径；想连瞎编一起查，选「全部 104 道」。随时可以改。</div>
-<div class="btns" style="margin-top:8px"><button type="button" onclick="copyCmd62()" title="62 道是老口径，只在命令行复测用">内部复测：复制 62 道命令</button></div>
 </div>
 
 <input type="hidden" id="base" value="http://127.0.0.1:7788">
@@ -402,12 +401,6 @@ function qsetList(){                          // 这一轮要问的题，按顺�
   const qs = DATA.questions.filter(q=>inQset(q.id)).map(q=>({id:q.id,q:q.q}));
   if (QSET === 104) DATA.neg.forEach(q=>qs.push({id:q.id,q:q.q}));
   return qs;
-}
-function copyCmd62(){
-  const cmd = 'python run_bench.py --backend http --base-url http://127.0.0.1:7788 --set 62 --k 5\npython 判分.py --answers result.jsonl --set 62';
-  const done = () => { const m = document.getElementById('qmsg'); if (m) m.innerHTML = '已复制。<code>--set 62</code> 只在命令行复测用，这个分只能跟 0.23 的老成绩比。'; };
-  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(cmd).then(done).catch(done); }
-  else { const t = document.createElement('textarea'); t.value = cmd; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(t); done(); }
 }
 function qset(n){
   QSET = n; QSET_IDS = null;
