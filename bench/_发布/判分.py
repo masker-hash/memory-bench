@@ -213,12 +213,20 @@ def pick_qset(questions, qset):
     以前 grade 收下 qset 却没用它，--set 12 / 62 都拿全套去算，
     报出来的分子分母全是全套口径的，和页面、和横评都对不上。
     """
+    if qset == len(questions):        # 补题后的任意题量：等于库容量就是全量
+        return questions
     if qset in (100, 114):
+        if qset < len(questions):
+            raise SystemExit("--set %d 小于题库现有 %d 道；要全量请用 --set %d"
+                             % (qset, len(questions), len(questions)))
         return questions
     if qset in (92, 106):
         return [q for q in questions if q["id"] not in NEW90_IDS]
     if qset == 62:
         return [q for q in questions if q["id"] not in NEW_IDS and q["id"] not in NEW90_IDS]
+    if qset != 12:
+        raise SystemExit("--set %d 不认识：可选 12 / 62 / 92 / 100 / 106 / 114，"
+                         "或正好等于题库题数（当前 %d 道）" % (qset, len(questions)))
     by_band = {}
     for q in questions:
         by_band.setdefault(q.get("band") or "?", []).append(q["id"])
@@ -418,7 +426,7 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser(description="题库判分（只判分，不跑库）")
     ap.add_argument("--answers", help="答案文件（json / jsonl）")
-    ap.add_argument("--set", type=int, default=100, choices=[12, 62, 92, 100, 106, 114], dest="qset",
+    ap.add_argument("--set", type=int, default=100, dest="qset",
                     help="判几道：12 / 100（默认，横评就是这个口径）/ 114（含 14 道假题）；92 / 106 是老口径（100 里摘掉 0.45 补的 8 道）；62 是内部复测用的老集")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--out", help="把结果存成能上榜的 JSON")
