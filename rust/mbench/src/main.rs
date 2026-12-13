@@ -39,10 +39,11 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("dump") => cmd_dump(args),
         Some("score") => cmd_score(args),
         Some("emit-web") => cmd_emit_web(args),
+        Some("emit-list") => cmd_emit_list(args),
         Some("fp") => cmd_fp(),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
-            println!("用法：mbench verify | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] | fp");
+            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] | emit-list [--out 文件]");
             Ok(0)
         }
     }
@@ -336,3 +337,20 @@ fn cmd_score(args: &[String]) -> Result<i32, String> {
 
 
 
+
+fn cmd_emit_list(args: &[String]) -> Result<i32, String> {
+    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let default = here.join("../../bench/_发布/web/题库清单.html");
+    let tmpl_path = flag(args, "--template").map(PathBuf::from).unwrap_or(default);
+    let tmpl = fs::read_to_string(&tmpl_path)
+        .map_err(|e| format!("读模板 {} 失败：{}", tmpl_path.display(), e))?;
+    let html = mbench::list_page::build(&tmpl);
+    match flag(args, "--out") {
+        Some(p) => {
+            fs::write(&p, html.as_bytes()).map_err(|e| format!("写 {} 失败：{}", p, e))?;
+            println!("已写 {}（{} 字节）", p, html.len());
+        }
+        None => println!("{}", html),
+    }
+    Ok(0)
+}
