@@ -374,8 +374,52 @@ if not _problems and _tot != 33:
 line("横评页的「差在哪儿」表与实测一致", not _problems,
      "；".join(_problems) if _problems else "12 档、题数合计 33、12 个中位数逐个吻合")
 
-# ---------- 8.5 README 写的自检项数（含这一项） ----------
-print("\n[8.5] README 里的自检项数")
+# ---------- 8.5 横评页「换个灌库顺序，分数会变吗」那张表 ----------
+# 三种灌库顺序（原序/倒序/洗牌）的第一名命中必须全是 65.0%，这是「与顺序无关」的唯一证据；
+# 前三条、前五条允许 ±1，MRR 只准在第三位小数动。跟 Rust 版第 54 项同一套判定。
+print("\n[8.5] 横评页「灌库顺序」表")
+_tx2 = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
+_i = _tx2.find('id="torder"')
+_body2 = ""
+if _i >= 0:
+    _j = _tx2.find("<tbody>", _i)
+    _k = _tx2.find("</tbody>", _j if _j >= 0 else 0)
+    if _j >= 0 and _k > _j:
+        _body2 = _tx2[_j + len("<tbody>"):_k]
+_rows2 = []
+for _tr in _body2.split("</tr>"):
+    _cells = [re.sub(r"<[^>]*>", "", c.split("</td>")[0]).strip() for c in _tr.split("<td>")[1:]]
+    if len(_cells) == 6:
+        _rows2.append(_cells)
+_want_order = ["原序", "倒序", "洗牌"]
+_want_pct = [[65.0, 92.0, 99.0], [65.0, 93.0, 98.0], [65.0, 92.0, 99.0]]
+_want_mrr2 = [0.791, 0.790, 0.791]
+_problems2 = []
+if len(_rows2) != 3:
+    _problems2.append("表里 %d 行，应为 3 行" % len(_rows2))
+for _i3, _r in enumerate(_rows2[:3]):
+    if not _r[0].startswith(_want_order[_i3]):
+        _problems2.append("第 %d 行是「%s」，应为「%s」开头" % (_i3 + 1, _r[0], _want_order[_i3]))
+    for _c in range(3):
+        try:
+            _v = float(_r[_c + 1].rstrip("%"))
+        except Exception:
+            _v = -1.0
+        if abs(_v - _want_pct[_i3][_c]) > 0.05:
+            _problems2.append("%s 那行第 %d 列写 %s%%，实测 %s%%"
+                              % (_want_order[_i3], _c + 1, _v, _want_pct[_i3][_c]))
+    try:
+        _m = float(_r[4])
+    except Exception:
+        _m = -1.0
+    if abs(_m - _want_mrr2[_i3]) > 0.0005:
+        _problems2.append("%s 那行 MRR 写 %s，实测 %s" % (_want_order[_i3], _m, _want_mrr2[_i3]))
+line("横评页的「灌库顺序」表与实测一致", not _problems2,
+     "；".join(_problems2) if _problems2
+     else "三行、顺序对、第一名命中同为 65.0%、前三条前五条 MRR 逐个吻合")
+
+# ---------- 8.6 README 写的自检项数（含这一项） ----------
+print("\n[8.6] README 里的自检项数")
 _rmp = os.path.join(BASE, "README.md")
 rm = rd(_rmp) if os.path.exists(_rmp) else ""
 claimed = ok_n + 1

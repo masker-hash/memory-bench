@@ -618,7 +618,93 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         t.ck("横评页的「差在哪儿」表与实测一致", good, &note);
     }
 
-    // 第五十四项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
+    // 第五十四项：横评页那张「换个灌库顺序，分数会变吗」的表。
+    // 三个数最容易被顺手改错：三种顺序的第一名命中必须全是 65.0%（这是「与顺序无关」的唯一证据），
+    // 前三条/前五条必须允许 ±1，而 MRR 只准在小数点后第三位动。行序也必须固定：原序、倒序、洗牌。
+    {
+        let page = read(&base.join("web").join("别人跑出来多少.html")).unwrap_or_default();
+        let seg = page
+            .split("id=\"torder\"")
+            .nth(1)
+            .and_then(|s| s.split("<tbody>").nth(1))
+            .and_then(|s| s.split("</tbody>").next());
+        let mut note = String::new();
+        let good = match seg {
+            Some(body) => {
+                let plain = |s: &str| -> String {
+                    let mut out = String::new();
+                    let mut skip = false;
+                    for c in s.chars() {
+                        if c == '<' {
+                            skip = true;
+                        } else if c == '>' {
+                            skip = false;
+                        } else if !skip {
+                            out.push(c);
+                        }
+                    }
+                    out.trim().to_string()
+                };
+                let cells = |row: &str| -> Vec<String> {
+                    row.split("<td>")
+                        .skip(1)
+                        .map(|s| plain(s.split("</td>").next().unwrap_or("")))
+                        .collect()
+                };
+                let rows: Vec<Vec<String>> = body.split("</tr>").map(cells).filter(|c| c.len() == 6).collect();
+                let want_order = ["原序", "倒序", "洗牌"];
+                let want_h1 = [65.0f64, 65.0, 65.0];
+                let want_h3 = [92.0f64, 93.0, 92.0];
+                let want_h5 = [99.0f64, 98.0, 99.0];
+                let want_mrr = [0.791f64, 0.790, 0.791];
+                let pct = |s: &str| -> f64 { s.trim_end_matches('%').parse().unwrap_or(-1.0) };
+                let mut ok = rows.len() == want_order.len();
+                if !ok {
+                    note = format!("表里 {} 行，应该是 {} 行", rows.len(), want_order.len());
+                }
+                for (i, row) in rows.iter().enumerate() {
+                    if i >= want_order.len() {
+                        break;
+                    }
+                    if !row[0].starts_with(want_order[i]) {
+                        ok = false;
+                        note = format!("第 {} 行是「{}」，应该是「{}」开头", i + 1, row[0], want_order[i]);
+                    }
+                    let vals = [(1usize, want_h1[i]), (2, want_h3[i]), (3, want_h5[i])];
+                    for (col, want) in vals {
+                        let got = pct(&row[col]);
+                        if (got - want).abs() > 0.05 {
+                            ok = false;
+                            note = format!("{} 那行第 {} 列写 {}%，实测 {}%", want_order[i], col, got, want);
+                        }
+                    }
+                    let mrr: f64 = row[4].parse().unwrap_or(-1.0);
+                    if (mrr - want_mrr[i]).abs() > 0.0005 {
+                        ok = false;
+                        note = format!("{} 那行 MRR 写 {}，实测 {}", want_order[i], mrr, want_mrr[i]);
+                    }
+                }
+                // 「与顺序无关」这一条必须真的成立：三行第一名命中一致
+                if ok {
+                    let hs: Vec<f64> = rows.iter().take(3).map(|r| pct(&r[1])).collect();
+                    if hs.windows(2).any(|w| (w[0] - w[1]).abs() > 0.05) {
+                        ok = false;
+                        note = "三行第一名命中不一致，这页在说「与顺序无关」，得一致".to_string();
+                    } else {
+                        note = "三行、顺序对、第一名命中同为 65.0%、前三条前五条 MRR 逐个吻合".to_string();
+                    }
+                }
+                ok
+            }
+            None => {
+                note = "这页没有「灌库顺序」那张表（id=\"torder\"）".to_string();
+                false
+            }
+        };
+        t.ck("横评页的「灌库顺序」表与实测一致", good, &note);
+    }
+
+    // 第五十五项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
     // 认的是**包里那份** README（`_发布/README.md`），因为 Python 版自检也在同一个目录里跑，
     // 两边必须对同一个数说话。
