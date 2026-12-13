@@ -3,6 +3,7 @@ pub mod audit;
 pub mod bank;
 pub mod collect;
 pub mod list_page;
+pub mod misses;
 pub mod nums;
 pub mod pack;
 pub mod pages;

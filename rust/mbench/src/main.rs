@@ -38,6 +38,7 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("verify") => cmd_verify(args),
         Some("dump") => cmd_dump(args),
         Some("score") => cmd_score(args),
+        Some("misses") => mbench::misses::run(args),
         Some("emit-web") => cmd_emit_web(args),
         Some("emit-list") => cmd_emit_list(args),
         Some("pack") => cmd_pack(args),
@@ -64,7 +65,7 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("fp") => cmd_fp(),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
-            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] [--check] | emit-list [--out 文件] [--check] | pack [--out 文件] [--check] [--raw]");
+            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] [--check] | emit-list [--out 文件] [--check] | pack [--out 文件] [--check] [--raw] | misses --answers <文件> [--band 档位]");
             Ok(0)
         }
     }
