@@ -259,6 +259,39 @@ if os.path.exists(rb):
 else:
     line("run_bench.py 在包里", False, "缺这个文件")
 
+# ---------- 8.1 横评页 0.51 的 100 道那一块 ----------
+# 三条离线基线按 100 道重跑过：我们 65.0%，基线 55.0 / 52.0 / 48.0。
+# 这几个数只在页面上出现一次，改了页面没跟着改，这里必须红。
+print("\n[8.1] 横评页 100 道块")
+tx = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
+line("横评页有 100 道那一块（我们 65.0% + 三条离线基线）",
+     ("65 / 100" in tx) and ("55.0%" in tx) and ("52.0%" in tx) and ("48.0%" in tx),
+     "100 道那一块缺数：应为 65 / 100、55.0%、52.0%、48.0")
+
+# ---------- 8.2 体检页的档位顺序必须覆盖 13 档 ----------
+# 0.51 之前这张表只列了十档，scope / count / expire 的条形根本不画，
+# 谁的 count 档全错体检页也不显红。跟 Rust 版 `mbench selfcheck` 第 51 项同一条规矩。
+print("\n[8.2] 体检页档位顺序")
+tj = rd(os.path.join(BASE, "web", "体检报告.html"))
+m = re.search(r"var BANDORDER=\[([^\]]*)\]", tj)
+listed = [s.strip().strip("'\"") for s in (m.group(1).split(",") if m else []) if s.strip()]
+want = ["fact", "alias", "hard", "superseded", "scope", "pref", "event", "time",
+        "multi", "longdoc", "count", "expire", "conflict"]
+missing = [b for b in want if b not in listed]
+line("体检页的档位顺序覆盖 13 档", listed == want,
+     ("页面列 %d 档；缺：%s" % (len(listed), "、".join(missing))) if missing
+     else "顺序不对：%s" % " ".join(listed))
+
+# ---------- 8.3 README 写的自检项数（含这一项） ----------
+print("\n[8.3] README 里的自检项数")
+_rmp = os.path.join(BASE, "README.md")
+rm = rd(_rmp) if os.path.exists(_rmp) else ""
+claimed = ok_n + 1
+line("包内 README 的自检项数对得上",
+     ("包内 %d 项" % claimed) in rm,
+     ("写的是 包内 %d 项" % claimed) if ("包内 %d 项" % claimed) in rm
+     else "README 里找不到「包内 %d 项」——项数变了就得跟着改" % claimed)
+
 # ---------- 汇总 ----------
 print("\n" + "=" * 62)
 if bad:

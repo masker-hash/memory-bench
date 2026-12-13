@@ -465,24 +465,25 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         t.ck("体检页的档位顺序覆盖 13 档", good, &note);
     }
 
-    // 第五十项：首页 README 里写的自检项数，必须等于实际跑的项数（含这一项）。
+    // 第五十项：包内 README 写的自检项数，必须等于实际跑的项数（含这一项）。
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
+    // 认的是**包里那份** README（`_发布/README.md`），因为 Python 版自检也在同一个目录里跑，
+    // 两边必须对同一个数说话。
     let claimed = t.ok + 1;
-    let home = base.parent().and_then(|p| p.parent()).map(|p| p.join("README.md"));
-    match home.and_then(|p| read(&p).map(|s| (p, s))) {
-        Some((p, s)) => {
+    match read(&base.join("README.md")) {
+        Some(s) => {
             let want = format!("包内 {} 项", claimed);
             let good = s.contains(&want);
             let note = if good {
-                format!("首页 README 写的是 {}", want)
+                format!("包内 README 写的是 {}", want)
             } else {
-                format!("首页 README 里找不到「{}」（{}）", want, p.display())
+                format!("包内 README 里找不到「{}」", want)
             };
-            t.ck("首页 README 的自检项数对得上", good, &note);
+            t.ck("包内 README 的自检项数对得上", good, &note);
         }
-        // 包里没有仓库首页 README：不算失败，但要占一项，免得同一份代码在仓库里报 50 项、
-        // 在解开的包里报 49 项，跟首页写的数又对不上。
-        None => t.ck("首页 README 的自检项数对得上", true, "（这份包里没有仓库首页 README，跳过）"),
+        // 包里没有 README：不算失败，但要占一项，免得同一份代码在仓库里报 50 项、
+        // 在解开的包里报 49 项，跟 README 写的数又对不上。
+        None => t.ck("包内 README 的自检项数对得上", true, "（这份包里没有 README，跳过）"),
     }
 
     println!();
