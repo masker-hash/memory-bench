@@ -10,7 +10,7 @@ url: "https://masker-hash.github.io/memory-bench/"
 license: MIT
 license-url: "https://github.com/masker-hash/memory-bench/blob/main/bench/_发布/LICENSE"
 abstract: >-
-  一套中文记忆库评测题库：118 条虚构生活记忆当语料，90 道真题 + 14 道假题，
+  一套中文记忆库评测题库：118 条虚构生活记忆当语料，100 道真题 + 14 道假题，
   按十档子项各自给分（答准、拒答、多跳、时效、冲突、长文取细节等），不打综合总分。
   代码 MIT，题目与语料 CC BY 4.0。
 keywords:

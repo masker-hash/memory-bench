@@ -18,8 +18,8 @@ A small, offline, rule-graded benchmark for **personal memory stores**: 118 fict
 2. Or run it yourself:
 
 ```
-python run_bench.py --backend http --base-url http://127.0.0.1:PORT --set 104 --k 5 --repeat 6 --absent-mode inject
-python 判分.py --answers result.jsonl --set 104 --out my_score.json
+python run_bench.py --backend http --base-url http://127.0.0.1:PORT --set 114 --k 5 --repeat 6 --absent-mode inject
+python 判分.py --answers result.jsonl --set 114 --out my_score.json
 ```
 
 `判分.py` uses the Python standard library only. No Python? Drag `result.jsonl` into `web/记忆库评测器.html` and the page computes it locally.
@@ -30,7 +30,7 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 
 | Metric | Result |
 |---|---|
-| First hit (@1) | **72.2%** (65 / 90) |
+| First hit (@1) | **65.0%** (65 / 100) |
 | Top three (@3) | **92.2%** (83 / 90) |
 | Top five (@5) | **98.9%** (89 / 90) |
 | Abstention, hard (no entry returned) | **0 / 14** |
