@@ -443,6 +443,24 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         _ => t.ck("run_bench.py 在包里", false, "缺这个文件"),
     }
 
+    // 第五十项：首页 README 里写的自检项数，必须等于实际跑的项数（含这一项）。
+    // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
+    let claimed = t.ok + 1;
+    let home = base.parent().and_then(|p| p.parent()).map(|p| p.join("README.md"));
+    match home.and_then(|p| read(&p).map(|s| (p, s))) {
+        Some((p, s)) => {
+            let want = format!("包内 {} 项", claimed);
+            let good = s.contains(&want);
+            let note = if good {
+                format!("首页 README 写的是 {}", want)
+            } else {
+                format!("首页 README 里找不到「{}」（{}）", want, p.display())
+            };
+            t.ck("首页 README 的自检项数对得上", good, &note);
+        }
+        None => t.skip("首页 README 的自检项数对得上", "（这份包里没有仓库首页 README，跳过）"),
+    }
+
     println!();
     println!("{}", "=".repeat(62));
     if t.bad.is_empty() {
