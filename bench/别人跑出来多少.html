@@ -400,12 +400,71 @@ h1,h2,h3{letter-spacing:-.01em}
 <li><b>为什么只跟它比</b>：它是唯一一家在本机不花钱就能装起来、还能跑完 82 道的外部库；其余几家要么必须填 key，要么必须 Docker + 图数据库，条件不可比。</li>
 </ul>
 
+<h2 style="margin-top:34px">想再加一家？贴个 GitHub 地址</h2>
+<p class="lede">这一页不联网，也不会替你读别人的仓库。你贴地址、回答三个问题，它当场告诉你<b>能不能在这台机器上跑</b>、<b>跑不了是卡在哪</b>。</p>
+
+<div style="margin:16px 0 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+  <select id="cmpPick" onchange="__cmpPickChange()" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font-size:15px">
+    <option value="">从已经试过的里选一家…</option>
+    <option value="a">甲 · 国外开源库（只开向量层）</option>
+    <option value="other">别的库：我来贴地址 →</option>
+  </select>
+  <input id="cmpUrl" type="text" placeholder="https://github.com/owner/repo" style="flex:1;min-width:260px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font-size:15px">
+  <button type="button" onclick="__cmpCheck()" style="padding:10px 16px;border:0;border-radius:10px;background:#2f6df6;color:#fff;font-size:15px;cursor:pointer">看能不能跑</button>
+</div>
+<div id="cmpOut" style="margin:12px 0 0;font-size:15px;line-height:1.85"></div>
+
+<div style="margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.9;color:var(--sub)">
+  <b style="color:var(--fg)">本机跑得起来，只要满足三条（缺一条就跑不了）：</b><br>
+  1. 检索不依赖模型 key、不调云 API（本地嵌入算例外，能跑）；<br>
+  2. 不依赖 Docker、PostgreSQL、Neo4j 这类外部服务；<br>
+  3. 有一个能单独调用的检索函数——不是「把文档丢给大模型自己翻」那种。
+</div>
+
 <p class="foot">
 题库 0.30 ｜ 语料 118 条 ｜ 正样本 82 题 ｜ 负样本 14 题 ｜ 全部在本机运行，不联网、不上传任何数据。<br>
 这一页的每一行都是同一批 <b>82 道真题 + 14 道假题</b>上真跑出来的，同一份语料、同一把尺子；旧口径的数已经全部撤掉。<br>
 公开成绩收集处暂未开放——等题库正式发布之后再开榜，现在跑完的分先自己存着。
 </p>
 </div>
+<script>
+(function () {
+  var KNOWN = {
+    a: { name: "甲", can: true, line: "能跑，但只开到向量检索这一层。",
+         why: "它的抽取层、画像层要填模型 key，这台机器没有，所以只测到向量那一层；70.7% / 95.1% 就是这么跑出来的，不是它的上限。" },
+  };
+  var out = document.getElementById("cmpOut");
+  function box(color, title, lines) {
+    var h = '<div style="padding:14px 16px;border:1px solid var(--line);border-left:4px solid ' + color + ';border-radius:12px;line-height:1.9">'
+      + '<div style="font-weight:600;margin-bottom:6px">' + title + '</div>';
+    for (var i = 0; i < lines.length; i++) { h += '<div style="color:var(--sub)">' + lines[i] + '</div>'; }
+    return h + '</div>';
+  }
+  window.__cmpPickChange = function () {
+    var v = document.getElementById("cmpPick").value;
+    if (!v) { out.innerHTML = ""; return; }
+    if (v === "other") { document.getElementById("cmpUrl").focus(); out.innerHTML = ""; return; }
+    var k = KNOWN[v];
+    out.innerHTML = box("#1f9d55", k.name + "：" + k.line, [k.why, '接法：把 <code>v2\\corpus.jsonl</code> 这 118 条原样写进它的库，按 <code>adapters\\接一次.md</code> 问一遍、交 <code>{id, top}</code>。']);
+  };
+  window.__cmpCheck = function () {
+    var v = document.getElementById("cmpPick").value;
+    if (v && v !== "other") { window.__cmpPickChange(); return; }
+    var raw = document.getElementById("cmpUrl").value.trim();
+    if (!raw) { out.innerHTML = box("#b58a2b", "先给个地址", ["要么在上面下拉里选一家已经试过的，要么贴一个 GitHub 仓库地址。"]); return; }
+    var m = raw.match(/^https?:\/\/(www\.)?github\.com\/([^\/\s]+)\/([^\/\s#?]+)/i);
+    if (!m) { out.innerHTML = box("#b58a2b", "不是 GitHub 仓库地址", ["只认 <code>https://github.com/owner/repo</code> 这种形式。"]); return; }
+    var repo = m[2] + "/" + m[3].replace(/\.git$/, "");
+    out.innerHTML = box("#b58a2b", "已认出：" + repo, [
+      "能不能在这台机器上跑，取决于三件事——页面不联网，这三件要你自己在它 README 里对一遍：",
+      "1. 要不要填模型 key / 调云 API？（要 → 跑不了，本机没有 key）",
+      "2. 要不要 Docker、PostgreSQL、Neo4j？（要 → 跑不了，本机没这些服务）",
+      "3. 有没有能单独调用的检索函数？（只有「把文档丢给大模型自己翻」→ 跑不了，没有模型驱动就没结果）",
+      "三条都满足（或只有本地嵌入）→ 能跑：按 <code>adapters\\接一次.md</code> 接，跑完贴回这一页。",
+      "已知会卡的点：要 key、要向量数据库或图数据库、只做「索引注入 + LLM 翻文档」、写入时必须联网校验。"
+    ]);
+  };
+})();
+</script>
 </body>
 </html>
-
