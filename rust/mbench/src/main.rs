@@ -43,6 +43,11 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("pack") => cmd_pack(args),
         Some("audit") => cmd_audit(),
         Some("pages") => mbench::pages::run(args.iter().any(|a| a == "--no-node")),
+        Some("collect") => {
+            let cmd = args.get(1).cloned().unwrap_or_default();
+            let dir = args.get(2).cloned().unwrap_or_default();
+            mbench::collect::run(&cmd, &dir, args.iter().any(|a| a == "--write"))
+        }
         Some("preflight") => {
             let t = mbench::preflight::run(flag(args, "--zip"), flag(args, "--unzip"))?;
             Ok(if t.bad.is_empty() { 0 } else { 1 })
@@ -485,4 +490,5 @@ fn cmd_emit_list(args: &[String]) -> Result<i32, String> {
     }
     Ok(0)
 }
+
 
