@@ -24,6 +24,8 @@ REPO = Path(r"F:\AI-WORK\记忆库\repo")
 import base64 as _b64
 FORBIDDEN = [ _b64.b64decode(x).decode() for x in ["cXdlbg==", "bWVtMA==", "emVw", "bGV0dGE=", "bWVtb3M=", "Y29nbmVl", "bWVtb2Jhc2U=", "Z3JhcGhpdGk="] ]
 FP90, FP104, FP82, FP96, FP62NEW, FPCORPUS, FPSEQ = "f408025d51db95a3", "9fd8c72cb542dd2b", "c3ab0eb736e9d709", "fa32bb1c8a2cd3a3", "89fe45917be28247", "1480203349817748", "638611d6"
+# 题面指纹（id|gold|q，不含档位）：守的是"旧成绩还算不算数"，变了就必须重跑。
+FPCONTENT = "cdd083fe191bca7f"
 
 ok = []
 bad = []
@@ -75,7 +77,11 @@ def main():
     qs, ng = g.load_bank()
     # 口径（与 判分.py 一致）：82 = 真题集、不带假题；96 = 82 + 14 道假题；62 新集 = 82 里那 62 道、不带假题。
     check(g.fingerprint(g.pick_qset(qs, 90), []) == FP90, "90 题指纹", g.fingerprint(g.pick_qset(qs, 90), []))
-    check(g.fingerprint(qs, ng) == FP104, "104 全量指纹", g.fingerprint(qs, ng))
+    # 题面指纹一起判：只重分档位时它不变，0.45 那次跑的成绩就还作数；一变就说明题面动了。
+    cfp = g.content_fingerprint(qs, ng)
+    check(g.fingerprint(qs, ng) == FP104 and cfp == FPCONTENT,
+          "104 全量指纹，且题面指纹未变（旧成绩可沿用）",
+          "%s；题面 %s" % (g.fingerprint(qs, ng), cfp))
     check(g.fingerprint(g.pick_qset(qs, 82), []) == FP82, "82 老口径指纹", g.fingerprint(g.pick_qset(qs, 82), []))
     check(g.fingerprint(g.pick_qset(qs, 62), []) == FP62NEW, "62 新集指纹",
           g.fingerprint(g.pick_qset(qs, 62), []))

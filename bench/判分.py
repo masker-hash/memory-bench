@@ -33,6 +33,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 V2 = HERE / "v2"
 EXPECT_FP = "9fd8c72cb542dd2b"          # 104 题（90 真题 + 14 假题）的指纹；82/96 是摘掉 0.45 补的 8 道后算的老口径
+# 题面指纹：id|gold|q，**不含档位**。分数是拿题面测出来的，档位只是事后分组。
+# 所以这个值不变，旧成绩就能沿用；一变就必须重跑（0.51 补题那单就是靠它逼着重跑）。
+EXPECT_CONTENT_FP = "cdd083fe191bca7f"
 # 0.45 补的 8 道（跨条聚合 4 + 时间指认 4）。90 = 82 + 这 8 道；104 = 90 + 14 道假题。
 # 82 / 96 保留成「老口径」，按 id 把 8 道摘掉，历史分数还能对得上。
 NEW90_IDS = {"M09", "M10", "M11", "M12", "T11", "T12", "T13", "T14"}
@@ -73,6 +76,21 @@ def fingerprint(qs, ng) -> str:
         lines.append("%s|%s|%s|%s" % (q["id"], q["band"], ",".join(q.get("gold") or []), q["q"]))
     for q in ng:
         lines.append("%s|%s|%s|%s" % (q["id"], q.get("band") or "absent", ",".join(q.get("gold") or []), q["q"]))
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16]
+
+
+def content_fingerprint(qs, ng) -> str:
+    """题面指纹：id|gold|q 逐行 sha256 前 16 位。**不掺 band**。
+
+    用来回答一个问题：题库改了版本，旧成绩还算不算数？
+    只动档位（0.46→0.50 就是）→ 这个值不变 → 分数仍是拿同一批题测的，可以沿用。
+    动了题面、答案或题数 → 这个值变 → 必须重跑。
+    """
+    lines = []
+    for q in qs:
+        lines.append("%s|%s|%s" % (q["id"], ",".join(q.get("gold") or []), q["q"]))
+    for q in ng:
+        lines.append("%s|%s|%s" % (q["id"], ",".join(q.get("gold") or []), q["q"]))
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16]
 
 
@@ -337,6 +355,10 @@ def selftest():
     fp = fingerprint(qs, ng)
     ok_fp = fp == EXPECT_FP
     print("指纹 %s %s" % (fp, "对得上" if ok_fp else "!! 对不上期望 %s" % EXPECT_FP))
+    cfp = content_fingerprint(qs, ng)
+    ok_cfp = cfp == EXPECT_CONTENT_FP
+    print("题面指纹 %s %s（不含档位；它不变，旧成绩才敢沿用）"
+          % (cfp, "对得上" if ok_cfp else "!! 对不上期望 %s" % EXPECT_CONTENT_FP))
 
     def run(ans, qset=90):
         return grade(qs, ng, ans, qset)
@@ -386,7 +408,7 @@ def selftest():
                      ("半对 50%", c4), ("假题拒答/硬答", c5), ("少答不改分母", c6),
                      ("104 全交不误报", c7), ("62 筛得对", c8), ("12 筛得对", c9)]:
         print("  %-14s %s" % (name, "通过" if ok else "!! 不对"))
-    allok = all([ok_fp, c1, c2, c3, c4, c5, c6, c7, c8, c9])
+    allok = all([ok_fp, ok_cfp, c1, c2, c3, c4, c5, c6, c7, c8, c9])
     print("")
     print("自检%s" % ("全部通过" if allok else "有不对的地方"))
     return 0 if allok else 1
