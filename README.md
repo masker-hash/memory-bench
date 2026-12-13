@@ -36,7 +36,7 @@ python bench/判分.py --help          # 判分器，把 result.jsonl 和 gold �
 **改过页面之后**：`mbench pages`（或 `mbench emit-web --check` / `emit-list --check`），比 `bench/` 与 `_发布/web/` 两处副本是否同一份、
 发布包有没有入口页、每页脚本语法有没有坏。
 
-**发版之前**：`mbench preflight`（总检 23 项：结构、体积、包内自检、题库体检、数字核对），
+**发版之前**：`mbench preflight`（总检 22 项（本机全量；没给包文件时少比一项）：结构、体积、包内自检、题库体检、数字核对），
 全绿才发。重打包用 `mbench pack`（Rust 版，见 `rust/mbench`），加 `--check` 会按当前提交的内容重打一遍、
 跟 `发布/` 里的成品逐条比（名字、CRC、大小、属性、解压后字节）——`_发布/` 改了却没重打包，这里当场报不一致。
 压缩器不再是 C 版 zlib，同样的内容打出来比旧包小几百字节、整包 sha256 也不同；**内容逐条一致**，这条已核过。

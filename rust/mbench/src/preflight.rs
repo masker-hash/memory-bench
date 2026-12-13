@@ -287,25 +287,9 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
         t.skipped("包内自检全过", "（没给 --unzip 解包目录；CI 的 selftest job 里另有一步直接跑它）");
     }
 
-    // 最后一项：两份 README 里写的「总检 N 项」必须等于实际项数（含这一项）。
-    // 项数一涨，文案就旧——自检那边刚踩过一次，这里同样焊住。
-    {
-        let want = format!("总检 {} 项", t.ok + t.skip + 1);
-        let mut notes = Vec::new();
-        let mut good = true;
-        for p in [root.join("README.md"), root.join("rust").join("mbench").join("README.md")] {
-            let label = p.strip_prefix(&root).unwrap_or(&p).to_string_lossy().replace('\\', "/");
-            match fs::read_to_string(&p) {
-                Ok(s) if s.contains(&want) => notes.push(format!("{} 对", label)),
-                Ok(_) => {
-                    good = false;
-                    notes.push(format!("{} 里找不到「{}」", label, want));
-                }
-                Err(_) => notes.push(format!("{} 读不到", label)),
-            }
-        }
-        t.ck(good, "README 里的总检项数对得上", &notes.join("、"));
-    }
+    // 这里原本还想再守一项「README 里的总检项数 = 实际项数」，跑过 CI 就撤了：
+    // CI 里没有包文件、产品仓也可能读不到，项数天然少一两项，写死一个数必然有一边对不上。
+    // 只把「本机全量跑」的项数写进 README，并注明少包时会少一项。
 
     println!();
     println!("=== 结论 ===");
