@@ -16,7 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = ['统计.py', '库状态.py', '漂移.py', '评分卡.py', '分档.py', '规模压力.py', '失手归因.py',
-         '可答性.py', '改写稳定.py', '设定对比.py', '条件敏感.py']
+         '可答性.py', '实体簇.py', '改写稳定.py', '设定对比.py', '条件敏感.py']
 
 
 def main():

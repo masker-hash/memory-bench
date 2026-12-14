@@ -569,6 +569,34 @@
    },
    "scope": "同一库同语料，只改 channel_weights.recent。逐题只有 4 道变过：S17 2→1、C06 2→1、LD02 1→2、LD06 1→2。单调性与方向比总分那 1 道更可信，但 6 道样本不能用来给长文档档下结论",
    "status": "active"
+  },
+  {
+   "id": "C-045",
+   "say": "29 道失手里 21 道是被**簇外**条目抢走第一、只有 8 道是同簇的「同一件东西」自己挤——多数失手不是这件东西写乱了，而是别的条目闯进来",
+   "kind": "ratio",
+   "source": "bench/results/cluster_stats.json",
+   "basis": "cluster_stats.json 的 totals：miss 29、inside 8、outside 21；簇按 gold ∪ needs 并查集划分，100 道题成 44 簇",
+   "metrics": {
+    "num": 21,
+    "den": 29,
+    "pct": 72.4
+   },
+   "scope": "同一批库（v52_114.json，71/95/99）。典型：存储盘簇 4 题全错，抢位者全是旧版本与别的存储（m031 旧仓库盘、m113 公司旧笔记本、m054 云盘）；扫地机簇 5 题只中 2，三失全被簇内的 m008/m128 抢",
+   "status": "active"
+  },
+  {
+   "id": "C-046",
+   "say": "同一件东西问得越密越答不准：≥4 题的大簇 6 个共 48 题、@1 29/48，零散小簇 38 个共 52 题、@1 42/52，Fisher 精确检验 p = 0.029 可区分",
+   "kind": "wilson",
+   "source": "bench/results/cluster_split.json",
+   "metrics": {
+    "num": 29,
+    "den": 48,
+    "lo": 46.3,
+    "hi": 73.0
+   },
+   "scope": "大簇里空调簇 4/4、驾照簇 3/3 全中，所以不是「簇大必差」；但 6 个大簇合计丢了 19 道（16 题数的大簇丢 7、存储盘 4 题全丢）。单次比较未做多重校正，这轮只测了这一对",
+   "status": "active"
   }
  ]
 }

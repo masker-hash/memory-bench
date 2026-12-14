@@ -1,0 +1,14 @@
+{
+ "run": "v52_114.json",
+ "threshold": 4,
+ "big": {
+  "clusters": 6,
+  "questions": 48,
+  "hit": 29
+ },
+ "small": {
+  "clusters": 38,
+  "questions": 52,
+  "hit": 42
+ }
+}
