@@ -41,6 +41,7 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("misses") => mbench::misses::run(args),
         Some("whatif") => mbench::whatif::run(args),
         Some("spec") => mbench::spec::run(args),
+        Some("apply") => mbench::apply::run(args),
         Some("diff") => mbench::diff::run(args),
         Some("emit-web") => cmd_emit_web(args),
         Some("emit-list") => cmd_emit_list(args),
@@ -83,7 +84,8 @@ fn run(args: &[String]) -> Result<i32, String> {
             println!("  misses --answers <文件> [--band 档位] [--top N] [--gold]");
             println!("  whatif --answers <文件> --edits <改动.json>");
             println!("  unique [--answers 结果.json] [--min 3] [--max 6]");
-            println!("  diff --a <旧结果.json> --b <新结果.json> [--show N] [--strict]");
+            println!("  apply --cand <候选.json> --out <目录>         套修订候选到题库副本，仓库不动");
+        println!("  diff --a <旧结果.json> --b <新结果.json> [--show N] [--strict]");
             println!("  spec [--doc 文档] [--results 结果.json] [--gaps 分差.json]");
             println!("  claims [--md [--check]]                                         对外结论台账当场复算");
             println!("  nums [--results 结果.json]                                      数字核对七类");

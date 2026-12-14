@@ -49,7 +49,7 @@ pub struct Question {
     pub needs: Vec<String>,
 }
 
-fn parse_jsonl(raw: &str, with_default_band: Option<&str>) -> Vec<Question> {
+pub(crate) fn parse_jsonl(raw: &str, with_default_band: Option<&str>) -> Vec<Question> {
     raw.lines()
         .filter(|l| !l.trim().is_empty())
         .map(|l| {
