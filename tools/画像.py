@@ -13,14 +13,20 @@ r"""名次画像：金标到底「没召回」还是「排不上去」。
   E 大幅落后：>0.06
 再顺手算「只按向量相似度排会得几分」，用来判断字面/加成通道是净赚还是净亏。
 
+加 --coverage 还会算「问句的二字片段有多少比例出现在候选条里」：
+金标覆盖率明显低于干扰条，说明**问句用的词压根不在金标正文里**（纯指代/别称），
+那不是干扰项设计得坏，是检索缺「同义指代」能力。
+
 用法：
   python tools\画像.py --base http://127.0.0.1:7822
-  python tools\画像.py --base ... --out F:\Temp\chan.json --show-b
+  python tools\画像.py --base ... --out F:\Temp\chan.json
+  python tools\画像.py --base ... --coverage      # 多两列字面覆盖率
 """
 import argparse
 import io
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 
@@ -31,6 +37,25 @@ QFILE = os.path.join(ROOT, 'bench', 'v2', 'questions.jsonl')
 
 def load_q(path=QFILE):
     return [json.loads(x) for x in io.open(path, encoding='utf-8') if x.strip()]
+
+
+def load_corpus(path=None):
+    path = path or os.path.join(ROOT, 'bench', 'v2', 'corpus.jsonl')
+    return {o['id']: o for o in (json.loads(x) for x in io.open(path, encoding='utf-8') if x.strip())}
+
+
+def bigrams(s):
+    s = re.sub(r'[^\u4e00-\u9fffA-Za-z0-9]', '', s)
+    return {s[i:i + 2] for i in range(len(s) - 1)} or {s}
+
+
+def cover(q, cid, corp):
+    """问句的二字片段有多少比例在候选条的标题+正文里出现过。"""
+    c = corp.get(cid)
+    if not c:
+        return 0.0
+    qb = bigrams(q)
+    return len(qb & bigrams(c['title'] + c['content'])) / max(1, len(qb))
 
 
 def search(base, q, k=20, token='', timeout=20):
@@ -97,6 +122,7 @@ def main():
     ap.add_argument('--k', type=int, default=20)
     ap.add_argument('--token', default='')
     ap.add_argument('--out', default='')
+    ap.add_argument('--coverage', action='store_true', help='多算两列：问句对金标/对第一名的字面覆盖率')
     a = ap.parse_args()
 
     qs = load_q()
@@ -134,6 +160,28 @@ def main():
     print('\n%d 道失手的几何位置：' % len(miss))
     for k in sorted(kinds):
         print('  %-26s %2d 道  %s' % (k, len(kinds[k]), ' '.join(x['id'] for x in kinds[k])))
+
+    if a.coverage:
+        corp = load_corpus()
+        lead_t1 = lead_g = tie = 0
+        print('\n字面覆盖率（问句二字片段落在候选条里的比例）：')
+        for r in miss:
+            g, t1 = r['g'], r['top1']
+            cg = cover(r['q'], g['cid'], corp) if g else 0.0
+            ct = cover(r['q'], t1['cid'], corp)
+            if ct > cg + 0.05:
+                lead_t1 += 1
+                tag = '干扰条字面更像'
+            elif cg > ct + 0.05:
+                lead_g += 1
+                tag = '金标字面更像'
+            else:
+                tie += 1
+                tag = '差不多'
+            print('  %-5s %-10s 金标 %.2f / 第一条 %.2f  %s' % (r['id'], r['band'], cg, ct, tag))
+        print('  汇总：干扰条更字面 %d｜金标更字面 %d｜差不多 %d' % (lead_t1, lead_g, tie))
+        print('  读法：金标覆盖率接近 0 而干扰条明显更高 → 问句用了金标里没有的说法（指代/别称），')
+        print('        那是检索缺同义能力，不是干扰项设计得坏。')
 
     b = kinds.get('B 金标更像却被加分挤掉') or []
     if b:
