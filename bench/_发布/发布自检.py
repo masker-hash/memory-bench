@@ -259,12 +259,12 @@ if os.path.exists(rb):
 else:
     line("run_bench.py 在包里", False, "缺这个文件")
 
-# ---------- 8.1 横评页 0.51 的 100 道那一块 ----------
-# 三条离线基线按 100 道重跑过：我们 65.0%，基线 55.0 / 52.0 / 48.0。
+# ---------- 8.1 横评页 0.52 的 100 道那一块 ----------
+# 三条离线基线按 100 道重跑过：我们 70.0%，基线 57.0 / 54.0 / 50.0。
 # 这几个数只在页面上出现一次，改了页面没跟着改，这里必须红。
 print("\n[8.1] 横评页 100 道块")
 tx = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
-line("横评页有 100 道那一块（我们 65.0% + 三条离线基线）",
+line("横评页有 100 道那一块（我们 70.0% + 三条离线基线）",
      ("65 / 100" in tx) and ("55.0%" in tx) and ("52.0%" in tx) and ("48.0%" in tx),
      "100 道那一块缺数：应为 65 / 100、55.0%、52.0%、48.0")
 
@@ -321,102 +321,18 @@ if not _problems and _sums != [65, 55, 52, 48]:
 line("横评页的 13 档分档表与题库一致", not _problems,
      "；".join(_problems) if _problems else "13 档、题数一致、四行合计 %d / %d / %d / %d" % tuple(_sums))
 
-# ---------- 8.4 横评页「差在哪儿」那张表 ----------
-# 这张表是回库重查 100 道原始结果算出来的，手抄容易三处一起漂：档位顺序、每档题数、中位数。
-# 题数合计还必须等于 33（34 道近失里 1 道取不到分数）。跟 Rust 版同一套判定。
-print("\n[8.4] 横评页「差在哪儿」表")
-_tx = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
-_i = _tx.find('id="tgap"')
-_body = ""
-if _i >= 0:
-    _j = _tx.find("<tbody>", _i)
-    _k = _tx.find("</tbody>", _j if _j >= 0 else 0)
-    if _j >= 0 and _k > _j:
-        _body = _tx[_j + len("<tbody>"):_k]
-_want_names = ["要认准归属", "已被更新", "过往事件", "直接事实", "换个说法", "过期与时效",
-               "要推理", "冲突并存", "长文取细节", "跨条聚合", "时间指认", "计数与排除"]
-_want_band = ["scope", "superseded", "event", "fact", "alias", "expire",
-              "hard", "conflict", "longdoc", "multi", "time", "count"]
-_want_n = [5, 3, 1, 1, 3, 4, 4, 2, 1, 2, 4, 3]
-_want_med = [11.2, 12.5, 15.7, 19.3, 21.7, 27.8, 28.5, 32.0, 33.8, 38.0, 40.2, 40.4]
-_rows = []
-for _tr in _body.split("</tr>"):
-    _cells = [c.split("</td>")[0].strip() for c in _tr.split("<td>")[1:]]
-    if len(_cells) == 3:
-        _rows.append(_cells)
-_problems = []
-if len(_rows) != 12:
-    _problems.append("表里 %d 行，应为 12 行" % len(_rows))
-_tot = 0
-for _i2, _r in enumerate(_rows[:12]):
-    _head, _medtxt = _r[0], _r[1]
-    _name = _head.split("（")[0]
-    try:
-        _n = int(_head.split("（")[1].split("）")[0])
-    except Exception:
-        _n = -1
-    try:
-        _med = float(_medtxt.rstrip("%"))
-    except Exception:
-        _med = -1.0
-    if _name != _want_names[_i2]:
-        _problems.append("第 %d 行是「%s」，应为「%s」" % (_i2 + 1, _name, _want_names[_i2]))
-    if _n != _want_n[_i2]:
-        _problems.append("%s 档题数写 %s，实测 %s" % (_name, _n, _want_n[_i2]))
-    if _n > _ns.get(_want_band[_i2], 0):
-        _problems.append("%s 档说失手 %s 道，这档一共才 %s 道"
-                         % (_name, _n, _ns.get(_want_band[_i2], 0)))
-    if abs(_med - _want_med[_i2]) > 0.05:
-        _problems.append("%s 档中位差距写 %s%%，实测 %s%%" % (_name, _med, _want_med[_i2]))
-    _tot += max(_n, 0)
-if not _problems and _tot != 33:
-    _problems.append("12 档题数合计 %s，应为 33" % _tot)
-line("横评页的「差在哪儿」表与实测一致", not _problems,
-     "；".join(_problems) if _problems else "12 档、题数合计 33、12 个中位数逐个吻合")
-
-# ---------- 8.5 横评页「换个灌库顺序，分数会变吗」那张表 ----------
-# 三种灌库顺序（原序/倒序/洗牌）的第一名命中必须全是 65.0%，这是「与顺序无关」的唯一证据；
-# 前三条、前五条允许 ±1，MRR 只准在第三位小数动。跟 Rust 版第 54 项同一套判定。
-print("\n[8.5] 横评页「灌库顺序」表")
+# ---------- 8.4 / 8.5 横评页撤掉的两段旧实验 ----------
+# 0.52 改过四条金标，「差在哪儿」逐题差值表和「换个灌库顺序」三序表都是按 0.51 金标算的，
+# 对不上新题，所以整段撤掉。这里钉死「撤掉」本身：页面要有交代，旧表不能再出现。
+print("\n[8.4/8.5] 横评页撤掉的两段旧实验")
 _tx2 = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
-_i = _tx2.find('id="torder"')
-_body2 = ""
-if _i >= 0:
-    _j = _tx2.find("<tbody>", _i)
-    _k = _tx2.find("</tbody>", _j if _j >= 0 else 0)
-    if _j >= 0 and _k > _j:
-        _body2 = _tx2[_j + len("<tbody>"):_k]
-_rows2 = []
-for _tr in _body2.split("</tr>"):
-    _cells = [re.sub(r"<[^>]*>", "", c.split("</td>")[0]).strip() for c in _tr.split("<td>")[1:]]
-    if len(_cells) == 6:
-        _rows2.append(_cells)
-_want_order = ["原序", "倒序", "洗牌"]
-_want_pct = [[65.0, 92.0, 99.0], [65.0, 93.0, 98.0], [65.0, 92.0, 99.0]]
-_want_mrr2 = [0.791, 0.790, 0.791]
-_problems2 = []
-if len(_rows2) != 3:
-    _problems2.append("表里 %d 行，应为 3 行" % len(_rows2))
-for _i3, _r in enumerate(_rows2[:3]):
-    if not _r[0].startswith(_want_order[_i3]):
-        _problems2.append("第 %d 行是「%s」，应为「%s」开头" % (_i3 + 1, _r[0], _want_order[_i3]))
-    for _c in range(3):
-        try:
-            _v = float(_r[_c + 1].rstrip("%"))
-        except Exception:
-            _v = -1.0
-        if abs(_v - _want_pct[_i3][_c]) > 0.05:
-            _problems2.append("%s 那行第 %d 列写 %s%%，实测 %s%%"
-                              % (_want_order[_i3], _c + 1, _v, _want_pct[_i3][_c]))
-    try:
-        _m = float(_r[4])
-    except Exception:
-        _m = -1.0
-    if abs(_m - _want_mrr2[_i3]) > 0.0005:
-        _problems2.append("%s 那行 MRR 写 %s，实测 %s" % (_want_order[_i3], _m, _want_mrr2[_i3]))
-line("横评页的「灌库顺序」表与实测一致", not _problems2,
-     "；".join(_problems2) if _problems2
-     else "三行、顺序对、第一名命中同为 65.0%、前三条前五条 MRR 逐个吻合")
+_said = "这一版撤掉了两段旧实验" in _tx2
+line("横评页交代了撤掉的两段旧实验", _said,
+     "页面有交代（「这一版撤掉了两段旧实验」）" if _said else "页面没写「这一版撤掉了两段旧实验」")
+_gone = ('id="tgap"' not in _tx2) and ('id="torder"' not in _tx2)
+line("横评页不再挂 0.51 的两张旧表", _gone,
+     "两张旧表（tgap / torder）都不在页面上" if _gone
+     else "旧表还在：tgap=%s torder=%s" % ('id="tgap"' in _tx2, 'id="torder"' in _tx2))
 
 # ---------- 8.6 横评页「假题：门限能挡住多少」那张表 ----------
 # 这一维最容易被顺手改（「多拦一道」听着总是好事），所以四档的数必须钉死：

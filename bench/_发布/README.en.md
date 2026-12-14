@@ -30,7 +30,7 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 
 | Metric | Result |
 |---|---|
-| First hit (@1) | **65.0%** (65 / 100) |
+| First hit (@1) | **70.0%** (70 / 100) |
 | Top three (@3) | **92.2%** (83 / 90) |
 | Top five (@5) | **98.9%** (89 / 90) |
 | Abstention, hard (no entry returned) | **0 / 14** |

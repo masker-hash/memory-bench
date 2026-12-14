@@ -147,7 +147,7 @@ code{background:#f2f1ec;padding:1px 6px;border-radius:5px;font-size:13px}
 <div class="qq">② 接口是哪一个？</div>
 <div class="opts" id="opt2">
   <button data-v="http://127.0.0.1:7788">mnemo · 装在这台电脑<br><span>http://127.0.0.1:7788</span></button>
-  <button data-v="http://100.73.165.12:7788">mnemo · 装在 NAS 上<br><span>http://100.73.165.12:7788</span></button>
+  <button data-v="http://127.0.0.1:7788">mnemo · 装在 NAS 上<br><span>http://127.0.0.1:7788</span></button>
   <button data-v="http://127.0.0.1:8000">其它本地服务<br><span>http://127.0.0.1:8000</span></button>
 </div>
 <div class="addr">地址 <input id="base" value="http://127.0.0.1:7788" spellcheck="false"></div>
@@ -517,7 +517,7 @@ function showAddrHelp(){
   el.innerHTML =
     '<b>地址就是你的记忆库在跑的那个本地网址。</b>三种最常见的情况：<br>'+
     '· 装在这台电脑，默认 <code>http://127.0.0.1:7788</code>（mnemo 常见）<br>'+
-    '· 装在 NAS 或另一台机器上，填那台机器的内网地址，比如 <code>http://192.168.1.5:7788</code><br>'+
+    '· 装在 NAS 或另一台机器上，填那台机器的内网地址，比如 <code>http://192.0.2.10:7788</code><br>'+
     '· 用 docker 跑的，看启动时映射的端口，容器里 8000 就填 <code>http://127.0.0.1:8000</code><br>'+
     '在记忆库的启动窗口、配置文件或 docker 命令里，都能看到这个端口号。要令牌的话接在地址后面：<code>…:7788?token=你的令牌</code>。';
 }

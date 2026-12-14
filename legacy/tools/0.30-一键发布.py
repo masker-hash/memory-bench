@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TAG = "v0.30"
 ZIP = ROOT / "发布" / "记忆库评测题库-0.30.zip"
 BODY_FILE = ROOT / "tools" / "0.30-Release正文.md"
-TOKEN_FILE = Path(r"F:\AI-WORK\记忆库\_secrets\gh.token")
+TOKEN_FILE = Path(r"<secrets>\gh.token")
 REPO = "masker-hash/memory-bench"
 PROXY = "http://127.0.0.1:7897"
 

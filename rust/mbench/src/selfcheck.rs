@@ -34,12 +34,12 @@ const ALLOWED: [&str; 21] = [
     "9283479580288d26",
     "188e519c1c2f2a31",
     "1480203349817748",
-    "8c08203e993abf29",
-    "08848daf322c07a6",
-    "f432fa08196fdd3e",
-    "819071c92cf38232",
-    "cb5df8a890534926",
-    "458459dff9cf0e50",
+    "060076cc38923a76",
+    "0320ce1e5755fe4f",
+    "e6df1d3377f65240",
+    "0d614e81b42dc83f",
+    "c3c68305a8ee60b2",
+    "43b0e532e0c1f3e7",
     "cdd083fe191bca7f",
     "f408025d51db95a3",
     "9fd8c72cb542dd2b",
@@ -164,9 +164,9 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         .filter(|q| q.get("gold").and_then(Value::as_array).map(|a| a.len() >= 2).unwrap_or(false))
         .count();
     let has_needs = qs.iter().filter(|q| q.get("needs").is_some()).count();
-    t.ck("多答案题 26 道", multi_gold == 26, &format!("实际 {}", multi_gold));
+    t.ck("多答案题 30 道", multi_gold == 30, &format!("实际 {}", multi_gold));
     t.ck("带 needs 的题 7 道", has_needs == 7, &format!("实际 {}", has_needs));
-    t.ck("多跳合计 33 道", multi_gold + has_needs == 33, &format!("实际 {}", multi_gold + has_needs));
+    t.ck("多跳合计 37 道", multi_gold + has_needs == 37, &format!("实际 {}", multi_gold + has_needs));
     let ids: BTreeSet<&str> = qs.iter().filter_map(|q| q.get("id").and_then(Value::as_str)).collect();
     t.ck("id 不重复", ids.len() == qs.len(), &format!("共 {} 个", ids.len()));
 
@@ -364,11 +364,11 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
                 "横评页三条硬条件下面缺「让 AI 搭库再接入」这条出路",
             );
             t.ck(
-                "横评页有 100 道那一块（我们 65.0% + 三条离线基线）",
-                xt.contains("65 / 100")
-                    && xt.contains("55.0%（55 / 100）")
-                    && xt.contains("52.0%（52 / 100）")
-                    && xt.contains("48.0%（48 / 100）"),
+                "横评页有 100 道那一块（我们 70.0% + 三条离线基线）",
+                xt.contains("70 / 100")
+                    && xt.contains("57.0%（57 / 100）")
+                    && xt.contains("54.0%（54 / 100）")
+                    && xt.contains("50.0%（50 / 100）"),
                 "横评页缺 0.51 的 100 道对比块，或基线数没跟着重跑",
             );
         }
@@ -529,179 +529,30 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
         t.ck("横评页的 13 档分档表与题库一致", good, &note);
     }
 
-    // 第五十三项：横评页那张「差在哪儿」的表（金标离第一名的差距）。
-    // 这张表是回库重查 100 道原始结果算出来的，手抄进页面最容易出错：档位顺序、
-    // 每档题数、中位数三个数一起漂。题数合计还必须等于 33（34 道近失里 1 道取不到分数）。
+    // 第五十三项 / 第五十四项：0.52 撤掉了横评页上两张按旧金标算的表
+    // （「差在哪儿」逐题差值表 id=tgap、「换个灌库顺序」三序表 id=torder）。
+    // 0.52 改过四条金标，旧表对不上新题，所以整段撤掉、不拿旧数字充数。
+    // 这里改成钉死「撤掉」这件事本身：页面要有交代，且旧表不能再出现。
     {
         let page = read(&base.join("web").join("别人跑出来多少.html")).unwrap_or_default();
-        let seg = page
-            .split("id=\"tgap\"")
-            .nth(1)
-            .and_then(|s| s.split("<tbody>").nth(1))
-            .and_then(|s| s.split("</tbody>").next());
-        let mut note = String::new();
-        let good = match seg {
-            Some(body) => {
-                // 每行三格：档位名（题数）、中位差距、最接近的一道
-                let cells = |row: &str| -> Vec<String> {
-                    row.split("<td>")
-                        .skip(1)
-                        .map(|s| s.split("</td>").next().unwrap_or("").trim().to_string())
-                        .collect()
-                };
-                let rows: Vec<Vec<String>> = body.split("</tr>").map(cells).filter(|c| c.len() == 3).collect();
-                let want_names = [
-                    "要认准归属", "已被更新", "过往事件", "直接事实", "换个说法", "过期与时效",
-                    "要推理", "冲突并存", "长文取细节", "跨条聚合", "时间指认", "计数与排除",
-                ];
-                let want_n = [5i64, 3, 1, 1, 3, 4, 4, 2, 1, 2, 4, 3];
-                let want_band = [
-                    "scope", "superseded", "event", "fact", "alias", "expire",
-                    "hard", "conflict", "longdoc", "multi", "time", "count",
-                ];
-                let want_med = [11.2f64, 12.5, 15.7, 19.3, 21.7, 27.8, 28.5, 32.0, 33.8, 38.0, 40.2, 40.4];
-                let mut ok = rows.len() == want_names.len();
-                let mut sum_n = 0i64;
-                if !ok {
-                    note = format!("表里 {} 行，应该是 {} 行", rows.len(), want_names.len());
-                }
-                for (i, row) in rows.iter().enumerate() {
-                    if i >= want_names.len() {
-                        break;
-                    }
-                    let head = &row[0];
-                    let name = head.split('（').next().unwrap_or("");
-                    let n: i64 = head
-                        .split('（')
-                        .nth(1)
-                        .and_then(|s| s.split('）').next())
-                        .and_then(|s| s.parse().ok())
-                        .unwrap_or(-1);
-                    let med: f64 = row[1].trim_end_matches('%').parse().unwrap_or(-1.0);
-                    if name != want_names[i] {
-                        ok = false;
-                        note = format!("第 {} 行是「{}」，应该是「{}」", i + 1, name, want_names[i]);
-                    }
-                    if n != want_n[i] {
-                        ok = false;
-                        note = format!("{} 档题数写 {}，实测是 {}", name, n, want_n[i]);
-                    }
-                    let bank_n = bank::questions()
-                        .iter()
-                        .filter(|q| q.band == want_band[i])
-                        .count() as i64;
-                    if n > bank_n {
-                        ok = false;
-                        note = format!("{} 档说失手 {} 道，这档一共才 {} 道", name, n, bank_n);
-                    }
-                    if (med - want_med[i]).abs() > 0.05 {
-                        ok = false;
-                        note = format!("{} 档中位差距写 {}%，实测 {}%", name, med, want_med[i]);
-                    }
-                    sum_n += n.max(0);
-                }
-                if ok {
-                    if sum_n != 33 {
-                        ok = false;
-                        note = format!("12 档题数合计 {}，应该是 33（34 道近失里 1 道金标没进前五）", sum_n);
-                    } else {
-                        note = "12 档、题数合计 33、12 个中位数逐个吻合".to_string();
-                    }
-                }
-                ok
-            }
-            None => {
-                note = "这页没有「差在哪儿」那张表（id=\"tgap\"）".to_string();
-                false
-            }
+        let said = page.contains("这一版撤掉了两段旧实验");
+        let note = if said {
+            "页面交代了为什么撤".to_string()
+        } else {
+            "页面没写「这一版撤掉了两段旧实验」，旧表撤了得说一声".to_string()
         };
-        t.ck("横评页的「差在哪儿」表与实测一致", good, &note);
+        t.ck("横评页交代了撤掉的两段旧实验", said, &note);
     }
-
-    // 第五十四项：横评页那张「换个灌库顺序，分数会变吗」的表。
-    // 三个数最容易被顺手改错：三种顺序的第一名命中必须全是 65.0%（这是「与顺序无关」的唯一证据），
-    // 前三条/前五条必须允许 ±1，而 MRR 只准在小数点后第三位动。行序也必须固定：原序、倒序、洗牌。
     {
         let page = read(&base.join("web").join("别人跑出来多少.html")).unwrap_or_default();
-        let seg = page
-            .split("id=\"torder\"")
-            .nth(1)
-            .and_then(|s| s.split("<tbody>").nth(1))
-            .and_then(|s| s.split("</tbody>").next());
-        let mut note = String::new();
-        let good = match seg {
-            Some(body) => {
-                let plain = |s: &str| -> String {
-                    let mut out = String::new();
-                    let mut skip = false;
-                    for c in s.chars() {
-                        if c == '<' {
-                            skip = true;
-                        } else if c == '>' {
-                            skip = false;
-                        } else if !skip {
-                            out.push(c);
-                        }
-                    }
-                    out.trim().to_string()
-                };
-                let cells = |row: &str| -> Vec<String> {
-                    row.split("<td>")
-                        .skip(1)
-                        .map(|s| plain(s.split("</td>").next().unwrap_or("")))
-                        .collect()
-                };
-                let rows: Vec<Vec<String>> = body.split("</tr>").map(cells).filter(|c| c.len() == 6).collect();
-                let want_order = ["原序", "倒序", "洗牌"];
-                let want_h1 = [65.0f64, 65.0, 65.0];
-                let want_h3 = [92.0f64, 93.0, 92.0];
-                let want_h5 = [99.0f64, 98.0, 99.0];
-                let want_mrr = [0.791f64, 0.790, 0.791];
-                let pct = |s: &str| -> f64 { s.trim_end_matches('%').parse().unwrap_or(-1.0) };
-                let mut ok = rows.len() == want_order.len();
-                if !ok {
-                    note = format!("表里 {} 行，应该是 {} 行", rows.len(), want_order.len());
-                }
-                for (i, row) in rows.iter().enumerate() {
-                    if i >= want_order.len() {
-                        break;
-                    }
-                    if !row[0].starts_with(want_order[i]) {
-                        ok = false;
-                        note = format!("第 {} 行是「{}」，应该是「{}」开头", i + 1, row[0], want_order[i]);
-                    }
-                    let vals = [(1usize, want_h1[i]), (2, want_h3[i]), (3, want_h5[i])];
-                    for (col, want) in vals {
-                        let got = pct(&row[col]);
-                        if (got - want).abs() > 0.05 {
-                            ok = false;
-                            note = format!("{} 那行第 {} 列写 {}%，实测 {}%", want_order[i], col, got, want);
-                        }
-                    }
-                    let mrr: f64 = row[4].parse().unwrap_or(-1.0);
-                    if (mrr - want_mrr[i]).abs() > 0.0005 {
-                        ok = false;
-                        note = format!("{} 那行 MRR 写 {}，实测 {}", want_order[i], mrr, want_mrr[i]);
-                    }
-                }
-                // 「与顺序无关」这一条必须真的成立：三行第一名命中一致
-                if ok {
-                    let hs: Vec<f64> = rows.iter().take(3).map(|r| pct(&r[1])).collect();
-                    if hs.windows(2).any(|w| (w[0] - w[1]).abs() > 0.05) {
-                        ok = false;
-                        note = "三行第一名命中不一致，这页在说「与顺序无关」，得一致".to_string();
-                    } else {
-                        note = "三行、顺序对、第一名命中同为 65.0%、前三条前五条 MRR 逐个吻合".to_string();
-                    }
-                }
-                ok
-            }
-            None => {
-                note = "这页没有「灌库顺序」那张表（id=\"torder\"）".to_string();
-                false
-            }
+        let tgap = page.contains("id=\"tgap\"");
+        let torder = page.contains("id=\"torder\"");
+        let note = if !tgap && !torder {
+            "两张旧表（tgap / torder）都不在页面上".to_string()
+        } else {
+            format!("旧表还在：tgap={} torder={}", tgap, torder)
         };
-        t.ck("横评页的「灌库顺序」表与实测一致", good, &note);
+        t.ck("横评页不再挂 0.51 的两张旧表", !tgap && !torder, &note);
     }
 
     // 第五十五项：横评页「假题：门限能挡住多少」那张表。

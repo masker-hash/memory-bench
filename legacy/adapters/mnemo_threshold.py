@@ -3,7 +3,7 @@
 import json, os, statistics, time, requests
 
 BENCH = r"F:\AI-WORK\记忆库\repo\bench"
-BASE, TOKEN = "http://192.168.1.5:7788", "5ebfef22e08576ad36302ab4f3c8a866"
+BASE, TOKEN = "http://127.0.0.1:7788", "YOUR_TOKEN"
 
 
 def load(n):

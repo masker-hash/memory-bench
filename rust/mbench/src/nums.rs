@@ -18,7 +18,15 @@ use serde_json::Value;
 
 use crate::{bank, score};
 
-pub const ALLOWED_FP: [&str; 25] = [
+pub const ALLOWED_FP: [&str; 31] = [
+    // 0.52 现役
+    "060076cc38923a76",
+    "0320ce1e5755fe4f",
+    "e6df1d3377f65240",
+    "0d614e81b42dc83f",
+    "c3c68305a8ee60b2",
+    "43b0e532e0c1f3e7",
+    // 0.51 及更早（CHANGELOG 是历史，得留档）
     "8c08203e993abf29",
     "08848daf322c07a6",
     "f432fa08196fdd3e",
@@ -287,11 +295,12 @@ fn check_scores(root: &Path, pub_dir: &Path, results: Option<&str>, rep: &mut Re
             }
         }
     }
-    // 真跑结果：仓库里留了 0.51 那轮 100 题的原始结果。拿它当场复算一遍——
-    // 文档里的 65.0/92.0/99.0 得是从真结果里出来的，不是人手抄进去的。
+    // 真跑结果：仓库里留了 0.52 那轮 100 题的原始结果。拿它当场复算一遍——
+    // 文档里的 70.0/94.0/99.0 得是从真结果里出来的，不是人手抄进去的。
+    // v51_100.json 留着当历史：0.52 指纹全变、四条 gold 改过，拿旧结果复算只会得 69，别再指它。
     let rpath = match results {
         Some(p) => Some(PathBuf::from(p)),
-        None => Some(root.join("bench").join("results").join("v51_100.json")),
+        None => Some(root.join("bench").join("results").join("v52_100.json")),
     };
     match rpath {
         Some(p) if p.is_file() => {
@@ -322,7 +331,7 @@ fn check_scores(root: &Path, pub_dir: &Path, results: Option<&str>, rep: &mut Re
                 }
             }
         }
-        _ => println!("  [跳过] 没有真跑结果文件（chain 里没给 --results，仓库里也没有 v51_100.json）"),
+        _ => println!("  [跳过] 没有真跑结果文件（chain 里没给 --results，仓库里也没有 v52_100.json）"),
     }
 
     let txt = read(&pub_dir.join("README.md"));

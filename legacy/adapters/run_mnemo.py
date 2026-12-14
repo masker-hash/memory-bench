@@ -2,7 +2,7 @@
 """对真 mnemo 跑整套评测（A 路径的参考实现）。
 
 用法：
-  python run_mnemo.py --base http://192.168.1.5:7788 --token xxx
+  python run_mnemo.py --base http://127.0.0.1:7788 --token xxx
   python run_mnemo.py --base ... --token xxx --no-seed     # 已经写过了
   python run_mnemo.py --base ... --token xxx --purge       # 只清理测试记忆
 

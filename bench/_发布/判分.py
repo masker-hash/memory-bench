@@ -32,10 +32,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE / "v2"
-EXPECT_FP = "f432fa08196fdd3e"          # 114 题（100 真题 + 14 假题）的指纹；92/106 是摘掉 0.45 补的 8 道后算的老口径
+EXPECT_FP = "e6df1d3377f65240"          # 114 题（100 真题 + 14 假题）的指纹；92/106 是摘掉 0.45 补的 8 道后算的老口径
 # 题面指纹：id|gold|q，**不含档位**。分数是拿题面测出来的，档位只是事后分组。
 # 所以这个值不变，旧成绩就能沿用；一变就必须重跑（0.51 补题那单就是靠它逼着重跑）。
-EXPECT_CONTENT_FP = "8c08203e993abf29"
+EXPECT_CONTENT_FP = "060076cc38923a76"
 # 0.45 补的 8 道（跨条聚合 4 + 时间指认 4）。90 = 82 + 这 8 道；104 = 90 + 14 道假题。
 # 82 / 96 保留成「老口径」，按 id 把 8 道摘掉，历史分数还能对得上。
 NEW90_IDS = {"M09", "M10", "M11", "M12", "T11", "T12", "T13", "T14"}
@@ -299,7 +299,7 @@ def grade(qs, ng, answers, qset=62):
                 neg_low += 1
 
     return {
-        "build": "0.51", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
+        "build": "0.52", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
         "qset": qset, "qset_n": len(qs),
         "n": n, "hit": hit, "at1": round(100 * hit / n, 1) if n else None,
         "at3": round(100 * at3 / n, 1) if n else None,
@@ -405,10 +405,10 @@ def selftest():
     r7 = run(a, 114)
     c7 = (r7["n"] + (r7["absent_total"] or 0)) == 114 and r7["absent_answered"] == 0
 
-    # 8) 老口径 62：该筛到 62 道（0.51 补的 10 道也摘掉），指纹得和文档里的 458459dff9cf0e50 对得上
+    # 8) 老口径 62：该筛到 62 道（0.51 补的 10 道也摘掉），指纹得和文档里的 43b0e532e0c1f3e7 对得上
     a = [{"id": q["id"], "top": (q.get("gold") or [])} for q in qs]
     r8 = run(a, 62)
-    c8 = r8["qset_n"] == 62 and r8["fingerprint"] == "458459dff9cf0e50"
+    c8 = r8["qset_n"] == 62 and r8["fingerprint"] == "43b0e532e0c1f3e7"
     # 9) 快测 12：筛到 12 道，10 档各留一道
     r9 = run(a, 12)
     c9 = r9["qset_n"] == 12 and r9["n"] == 12

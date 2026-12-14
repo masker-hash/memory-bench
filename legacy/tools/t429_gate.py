@@ -36,7 +36,7 @@ BANK = '/data/tools/ruler_80_v5_fp.json'
 URL = 'http://127.0.0.1:7788/v1/search'
 WRITE = 'http://127.0.0.1:7788/v1/short/write'
 TOK = os.environ.get('MNEMO_TOKEN') or ''
-DESK = 'desk_ebd2fc8eae98c7f675c40dd66c0c003f'
+DESK = 'desk_xxx'
 
 
 def now():

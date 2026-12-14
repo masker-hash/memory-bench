@@ -12,15 +12,15 @@ pub const QUESTIONS_RAW: &str = include_str!("../../../bench/v2/questions.jsonl"
 pub const ABSENT_RAW: &str = include_str!("../../../bench/v2/questions_absent.jsonl");
 pub const CORPUS_RAW: &str = include_str!("../../../bench/v2/corpus.jsonl");
 
-pub const BUILD: &str = "0.51";
+pub const BUILD: &str = "0.52";
 /// 题面指纹（id|gold|q，不掺档位）：题面一动就必须重跑
-pub const CONTENT_FP: &str = "8c08203e993abf29";
+pub const CONTENT_FP: &str = "060076cc38923a76";
 /// 114 题（100 真题 + 14 假题）
-pub const FP_114: &str = "f432fa08196fdd3e";
-pub const FP_100: &str = "08848daf322c07a6";
-pub const FP_92: &str = "819071c92cf38232";
-pub const FP_106: &str = "cb5df8a890534926";
-pub const FP_62: &str = "458459dff9cf0e50";
+pub const FP_114: &str = "e6df1d3377f65240";
+pub const FP_100: &str = "0320ce1e5755fe4f";
+pub const FP_92: &str = "0d614e81b42dc83f";
+pub const FP_106: &str = "c3c68305a8ee60b2";
+pub const FP_62: &str = "43b0e532e0c1f3e7";
 pub const FP_CORPUS: &str = "1480203349817748";
 pub const FP_SEQ: &str = "638611d6";
 
