@@ -178,6 +178,26 @@ pub fn cmp_state(a: Option<&Value>, b: Option<&Value>) -> StateCmp {
     c
 }
 
+/// `--strict` 要不要拦：能自动跑的场合（脚本、CI、发版前）不能只靠人眼看一行感叹号。
+///
+/// 规则：两边都得有指纹，且六项 + policy_fp 全同，才放行。理由很直白——
+/// 库状态不一样时，「救回 4 道」可能纯属库自己挪了位置，把它当成检索改动的功劳，
+/// 就是拿一个假结论去改检索。宁可拦下来让人确认一句。
+pub fn strict_verdict(c: &StateCmp) -> Option<String> {
+    match c.known {
+        (false, false) => Some("两份结果都没有库状态指纹".to_string()),
+        (false, _) => Some("A 没有库状态指纹".to_string()),
+        (_, false) => Some("B 没有库状态指纹".to_string()),
+        _ => {
+            if c.diffs.is_empty() {
+                None
+            } else {
+                Some(format!("库状态不同：{}", c.diffs.join("；")))
+            }
+        }
+    }
+}
+
 fn state_of(txt: &str) -> Option<Value> {
     let v: Value = serde_json::from_str(txt).ok()?;
     v.get("env")?.get("state")?.as_object().map(|o| Value::Object(o.clone()))
@@ -197,6 +217,7 @@ pub fn run(args: &[String]) -> Result<i32, String> {
     let pb = flag(args, "--b")
         .ok_or_else(|| "用法：mbench diff --a <旧结果.json> --b <新结果.json> [--show N]".to_string())?;
     let show: usize = flag(args, "--show").and_then(|s| s.parse().ok()).unwrap_or(20);
+    let strict = args.iter().any(|a| a == "--strict");
 
     let ta = std::fs::read_to_string(&pa).map_err(|e| format!("读不到 {}：{}", pa, e))?;
     let tb = std::fs::read_to_string(&pb).map_err(|e| format!("读不到 {}：{}", pb, e))?;
@@ -311,6 +332,15 @@ pub fn run(args: &[String]) -> Result<i32, String> {
         println!("两次逐题名次一模一样——改动没有落到这份题集上，或者压根没生效。");
     }
 
+    if strict {
+        if let Some(why) = strict_verdict(&sc) {
+            println!();
+            println!("[strict] 不肯就这么算：{}。", why);
+            println!("  先确认两份跑在同一份库状态上，再来谈这几道题的进出。");
+            return Ok(1);
+        }
+    }
+
     Ok(0)
 }
 
@@ -404,5 +434,25 @@ mod tests {
         let c = cmp_state(Some(&a), Some(&b));
         assert_eq!(c.diffs.len(), 1, "{:?}", c.diffs);
         assert!(c.diffs[0].contains("policy_fp"), "{}", c.diffs[0]);
+    }
+
+    #[test]
+    fn 严格模式_没指纹就拦() {
+        let c = cmp_state(None, None);
+        assert!(strict_verdict(&c).is_some(), "两边都没指纹还放行，等于默许拿旧数字比");
+    }
+
+    #[test]
+    fn 严格模式_状态一致才放行() {
+        let a: Value = serde_json::json!({
+            "policy_fp": "76f7", "expand.enabled": true, "recency_enabled": true,
+            "query.rewrite": true, "edges": 376, "active": 118, "schema": "15"});
+        assert!(strict_verdict(&cmp_state(Some(&a), Some(&a.clone()))).is_none());
+        // 只差一项就该拦，而且拦的理由里点出是哪一项
+        let b: Value = serde_json::json!({
+            "policy_fp": "76f7", "expand.enabled": true, "recency_enabled": true,
+            "query.rewrite": true, "edges": 0, "active": 118, "schema": "15"});
+        let why = strict_verdict(&cmp_state(Some(&a), Some(&b))).expect("状态不同必须拦");
+        assert!(why.contains("edges"), "{}", why);
     }
 }

@@ -29,6 +29,8 @@ jobs:
             echo "--- $f"
             python "$f" --help > /dev/null
           done
+      - name: 仓外工具自测（tools/库状态.py 喂假数据，不联网）
+        run: python tools/库状态.py --selftest
       - name: 老口径开关还在（--set 62 / 82 / 96）
         working-directory: bench/_发布
         run: |
@@ -40,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: cargo test（70 项：14 金标准 + 6 台账 + 3 自检 + 4 体检 + 2 总检 + 4 页面 + 5 数字 + 5 失手标签 + 4 预演 + 2 严口径 + 9 对比 + 2 打包 + 2 清单页 + 1 源码条数 + 7 统计）
+      - name: cargo test（72 项：14 金标准 + 6 台账 + 3 自检 + 4 体检 + 2 总检 + 4 页面 + 5 数字 + 5 失手标签 + 4 预演 + 2 严口径 + 11 对比 + 2 打包 + 2 清单页 + 1 源码条数 + 7 统计）
         working-directory: rust/mbench
         run: cargo test --release
       - name: mbench verify（磁盘副本与内嵌题库逐字节一致）
