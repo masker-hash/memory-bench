@@ -597,6 +597,15 @@
    },
    "scope": "大簇里空调簇 4/4、驾照簇 3/3 全中，所以不是「簇大必差」；但 6 个大簇合计丢了 19 道（16 题数的大簇丢 7、存储盘 4 题全丢）。单次比较未做多重校正，这轮只测了这一对",
    "status": "active"
+  },
+  {
+   "id": "C-047",
+   "say": "34 份文档里说「@1 百分之几」的 54 段全部带了分母，讲「变好了」的 12 段全部同段带了检验或否定句；首扫 23 处误报收敛到 3 处真问题，补 p 值后 0 处——报分口径现在是 CI 里的一条硬检查",
+   "kind": "manual",
+   "source": "bench/results/score_style.json",
+   "verify": "python tools\\报分口径.py --out bench\\results\\score_style.json（violations_count 应为 0；--stats 出 34 份 / 54 段 / 12 段 / 47 条台账）",
+   "scope": "README + 交接.md + docs 下 32 份 md、台账 47 条 say。四条规矩：R1 裸分母（按小节判）、R2 把差异写成提升（数字与提升词 6 字内相邻且无 p/区间/否定句/引号提及）、R3 docs 死链、R4 tools 脚本引用不存在（交接.md 跳过）。只查写法不查数对不对，p 值算得对不对仍归 claims 复算",
+   "status": "active"
   }
  ]
 }

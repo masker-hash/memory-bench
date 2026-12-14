@@ -1,0 +1,180 @@
+{
+ "files": [
+  {
+   "file": "README.md",
+   "at1_paras": 2,
+   "boost_paras": 0
+  },
+  {
+   "file": "交接.md",
+   "at1_paras": 31,
+   "boost_paras": 5
+  },
+  {
+   "file": "docs/0.52-发版施工单.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/0.52-实测.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/0.52-拍板材料.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/0.53-同义指代.md",
+   "at1_paras": 0,
+   "boost_paras": 1
+  },
+  {
+   "file": "docs/0.53-方向.md",
+   "at1_paras": 0,
+   "boost_paras": 1
+  },
+  {
+   "file": "docs/0.53-时近折价.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/0.53-过程条.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/临界题-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/假题重测-0.52.md",
+   "at1_paras": 1,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/分档-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/半衰期-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/发布文案-1214.md",
+   "at1_paras": 5,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/可答性-20261215.md",
+   "at1_paras": 2,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/复现边界.md",
+   "at1_paras": 1,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/失手归因-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/失手规格.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/字面唯一.md",
+   "at1_paras": 2,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/实体簇-20261215.md",
+   "at1_paras": 1,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/对外反馈-1214.md",
+   "at1_paras": 1,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/属性缺.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/底噪-20261214.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/归属混淆.md",
+   "at1_paras": 1,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/报分口径-20261215.md",
+   "at1_paras": 5,
+   "boost_paras": 4
+  },
+  {
+   "file": "docs/拍板材料-1214.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/改写-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/条件敏感-20261214.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/结论台账.md",
+   "at1_paras": 1,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/脆弱题-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/规模-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/评分卡-0.52.md",
+   "at1_paras": 1,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/误差-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 0
+  },
+  {
+   "file": "docs/通道权重-20261215.md",
+   "at1_paras": 0,
+   "boost_paras": 1
+  }
+ ],
+ "violations": [],
+ "docs": 34,
+ "claims": 47,
+ "at1_paras": 54,
+ "boost_paras": 12,
+ "violations_count": 0
+}
