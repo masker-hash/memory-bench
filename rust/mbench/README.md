@@ -56,9 +56,14 @@ python tools\跑分.py --base http://127.0.0.1:7817 --out F:\Temp\r.json --code 
 ```
 
 **底噪是 ±1 道**：2026-12-14 实测同代码同库重灌，S01（「我家现在的路由器是什么型号」）
-从失手变命中，@1 65 → 66；连跑三遍都稳在这一档。三个现成开关
-（`clue_title_boost` / `subject_head_boost` / `title_contain_boost`）各开到 1.3 跑一遍，
-@1 一动不动——**说明这三个旋钮在 100 题上已经榨不出东西，低于 2 道的差异别当结论**。
+从失手变命中，@1 65 → 66；连跑三遍都稳在这一档。
+
+`tools\稳定性.py` 把这件事查清了：同一份库只问不写、连问五遍，**100 道题名次一道都不飘**；
+所以抖动只来自「重新灌库」，不来自检索本身。**A/B 必须跑在同一份库上**，低于 2 道的差异别当结论。
+
+五个现成 policy 开关（`clue_title_boost` / `subject_head_boost` / `title_contain_boost` /
+`now_q_old_title_penalty`（连 3.0 都试了）/ `date_title_boost`）逐个开起来各跑一遍，@1 一动不动——
+**调 policy 涨不了分，要涨得动检索或补金标**。细节见 `docs/0.53-方向.md`。
 
 ## 怎么构建
 

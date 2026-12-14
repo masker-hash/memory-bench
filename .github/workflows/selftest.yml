@@ -33,6 +33,8 @@ jobs:
         run: python tools/库状态.py --selftest
       - name: 一键跑分脚本能起来（只验 --help，不连服务）
         run: python tools/跑分.py --help > /dev/null
+      - name: 稳定性体检脚本能起来（只验 --help，不连服务）
+        run: python tools/稳定性.py --help > /dev/null
       - name: 老口径开关还在（--set 62 / 82 / 96）
         working-directory: bench/_发布
         run: |
