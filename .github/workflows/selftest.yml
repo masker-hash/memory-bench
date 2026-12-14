@@ -33,7 +33,7 @@ jobs:
         run: python tools/自测.py
       - name: 其它工具能起来（只验 --help，不连服务）
         run: |
-          for f in 假题重测.py 临界筛查.py 漂移.py 评分卡.py 分档.py 条件敏感.py; do
+          for f in 假题重测.py 临界筛查.py 漂移.py 评分卡.py 分档.py 规模压力.py 条件敏感.py; do
             echo "--- $f"
             python "tools/$f" --help > /dev/null
           done

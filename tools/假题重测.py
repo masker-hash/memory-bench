@@ -44,13 +44,14 @@ def main():
     ap.add_argument('--k', type=int, default=5)
     ap.add_argument('--out', required=True)
     ap.add_argument('--code', default='', help='代码来源：镜像 tag 或 commit')
+    ap.add_argument('--corpus', default='', help='换一份语料（默认 bench/v2/corpus.jsonl）：规模压力测试用')
     ap.add_argument('--write-order', default='file',
                     help='灌库顺序：file（默认，按 corpus.jsonl）/ reverse / sorted / shuffle:<种子>。'
                          '用来量「同一批语料换个写下顺序，名次会不会变」')
     a = ap.parse_args()
 
     rb = _load('rb', os.path.join(ROOT, 'bench', 'run_bench.py'))
-    corpus0 = rb.load_jsonl(os.path.join(ROOT, 'bench', 'v2', 'corpus.jsonl'))
+    corpus0 = rb.load_jsonl(a.corpus or os.path.join(ROOT, 'bench', 'v2', 'corpus.jsonl'))
     corpus = list(corpus0)
     questions = rb.load_jsonl(os.path.join(ROOT, 'bench', 'v2', 'questions.jsonl'))
     absent = rb.load_jsonl(os.path.join(ROOT, 'bench', 'v2', 'questions_absent.jsonl'))
