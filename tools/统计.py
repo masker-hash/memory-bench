@@ -59,6 +59,28 @@ def discriminate(b, c, alpha=0.05):
             % (p, b, c))
 
 
+def fisher(a, b, c, d):
+    """两比例精确检验（Fisher 双侧）：表 [[a, b], [c, d]]，a/c 是两组各自命中。
+    **别用「区间重叠」判两组强弱**：区间重叠是保守到没用的判据——重叠了也可能显著，
+    不重叠也可能不显著。不同组的题不是同一批题，所以这里不能用配对检验（McNemar）。"""
+    n = a + b + c + d
+    r1, r2, c1 = a + b, c + d, a + c
+    if n == 0:
+        return 1.0
+
+    def prob(x):
+        return math.comb(r1, x) * math.comb(r2, c1 - x) / float(math.comb(n, c1))
+
+    lo, hi = max(0, c1 - r2), min(r1, c1)
+    obs = prob(a)
+    tot = 0.0
+    for x in range(lo, hi + 1):
+        px = prob(x)
+        if px <= obs * (1 + 1e-9):
+            tot += px
+    return min(1.0, tot)
+
+
 def selftest():
     ok = True
 
@@ -109,6 +131,14 @@ def selftest():
     eq(wilson(0, 14)[1], 21.5, '0/14 上限（0 次命中不等于 0 风险）')
     eq(wilson(8, 14)[0], 32.6, '8/14 下限')
     eq(wilson(8, 14)[1], 78.6, '8/14 上限')
+
+    # 六、两组比较用 Fisher，不用「区间重叠」
+    eq(fisher(3, 0, 0, 3), 0.1, '3/3 对 0/3（教科书值 0.1）')
+    eq(fisher(6, 4, 4, 6), 0.6563, '6/10 对 4/10（两比例几乎一样，p 该大）')
+    eq(fisher(12, 12, 18, 4), 0.0324, '冲突/更新类 vs 时间/事件类（本轮真数据）')
+    if fisher(0, 3, 0, 3) != 1.0:
+        print('  [错] 两组一模一样时 p 必须顶到 1.0')
+        ok = False
 
     print('  自测%s（与 Rust stats.rs 的六个对外值逐个对齐）' % ('通过' if ok else '不通过'))
     return 0 if ok else 1
