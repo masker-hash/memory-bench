@@ -60,6 +60,8 @@ fn node_path() -> Option<PathBuf> {
     None
 }
 
+static TMP_SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
 pub fn run(skip_node: bool) -> Result<i32, String> {
     let root = crate::pack::find_root()?;
     let bench = root.join("bench");
@@ -173,7 +175,10 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
     match (skip_node, node_path()) {
         (false, Some(node)) => {
             println!("  用 {} 检查", node.file_name().unwrap_or_default().to_string_lossy());
-            let tmp = std::env::temp_dir().join(format!("benchjs_{}", std::process::id()));
+            // 目录名带序号：同一个进程里两个 `pages` 并行跑（比如 cargo test 的多个测试）
+            // 时，共用 `benchjs_<pid>` 会互相 remove_dir_all，对方正要写的 sN.js 就没了。
+            let seq = TMP_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let tmp = std::env::temp_dir().join(format!("benchjs_{}_{}", std::process::id(), seq));
             fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
             let mut total = 0usize;
             let mut bad = 0usize;
