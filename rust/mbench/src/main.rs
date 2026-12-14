@@ -450,6 +450,15 @@ fn cmd_score(args: &[String]) -> Result<i32, String> {
     } else {
         println!("做了 {} 题：第一名命中 {} 题，@1 = {:.1}%", n, hit, r["at1"].as_f64().unwrap_or(0.0));
         println!("前三条里 {:.1}%，前五条里 {:.1}%", r["at3"].as_f64().unwrap_or(0.0), r["at5"].as_f64().unwrap_or(0.0));
+        // 一道题顶一个百分点，所以这三个数都得带区间说。
+        let h3 = (r["at3"].as_f64().unwrap_or(0.0) / 100.0 * n as f64).round();
+        let h5 = (r["at5"].as_f64().unwrap_or(0.0) / 100.0 * n as f64).round();
+        println!(
+            "95% 区间（Wilson）：@1 {}｜@3 {}｜@5 {}",
+            mbench::stats::span(hit as f64, n as f64),
+            mbench::stats::span(h3, n as f64),
+            mbench::stats::span(h5, n as f64)
+        );
         if r["multi_n"].as_u64().unwrap_or(0) > 0 {
             println!(
                 "其中 {} 道题得两条都翻出来才算答全：两条都在前五 {} 道（{:.1}%），都在前三 {} 道",

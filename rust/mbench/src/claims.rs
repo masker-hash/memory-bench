@@ -130,6 +130,23 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
     let path = root.join(src);
 
     match kind {
+        // 「区间」也算对外说法：写进台账就得能当场算出来，不是抄一张表
+        "wilson" => {
+            let k = num(&m, "num").ok_or_else(|| "wilson 类要给 num".to_string())?;
+            let n = num(&m, "den").ok_or_else(|| "wilson 类要给 den".to_string())?;
+            if n <= 0.0 {
+                return Err("den 得是正数".into());
+            }
+            let (lo, hi) = crate::stats::wilson_pct(k, n);
+            for (key, got) in [("lo", lo), ("hi", hi)] {
+                if let Some(want) = num(&m, key) {
+                    if (want - got).abs() > 0.05 {
+                        return Err(format!("{} 写 {:.1}，复算 {:.1}", key, want, got));
+                    }
+                }
+            }
+            Ok(format!("复算 {:.0}/{:.0} → {:.1}–{:.1}", k, n, lo, hi))
+        }
         "score100" | "band" | "multi" => {
             let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
             let ans = score::load_answers(&txt)?;

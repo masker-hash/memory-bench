@@ -11,6 +11,7 @@ pub mod pack;
 pub mod pages;
 pub mod preflight;
 pub mod score;
+pub mod stats;
 pub mod selfcheck;
 pub mod spec;
 pub mod unique;
