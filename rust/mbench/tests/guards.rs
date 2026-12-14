@@ -167,3 +167,57 @@ fn 体检_两句一样的问句必须报出来() {
         bad
     );
 }
+
+// ────────── preflight（22 项）的反证 ──────────
+// preflight 读整个仓（find_root）外加一个「解包目录」。这里把 `_发布` 复制一份当解包目录，
+// 只断言「包侧」两项会红：
+//   - 包内塞一个带 holdout 字样的文件；
+//   - 包内塞一个外部系统真名。
+// 不拿「干净副本 bad 必须为空」做对照——preflight 有一项要靠 current_exe 起 selfcheck，
+// 在 cargo test 里 current_exe 是测试二进制，那一项本来就红。所以对照只对目标项做。
+
+fn 含真名文本() -> String {
+    // 跟 preflight 的 FORBIDDEN 一样不把真名写进源码
+    let w = String::from_utf8(vec![113u8, 119, 101, 110]).expect("字节不是 UTF-8");
+    format!("看过 {} 的评测", w)
+}
+
+#[test]
+fn 总检_包内塞了_holdout_必须报出来() {
+    let clean = staged("pf_clean");
+    let dirty = staged("pf_holdout");
+    std::fs::write(dirty.join("holdout_extra.jsonl"), "{\"id\":\"H01\"}\n").unwrap();
+
+    let c = mbench::preflight::run(None, Some(clean.to_str().unwrap().to_string()))
+        .expect("preflight 跑不起来");
+    assert!(
+        !c.bad.iter().any(|x| x.contains("holdout")),
+        "干净副本就报了 holdout，这条反证失去意义：{:?}",
+        c.bad
+    );
+
+    let d = mbench::preflight::run(None, Some(dirty.to_str().unwrap().to_string()))
+        .expect("preflight 跑不起来");
+    assert!(
+        d.bad.iter().any(|x| x.contains("holdout")),
+        "塞了 holdout 没报：{:?}",
+        d.bad
+    );
+    let _ = std::fs::remove_dir_all(&clean);
+    let _ = std::fs::remove_dir_all(&dirty);
+}
+
+#[test]
+fn 总检_包内出现外部系统真名必须报出来() {
+    let dirty = staged("pf_name");
+    std::fs::write(dirty.join("notes.txt"), 含真名文本()).unwrap();
+
+    let d = mbench::preflight::run(None, Some(dirty.to_str().unwrap().to_string()))
+        .expect("preflight 跑不起来");
+    assert!(
+        d.bad.iter().any(|x| x.contains("真名")),
+        "包里的真名没报：{:?}",
+        d.bad
+    );
+    let _ = std::fs::remove_dir_all(&dirty);
+}

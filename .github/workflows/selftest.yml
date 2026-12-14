@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: cargo test（24 项：11 金标准 + 6 台账反证 + 3 自检反证 + 4 体检反证）
+      - name: cargo test（26 项：11 金标准 + 6 台账反证 + 3 自检反证 + 4 体检反证 + 2 总检反证）
         working-directory: rust/mbench
         run: cargo test --release
       - name: mbench verify（磁盘副本与内嵌题库逐字节一致）
