@@ -865,6 +865,24 @@
    },
    "scope": "归类是人工读原文判的（missmap_verdict.json 逐条写依据），主观；名次与覆盖是机器算的，可复算",
    "status": "active"
+  },
+  {
+   "id": "C-066",
+   "say": "一条命令从零起空库跑到 @1 72 / @3 95 / @5 99，与 bench/results/gt_base.json 逐题 100 道全部名次相同、0 道不同；起库 9 秒、灌 118 条 20 秒、总耗时约一分半",
+   "kind": "manual",
+   "source": "docs/一键复现-20261215.md",
+   "verify": "python tools\\一键复现.py --port 7842（NAS 在线、plink 与凭据就位），末尾应打印「三数一致」与「0 道名次不同」；成绩单写 bench\\results\\repro.json",
+   "metrics": {
+    "at1": 72,
+    "at3": 95,
+    "at5": 99,
+    "n": 100,
+    "rank_diff": 0,
+    "startup_s": 9,
+    "load_s": 20
+   },
+   "scope": "服务端 mnemo:20261130-dry（0.6.87）、默认 policy、就绪闸 alias.ttl_s=1；换版本或改题后这三个数不该再一样",
+   "status": "active"
   }
  ]
 }
