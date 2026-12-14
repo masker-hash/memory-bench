@@ -413,15 +413,32 @@ fn 数字核对_单测条数与台账不齐必须报出来() {
     let d = nums_root("nums_tests");
     let p = d.join("rust").join("mbench").join("README.md");
     let t = std::fs::read_to_string(&p).unwrap();
-    let bad = t.replace("# 39 项：", "# 36 项：");
+    // 条数从 README 自己那行读出来，不写死在测试里：写死过一次，加单测就跟着红
+    let line = t
+        .lines()
+        .find(|l| l.contains("cargo test --release"))
+        .expect("README 里没有 cargo test 那行");
+    let n: u32 = line
+        .split("# ")
+        .nth(1)
+        .and_then(|s| s.split(" 项").next())
+        .and_then(|x| x.trim().parse().ok())
+        .expect("那行里没解析出「# N 项」");
+    let wrong = n.saturating_sub(3);
+    let bad = t.replacen(
+        &format!("# {} 项", n),
+        &format!("# {} 项", wrong),
+        1,
+    );
     assert_ne!(bad, t, "README 里没找到那处条数，没改成");
     std::fs::write(&p, bad).unwrap();
 
     let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
     let all = rep.bad.join(" | ");
     assert!(
-        all.contains("写 36 项") && all.contains("C-010"),
-        "单测条数与台账不齐没报，或没点出 36：{:?}",
+        all.contains(&format!("写 {} 项", wrong)) && all.contains("C-010"),
+        "单测条数与台账不齐没报，或没点出 {}：{:?}",
+        wrong,
         rep.bad
     );
     let _ = std::fs::remove_dir_all(&d);
