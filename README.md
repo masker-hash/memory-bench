@@ -5,7 +5,33 @@
 给「记忆库」打分的一套题：**100 道真题 + 14 道假题 + 118 条虚构生活语料**，七张单文件页面、一个规则判分器、一个跑分器。
 全部在本机跑，不联网、不上传任何数据。
 
-**在线看**：<https://masker-hash.github.io/memory-bench/>（七页都是静态页，只读；跑分要在本机，见下）
+**它量的东西只有一件**：该想起的那一条，有没有被想起来，以及排在第几。不问「答得像不像」——那种评分换个模型就换个结果，
+尺子就不叫尺子了。所以判分是规则判的、题和语料是人写的，同一份答案任何人重判都是同一个数。
+
+| 现役一批（0.51 · 100 道真题 · 干净空库） | @1 | @3 | @5 | MRR |
+|---|---|---|---|---|
+| 我们自己的记忆库 | **65.0%** | **92.0%** | **99.0%** | 0.791 |
+
+**对外只报最新一版，不报最好那一次。** 换库跑出来的数要连批次与指纹一起报，不能跟这里并排（见「口径」）。
+这一批里 35 道失手有 34 道金标就在前五条——坑在排序，不在找不到。
+
+## 三分钟跑一遍
+
+1. **拿包**：下 [Release 里的 zip](https://github.com/masker-hash/memory-bench/releases/latest)（不用装 Rust），或 `git clone` 本仓。
+2. **起你自己的库**：任何实现都行，只要给得出 `GET /v1/search?q=…&k=…`（形状见「接入你的库」页）。没有库也能跑：让 AI 照那页给你搭一个空库，先量个底。
+3. **跑 + 判**：
+
+```bash
+python bench/run_bench.py --backend http --base-url http://127.0.0.1:7788 --k 5 --out 我的成绩.json
+python bench/判分.py --answers 我的成绩.json --set 100
+```
+
+第二条会把指纹、题数、@1/@3/@5、分档明细一次打出来；指纹对不上就是题库或语料被改过，那个分不能用。
+
+**跑出来了想说话**：[交一份成绩](https://github.com/masker-hash/memory-bench/issues/new/choose)（附 `我的成绩.json` 和 `result.jsonl`，我先用 `mbench collect 验` 核一遍）——或者
+[跑不起来 / 题目有疑问 / 想加一类题](https://github.com/masker-hash/memory-bench/issues/new/choose)，都走 issue，别客气。
+
+**在线看**：<https://masker-hash.github.io/memory-bench/>（七页都是静态页，只读；跑分要在本机，见上）
 
 **直接下包**：[v0.51 发布包](https://github.com/masker-hash/memory-bench/releases/latest)（274,712 字节，30 个文件，SHA-256 `cf6ec034f7377e04eb5e94075d4641bea0c5b15ce0416d7f55c92d0d51eb5569`）。
 
@@ -20,15 +46,14 @@
 
 ## 怎么用
 
-1. 先看在线站点，从入口页点进去（七张页面都是单文件，不需要装任何东西）
-2. 按「接入你的库」页把库接进来；没有库可以让 AI 帮你搭
-3. 跑完出一张成绩单；想看别人跑多少，翻 `别人跑出来多少.html`
+不想碰命令行就**只看页面**：从入口页点进去，七张都是单文件、不用装任何东西；「接入你的库」页讲怎么把库接进来，
+跑完出一张成绩单，`别人跑出来多少.html` 是公开收到的成绩。
 
-**没有 NAS、也不想接记忆库**，就纯本地跑一遍：把 `bench/` 整个拷走，装好 Python 后
+**纯本地跑、连库都不想接**（比如只想看判分器、或给自己的语料造一批题）：把 `bench/` 整个拷走，装好 Python 后
 
 ```powershell
-python bench/run_bench.py --help     # 看参数：题库路径、输出目录、判分方式
-python bench/判分.py --help          # 判分器，把 result.jsonl 和 gold 对一遍
+python bench/run_bench.py --help     # 看参数：后端、题库、输出目录
+python bench/判分.py --help          # 判分器，把答案文件和 gold 对一遍
 ```
 
 两条都能离线跑，只读本地 `v2/questions.jsonl` / `v2/questions_absent.jsonl` / `v2/corpus.jsonl`。
@@ -74,7 +99,7 @@ python bench/判分.py --help          # 判分器，把 result.jsonl 和 gold �
   author       = {masker-hash},
   title        = {记忆库评测题库（memory-bench）},
   year         = {2026},
-  version      = {0.50},
+  version      = {0.51},
   howpublished = {\url{https://github.com/masker-hash/memory-bench}},
   note         = {100 道真题 + 14 道假题，十档子项计分（内部十三档）}
 }
@@ -84,7 +109,7 @@ python bench/判分.py --help          # 判分器，把 result.jsonl 和 gold �
 
 ## 版本
 
-题库版本 **0.50**；发布包 **0.50**。改动记录见 `bench/_发布/CHANGELOG.md`，逐轮过程见 `tools/0.30-开工记录.md`。
+题库版本 **0.51**；发布包 **0.51**。改动记录见 `bench/_发布/CHANGELOG.md`，逐轮过程见 `tools/0.30-开工记录.md`。
 
 ## 许可
 
