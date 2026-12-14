@@ -232,3 +232,57 @@ fn 结论台账能对上结果文件() {
     let code = mbench::claims::run(&[]).expect("台账跑不起来");
     assert_eq!(code, 0, "台账里有对外说法与结果文件不一致，跑 mbench claims 看明细");
 }
+
+// ---- 用法行 ----
+// 新加一个子命令，dispatch 里加了、用法行忘了写，等于没人知道它存在。
+// 这条直接读 `src/main.rs`：把 `Some("x") =>` 的名单和用法行里逐个列的名字比。
+
+#[test]
+fn 用法行要把每个子命令都列上() {
+    let src = std::fs::read_to_string(exe().join("src").join("main.rs")).unwrap();
+    let mut dispatched: Vec<String> = Vec::new();
+    for line in src.lines() {
+        let t = line.trim();
+        if let Some(rest) = t.strip_prefix("Some(\"") {
+            if let Some(i) = rest.find("\")") {
+                dispatched.push(rest[..i].to_string());
+            }
+        }
+    }
+    assert!(dispatched.len() >= 15, "子命令数不对：{}", dispatched.len());
+
+    let from = src.find("用法（").expect("main.rs 里没有用法行");
+    let mut listed: Vec<String> = Vec::new();
+    let mut started = false;
+    for line in src[from..].lines() {
+        let t = line.trim();
+        if !started {
+            if t.starts_with("println!(\"  ") {
+                started = true;
+            } else {
+                continue;
+            }
+        }
+        if !t.starts_with("println!(\"  ") {
+            break;
+        }
+        let s = &t["println!(\"  ".len()..];
+        listed.push(s.split_whitespace().next().unwrap_or("").to_string());
+    }
+
+    for c in &dispatched {
+        assert!(
+            listed.iter().any(|x| x == c),
+            "子命令 {} 在 dispatch 里有、用法行里没列",
+            c
+        );
+    }
+    assert_eq!(
+        listed.len(),
+        dispatched.len(),
+        "用法行列了 {} 个、dispatch 有 {} 个：{:?}",
+        listed.len(),
+        dispatched.len(),
+        listed
+    );
+}

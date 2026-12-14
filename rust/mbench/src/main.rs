@@ -73,7 +73,28 @@ fn run(args: &[String]) -> Result<i32, String> {
         Some("fp") => cmd_fp(),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
-            println!("用法：mbench verify | fp | dump <questions|absent|corpus> [--out 文件] | score --answers <文件> [--set N] [--out 文件] | emit-web [--out 文件] [--check] | emit-list [--out 文件] [--check] | pack [--out 文件] [--check] [--raw] | misses --answers <文件> [--band 档位] | whatif --answers <文件> --edits <改动.json> | claims [--md [--check]] | unique [--answers 结果.json] [--min 3] [--max 6]");
+            // 每个子命令都要在这里有一条，少一个就等于没人知道它存在
+            // ——`golden` 里有一条测试盯这件事（读这个文件，比 dispatch 的 Some("…") 与这段文字）。
+            println!("用法（{} 个子命令，都是 mbench <名字>）：", 19);
+            println!("  verify                          自检题库与磁盘副本（指纹、分档、内嵌一致）");
+            println!("  fp                              只打印各口径指纹，给脚本用");
+            println!("  dump <questions|absent|corpus> [--out 文件]");
+            println!("  score --answers <文件> [--set N] [--json] [--out 成绩.json]");
+            println!("  misses --answers <文件> [--band 档位] [--top N] [--gold]");
+            println!("  whatif --answers <文件> --edits <改动.json>");
+            println!("  unique [--answers 结果.json] [--min 3] [--max 6]");
+            println!("  diff --a <旧结果.json> --b <新结果.json> [--show N]");
+            println!("  spec [--doc 文档] [--results 结果.json] [--gaps 分差.json]");
+            println!("  claims [--md [--check]]                                         对外结论台账当场复算");
+            println!("  nums [--results 结果.json]                                      数字核对七类");
+            println!("  audit                                                          题库体检 37 项");
+            println!("  selfcheck [目录 | --pack 目录]                                  包内 57 项");
+            println!("  preflight [--zip 包 | --unzip 目录]                             发版前总检");
+            println!("  pages [--no-node]                                              六页副本 + 入口页 + 脚本语法");
+            println!("  pack [--out 文件] [--check] [--raw] [--root 仓库]");
+            println!("  emit-web [--out 文件] [--check]                                 页面里的 const DATA");
+            println!("  emit-list [--out 文件] [--check]                                题库清单整页");
+            println!("  collect <命令> <目录> [--write]");
             Ok(0)
         }
     }
