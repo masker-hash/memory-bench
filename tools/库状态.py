@@ -53,6 +53,15 @@ def lib_state(base, token='', fetch=None):
             if k in pol:
                 out[k] = pol[k]
 
+    # 版本比库状态更主导：2026-12-14 实测同一份语料、同样全新的库，
+    # 0.6.71 出 61.0%、0.6.72 出 66.0%、0.6.86 出 65.0%。不记版本，光记库状态照样解释不了分数。
+    try:
+        h = fetch(base, '/health', token)
+    except Exception:
+        h = None
+    if isinstance(h, dict) and h.get('version'):
+        out['version'] = str(h['version'])
+
     st = fetch(base, '/v1/stats', token)
     if isinstance(st, dict):
         counts = st.get('counts')
@@ -106,8 +115,14 @@ def selftest():
     ST = {'counts': {'active': 118}, 'edges': {'causal': 4, 'semantic': 253, 'temporal': 117},
           'schema_version': '15'}
 
+    HEALTH = {'version': '0.6.86', 'vector_backend': 'sqlite-vec'}
+
     def fake(base, path, token=''):
-        return POL if path == '/v1/policy' else ST
+        if path == '/v1/policy':
+            return POL
+        if path == '/health':
+            return HEALTH
+        return ST
 
     st = lib_state('http://x', fetch=fake)
     want_fp = hashlib.sha256(
@@ -116,17 +131,18 @@ def selftest():
     ck('三个开关原样带出来', st.get('expand.enabled') is True and st.get('recency_enabled') is False)
     ck('edge 四类求和', st.get('edges') == 374, str(st.get('edges')))
     ck('active 与 schema 带出来', st.get('active') == 118 and st.get('schema') == '15')
+    ck('服务版本带出来（比库状态更主导）', st.get('version') == '0.6.86', str(st.get('version')))
 
     # 键序变了，指纹必须不变（sort_keys 的意义）
     POL2 = dict(reversed(list(POL.items())))
-    st2 = lib_state('http://x', fetch=lambda b, p, t='': (POL2 if p == '/v1/policy' else ST))
+    st2 = lib_state('http://x', fetch=lambda b, p, t='': (POL2 if p == '/v1/policy' else (HEALTH if p == '/health' else ST)))
     ck('policy 键序变了指纹不变', st2.get('policy_fp') == want_fp)
 
     # 反证：只动一个跟三个开关无关的键（衰减半衰期），指纹必须变。
     # 不变的话说明这指纹只盖了三个开关，那么「policy 全量不同」这件事就漏掉了。
     POL3 = dict(POL)
     POL3['decay.half_life_days'] = 31
-    st3b = lib_state('http://x', fetch=lambda b, p, t='': (POL3 if p == '/v1/policy' else ST))
+    st3b = lib_state('http://x', fetch=lambda b, p, t='': (POL3 if p == '/v1/policy' else (HEALTH if p == '/health' else ST)))
     ck('改一个无关的 policy 键，指纹必须变', st3b.get('policy_fp') != want_fp, st3b.get('policy_fp', ''))
 
     # 写进结果文件：别的字段一个都不许动
@@ -146,7 +162,7 @@ def selftest():
     ck('没留临时文件', not os.path.exists(path + '.tmp'))
 
     # 空库：/v1/stats 什么都没有时，只出 policy 那一半，不许崩
-    st3 = lib_state('http://x', fetch=lambda b, p, t='': (POL if p == '/v1/policy' else {}))
+    st3 = lib_state('http://x', fetch=lambda b, p, t='': (POL if p == '/v1/policy' else (HEALTH if p == '/health' else {})))
     ck('stats 为空也能出指纹', st3.get('policy_fp') == want_fp and 'edges' not in st3)
 
     shutil.rmtree(tmpdir, ignore_errors=True)

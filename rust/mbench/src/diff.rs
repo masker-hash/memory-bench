@@ -145,9 +145,20 @@ pub struct StateCmp {
     pub diffs: Vec<String>,
 }
 
-/// 只比会真的改写名次的那几项；policy_fp 是兜底，其余键值由它一并代表
-const STATE_KEYS: [&str; 6] =
-    ["expand.enabled", "recency_enabled", "query.rewrite", "edges", "active", "schema"];
+/// 只比会真的改写名次的那几项；policy_fp 是兜底，其余键值由它一并代表。
+///
+/// `version` 排第一：2026-12-14 实测同一份语料、同样全新的库，0.6.71 出 61.0%、
+/// 0.6.72 出 66.0%、0.6.86 出 65.0%——**服务版本比库状态更主导**。之前只记库状态，
+/// 于是把「用旧包跑」误判成「库状态漂了」，多花了一天去查联想图。
+const STATE_KEYS: [&str; 7] = [
+    "version",
+    "expand.enabled",
+    "recency_enabled",
+    "query.rewrite",
+    "edges",
+    "active",
+    "schema",
+];
 
 fn show(v: &Value) -> String {
     match v {
@@ -454,5 +465,17 @@ mod tests {
             "query.rewrite": true, "edges": 0, "active": 118, "schema": "15"});
         let why = strict_verdict(&cmp_state(Some(&a), Some(&b))).expect("状态不同必须拦");
         assert!(why.contains("edges"), "{}", why);
+    }
+
+    #[test]
+    fn 状态_版本不同必须点名() {
+        // 这一条是拿真事写的：同一份语料、两个同样全新的库，只因为服务版本差 15 个提交，
+        // 分数就从 65 掉到 61。那时候两份结果只记了库状态，于是被当成「库漂了」。
+        let a: Value = serde_json::json!({"version": "0.6.86", "edges": 376});
+        let b: Value = serde_json::json!({"version": "0.6.71", "edges": 376});
+        let c = cmp_state(Some(&a), Some(&b));
+        assert_eq!(c.diffs.len(), 1, "{:?}", c.diffs);
+        assert!(c.diffs[0].contains("version"), "{}", c.diffs[0]);
+        assert!(c.diffs[0].contains("0.6.86") && c.diffs[0].contains("0.6.71"), "{}", c.diffs[0]);
     }
 }
