@@ -308,7 +308,7 @@
    "metrics": {
     "runs": 3
    },
-   "scope": "0.52 题面 + 118 条语料 + 0.6.86 + 默认 policy（policy_fp a2e088b47e2512ff 记在每份成绩单的 env.state 里）；说明「换库重建」在这套条件下不是噪声源",
+   "scope": "0.52 题面 + 118 条语料 + 0.6.86 + 默认 policy（policy_fp a2e088b47e2512ff）。只覆盖这三个库；第 4 个库在 S01 上翻了 1 道（见 C-027），别把这条读成「换库绝对不漂」",
    "status": "active"
   },
   {
@@ -328,6 +328,15 @@
    "scope": "0.52 题面、默认 policy、三个独立空库；0.51 那轮同形（v51_100_order.json：orig 65/92、shuf 65/92、rev 65/93）",
    "status": "active",
    "source": "bench/results/v52_114_reverse.json"
+  },
+  {
+   "id": "C-027",
+   "say": "四个独立重建的空库里只有 S01（我家现在的路由器是什么型号）会翻：三个库 m114 第一、一个库 m005 第一；同一个库连问 8 遍 0 道飘",
+   "kind": "manual",
+   "source": "bench/results/v52_114_flaky.json",
+   "verify": "python tools\\漂移.py --runs bench\\results\\v52_114.json,bench\\results\\v52_114_r2.json,bench\\results\\v52_114_r3.json,bench\\results\\v52_114_s1.json（应只剩 S01: 2 2 2 1）；同库连问用 python tools\\稳定性.py --base <库> --passes 8",
+   "scope": "抖动发生在灌库那一刻，不在查询侧；S01 的干扰条 m114「爸妈家的路由器」在 s1 库上融合分 0.501、向量 sim 反而更高（0.6205 vs 0.5998）——排序问题归产品侧另开任务",
+   "status": "active"
   }
  ]
 }
