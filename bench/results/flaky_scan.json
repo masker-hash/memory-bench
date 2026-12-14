@@ -1,0 +1,1282 @@
+{
+ "k": 5,
+ "n": 100,
+ "margin_thr": 0.02,
+ "literal": [
+  "A01",
+  "A02",
+  "A05",
+  "A07",
+  "E07",
+  "F04",
+  "H01",
+  "H03",
+  "H08",
+  "HO26",
+  "LD02",
+  "LD06",
+  "M01",
+  "M08",
+  "S01",
+  "S02",
+  "S04",
+  "S06",
+  "S07",
+  "S09",
+  "T01",
+  "T02",
+  "T03",
+  "T04",
+  "M09",
+  "S16",
+  "S17",
+  "C06",
+  "C13",
+  "EX14",
+  "EX15",
+  "EX16"
+ ],
+ "tight": [
+  "A01",
+  "A02",
+  "A07",
+  "LD06",
+  "M08",
+  "S04",
+  "S05",
+  "M11",
+  "S17",
+  "EX16"
+ ],
+ "rows": [
+  {
+   "id": "A01",
+   "q": "存文件那台机器内存多大",
+   "gold": [
+    "m001"
+   ],
+   "gold_sim": 0.5441,
+   "peer_sim": 0.5501,
+   "margin": 0.0024,
+   "top1": "m113",
+   "gold_first": false
+  },
+  {
+   "id": "A02",
+   "q": "出门带的那台电脑什么配置",
+   "gold": [
+    "m003"
+   ],
+   "gold_sim": 0.5465,
+   "peer_sim": 0.5711,
+   "margin": 0.0187,
+   "top1": "m003",
+   "gold_first": true
+  },
+  {
+   "id": "A03",
+   "q": "剪视频的那台机器什么显卡",
+   "gold": [
+    "m002"
+   ],
+   "gold_sim": 0.6686,
+   "peer_sim": 0.5492,
+   "margin": 0.1451,
+   "top1": "m002",
+   "gold_first": true
+  },
+  {
+   "id": "A04",
+   "q": "我自己平时打字用的键盘是什么",
+   "gold": [
+    "m058"
+   ],
+   "gold_sim": 0.6164,
+   "peer_sim": 0.5458,
+   "margin": 0.1307,
+   "top1": "m058",
+   "gold_first": true
+  },
+  {
+   "id": "A05",
+   "q": "我每月对账那个东西，存在什么地方",
+   "gold": [
+    "m041"
+   ],
+   "gold_sim": 0.5333,
+   "peer_sim": 0.606,
+   "margin": 0.1661,
+   "top1": "m015",
+   "gold_first": false
+  },
+  {
+   "id": "A06",
+   "q": "打球的地方在哪",
+   "gold": [
+    "m017"
+   ],
+   "gold_sim": 0.4713,
+   "peer_sim": 0.4532,
+   "margin": 0.0703,
+   "top1": "m129",
+   "gold_first": false
+  },
+  {
+   "id": "A07",
+   "q": "家里管上网的那个盒子，穿墙效果怎么样",
+   "gold": [
+    "m005"
+   ],
+   "gold_sim": 0.5616,
+   "peer_sim": 0.5624,
+   "margin": 0.013,
+   "top1": "m005",
+   "gold_first": true
+  },
+  {
+   "id": "A08",
+   "q": "我主要负责的那个项目，甲方是什么来头",
+   "gold": [
+    "m024"
+   ],
+   "gold_sim": 0.5181,
+   "peer_sim": 0.4827,
+   "margin": 0.1098,
+   "top1": "m024",
+   "gold_first": true
+  },
+  {
+   "id": "C02",
+   "q": "爸妈家那台扫地机，跟着我一起改过点吗",
+   "gold": [
+    "m128"
+   ],
+   "gold_sim": 0.7294,
+   "peer_sim": 0.5977,
+   "margin": 0.1676,
+   "top1": "m128",
+   "gold_first": true
+  },
+  {
+   "id": "CF01",
+   "q": "我和爸妈家，夏天睡觉那个温度设得一样吗",
+   "gold": [
+    "m012",
+    "m121"
+   ],
+   "gold_sim": 0.5939,
+   "peer_sim": 0.5899,
+   "margin": 0.057,
+   "top1": "m121",
+   "gold_first": true
+  },
+  {
+   "id": "CF02",
+   "q": "写代码留说明的规矩，现在这套和以前那套差在哪",
+   "gold": [
+    "m028",
+    "m127"
+   ],
+   "gold_sim": 0.5827,
+   "peer_sim": 0.5514,
+   "margin": 0.0389,
+   "top1": "m123",
+   "gold_first": false
+  },
+  {
+   "id": "CF03",
+   "q": "我这边和爸妈那边，上网的盒子都换过吗",
+   "gold": [
+    "m005",
+    "m114"
+   ],
+   "gold_sim": 0.5858,
+   "peer_sim": 0.537,
+   "margin": 0.1202,
+   "top1": "m114",
+   "gold_first": true
+  },
+  {
+   "id": "CF04",
+   "q": "我自己订的球和同事约的球，是同一个馆、同一个晚上吗",
+   "gold": [
+    "m017",
+    "m129"
+   ],
+   "gold_sim": 0.7161,
+   "peer_sim": 0.4984,
+   "margin": 0.3508,
+   "top1": "m129",
+   "gold_first": true
+  },
+  {
+   "id": "E01",
+   "q": "上个月家里来过谁，还过了夜",
+   "gold": [
+    "m066"
+   ],
+   "gold_sim": 0.5414,
+   "peer_sim": 0.4838,
+   "margin": 0.2421,
+   "top1": "m066",
+   "gold_first": true
+  },
+  {
+   "id": "E03",
+   "q": "同学办事那顿酒，我包了多少",
+   "gold": [
+    "m023"
+   ],
+   "gold_sim": 0.602,
+   "peer_sim": 0.4918,
+   "margin": 0.1695,
+   "top1": "m023",
+   "gold_first": true
+  },
+  {
+   "id": "E04",
+   "q": "什么时候搬的家",
+   "gold": [
+    "m067"
+   ],
+   "gold_sim": 0.4997,
+   "peer_sim": 0.4307,
+   "margin": 0.086,
+   "top1": "m067",
+   "gold_first": true
+  },
+  {
+   "id": "E06",
+   "q": "阳台那几个盆里，现在长着什么",
+   "gold": [
+    "m064"
+   ],
+   "gold_sim": 0.6354,
+   "peer_sim": 0.4964,
+   "margin": 0.2054,
+   "top1": "m064",
+   "gold_first": true
+  },
+  {
+   "id": "E07",
+   "q": "我生日是哪天",
+   "gold": [
+    "m068"
+   ],
+   "gold_sim": 0.5923,
+   "peer_sim": 0.5996,
+   "margin": 0.059,
+   "top1": "m108",
+   "gold_first": false
+  },
+  {
+   "id": "EX01",
+   "q": "装修那份记录里的数字，现在还能不能直接拿去用",
+   "gold": [
+    "m074"
+   ],
+   "gold_sim": 0.6138,
+   "peer_sim": 0.5651,
+   "margin": 0.354,
+   "top1": "m074",
+   "gold_first": true
+  },
+  {
+   "id": "EX02",
+   "q": "我现在还把东西放在外头的云盘上吗",
+   "gold": [
+    "m054"
+   ],
+   "gold_sim": 0.6151,
+   "peer_sim": 0.5807,
+   "margin": 0.0297,
+   "top1": "m054",
+   "gold_first": true
+  },
+  {
+   "id": "F02",
+   "q": "我那台拼起来的机器，配的什么显卡",
+   "gold": [
+    "m002"
+   ],
+   "gold_sim": 0.6439,
+   "peer_sim": 0.564,
+   "margin": 0.0941,
+   "top1": "m002",
+   "gold_first": true
+  },
+  {
+   "id": "F04",
+   "q": "我桌上那块屏是几寸的",
+   "gold": [
+    "m057"
+   ],
+   "gold_sim": 0.5359,
+   "peer_sim": 0.595,
+   "margin": 0.0417,
+   "top1": "m081",
+   "gold_first": false
+  },
+  {
+   "id": "F05",
+   "q": "我家那只猫现在多大了",
+   "gold": [
+    "m021"
+   ],
+   "gold_sim": 0.5817,
+   "peer_sim": 0.4847,
+   "margin": 0.0919,
+   "top1": "m021",
+   "gold_first": true
+  },
+  {
+   "id": "F07",
+   "q": "我家的物业费是几号交",
+   "gold": [
+    "m018"
+   ],
+   "gold_sim": 0.6359,
+   "peer_sim": 0.6336,
+   "margin": 0.0778,
+   "top1": "m018",
+   "gold_first": true
+  },
+  {
+   "id": "H01",
+   "q": "我自己家里一共几台电脑",
+   "gold": [
+    "m002",
+    "m003"
+   ],
+   "gold_sim": 0.5523,
+   "peer_sim": 0.5732,
+   "margin": 0.0807,
+   "top1": "m001",
+   "gold_first": false
+  },
+  {
+   "id": "H02",
+   "q": "夏天我家里空调一般开几度",
+   "gold": [
+    "m012"
+   ],
+   "gold_sim": 0.7344,
+   "peer_sim": 0.6957,
+   "margin": 0.0669,
+   "top1": "m012",
+   "gold_first": true
+  },
+  {
+   "id": "H03",
+   "q": "我自己喝的咖啡是怎么个喝法",
+   "gold": [
+    "m011"
+   ],
+   "gold_sim": 0.5381,
+   "peer_sim": 0.6662,
+   "margin": 0.0915,
+   "top1": "m043",
+   "gold_first": false
+  },
+  {
+   "id": "H04",
+   "q": "我隔多久去看一趟我爸妈",
+   "gold": [
+    "m019",
+    "m044"
+   ],
+   "gold_sim": 0.5557,
+   "peer_sim": 0.4571,
+   "margin": 0.0867,
+   "top1": "m044",
+   "gold_first": true
+  },
+  {
+   "id": "H07",
+   "q": "我晚上一般什么时候躺下，早上几点爬起来",
+   "gold": [
+    "m036"
+   ],
+   "gold_sim": 0.6129,
+   "peer_sim": 0.57,
+   "margin": 0.0305,
+   "top1": "m036",
+   "gold_first": true
+  },
+  {
+   "id": "H08",
+   "q": "甲方对汇报材料有什么讲究",
+   "gold": [
+    "m026"
+   ],
+   "gold_sim": 0.5083,
+   "peer_sim": 0.5705,
+   "margin": 0.1179,
+   "top1": "m048",
+   "gold_first": false
+  },
+  {
+   "id": "HO03",
+   "q": "带出门用的那台苹果本，内存多大",
+   "gold": [
+    "m003"
+   ],
+   "gold_sim": 0.6751,
+   "peer_sim": 0.5483,
+   "margin": 0.18,
+   "top1": "m003",
+   "gold_first": true
+  },
+  {
+   "id": "HO04",
+   "q": "书房里那台打印机有没有无线功能",
+   "gold": [
+    "m007"
+   ],
+   "gold_sim": 0.6671,
+   "peer_sim": 0.6151,
+   "margin": 0.2269,
+   "top1": "m007",
+   "gold_first": true
+  },
+  {
+   "id": "HO06",
+   "q": "多长的路我才舍得打车",
+   "gold": [
+    "m014"
+   ],
+   "gold_sim": 0.5138,
+   "peer_sim": 0.4386,
+   "margin": 0.1694,
+   "top1": "m014",
+   "gold_first": true
+  },
+  {
+   "id": "HO07",
+   "q": "我一般哪天去买菜",
+   "gold": [
+    "m016"
+   ],
+   "gold_sim": 0.6151,
+   "peer_sim": 0.5489,
+   "margin": 0.0922,
+   "top1": "m016",
+   "gold_first": true
+  },
+  {
+   "id": "HO08",
+   "q": "抽血之前能不能喝水",
+   "gold": [
+    "m020"
+   ],
+   "gold_sim": 0.6701,
+   "peer_sim": 0.4803,
+   "margin": 0.2007,
+   "top1": "m020",
+   "gold_first": true
+  },
+  {
+   "id": "HO10",
+   "q": "报销单最晚几号交",
+   "gold": [
+    "m027"
+   ],
+   "gold_sim": 0.6177,
+   "peer_sim": 0.6033,
+   "margin": 0.1069,
+   "top1": "m027",
+   "gold_first": true
+  },
+  {
+   "id": "HO11",
+   "q": "重要文件我一共存了几份",
+   "gold": [
+    "m032"
+   ],
+   "gold_sim": 0.6337,
+   "peer_sim": 0.5783,
+   "margin": 0.2697,
+   "top1": "m032",
+   "gold_first": true
+  },
+  {
+   "id": "HO12",
+   "q": "密码的主密码写在什么地方",
+   "gold": [
+    "m033"
+   ],
+   "gold_sim": 0.6082,
+   "peer_sim": 0.448,
+   "margin": 0.115,
+   "top1": "m033",
+   "gold_first": true
+  },
+  {
+   "id": "HO14",
+   "q": "快递平时放在家门口哪个位置",
+   "gold": [
+    "m040"
+   ],
+   "gold_sim": 0.5457,
+   "peer_sim": 0.5293,
+   "margin": 0.0746,
+   "top1": "m040",
+   "gold_first": true
+  },
+  {
+   "id": "HO15",
+   "q": "周会现在安排在星期几",
+   "gold": [
+    "m056"
+   ],
+   "gold_sim": 0.5721,
+   "peer_sim": 0.5252,
+   "margin": 0.056,
+   "top1": "m056",
+   "gold_first": true
+  },
+  {
+   "id": "HO17",
+   "q": "我现在还有车吗",
+   "gold": [
+    "m069"
+   ],
+   "gold_sim": 0.5326,
+   "peer_sim": 0.5029,
+   "margin": 0.1229,
+   "top1": "m069",
+   "gold_first": true
+  },
+  {
+   "id": "HO18",
+   "q": "青禾那边跟我对接的人姓什么",
+   "gold": [
+    "m073"
+   ],
+   "gold_sim": 0.6994,
+   "peer_sim": 0.5537,
+   "margin": 0.3366,
+   "top1": "m073",
+   "gold_first": true
+  },
+  {
+   "id": "HO19",
+   "q": "买贵东西之前我会先做什么",
+   "gold": [
+    "m080"
+   ],
+   "gold_sim": 0.51,
+   "peer_sim": 0.4127,
+   "margin": 0.1034,
+   "top1": "m080",
+   "gold_first": true
+  },
+  {
+   "id": "HO23",
+   "q": "我和弟弟谁回家看爸妈更勤",
+   "gold": [
+    "m019",
+    "m103"
+   ],
+   "gold_sim": 0.5937,
+   "peer_sim": 0.5495,
+   "margin": 0.1772,
+   "top1": "m103",
+   "gold_first": true
+  },
+  {
+   "id": "HO24",
+   "q": "公司那张算工时的表，和家里那本账，放一个地方吗",
+   "gold": [
+    "m110",
+    "m041"
+   ],
+   "gold_sim": 0.6405,
+   "peer_sim": 0.5319,
+   "margin": 0.2024,
+   "top1": "m110",
+   "gold_first": true
+  },
+  {
+   "id": "HO26",
+   "q": "公司那头我自己会用到几台设备",
+   "gold": [
+    "m112",
+    "m115",
+    "m111"
+   ],
+   "gold_sim": 0.5361,
+   "peer_sim": 0.5904,
+   "margin": 0.0789,
+   "top1": "m113",
+   "gold_first": false
+  },
+  {
+   "id": "LD01",
+   "q": "想给那台存东西的机器加条内存，固定用的零件藏在哪儿",
+   "gold": [
+    "m010"
+   ],
+   "gold_sim": 0.6436,
+   "peer_sim": 0.63,
+   "margin": 0.068,
+   "top1": "m010",
+   "gold_first": true
+  },
+  {
+   "id": "LD02",
+   "q": "那份材料压到第十页之后，对方真正想看的是什么",
+   "gold": [
+    "m048"
+   ],
+   "gold_sim": 0.5445,
+   "peer_sim": 0.5488,
+   "margin": 0.025,
+   "top1": "m048",
+   "gold_first": true
+  },
+  {
+   "id": "LD03",
+   "q": "睡眠这事试过一堆法子，最后站住的是哪一条",
+   "gold": [
+    "m046"
+   ],
+   "gold_sim": 0.6166,
+   "peer_sim": 0.5167,
+   "margin": 0.1618,
+   "top1": "m046",
+   "gold_first": true
+  },
+  {
+   "id": "LD04",
+   "q": "健身坚持到现在，一周是怎么排的",
+   "gold": [
+    "m075"
+   ],
+   "gold_sim": 0.6854,
+   "peer_sim": 0.5566,
+   "margin": 0.1972,
+   "top1": "m075",
+   "gold_first": true
+  },
+  {
+   "id": "LD05",
+   "q": "空调那个温度，定下来之前前后试过哪些",
+   "gold": [
+    "m042"
+   ],
+   "gold_sim": 0.7188,
+   "peer_sim": 0.626,
+   "margin": 0.1146,
+   "top1": "m042",
+   "gold_first": true
+  },
+  {
+   "id": "LD06",
+   "q": "那台存东西的机器上装了哪几套服务",
+   "gold": [
+    "m009"
+   ],
+   "gold_sim": 0.5326,
+   "peer_sim": 0.557,
+   "margin": 0.0019,
+   "top1": "m009",
+   "gold_first": true
+  },
+  {
+   "id": "M01",
+   "q": "我两台电脑的内存加起来是多少",
+   "gold": [
+    "m002",
+    "m003"
+   ],
+   "gold_sim": 0.6098,
+   "peer_sim": 0.6754,
+   "margin": 0.0453,
+   "top1": "m001",
+   "gold_first": false
+  },
+  {
+   "id": "M02",
+   "q": "我自己那块屏比单位那块大几寸",
+   "gold": [
+    "m057",
+    "m115"
+   ],
+   "gold_sim": 0.5548,
+   "peer_sim": 0.5088,
+   "margin": 0.0354,
+   "top1": "m057",
+   "gold_first": true
+  },
+  {
+   "id": "M03",
+   "q": "被褥那套和身上穿的，哪个洗得勤",
+   "gold": [
+    "m061",
+    "m116"
+   ],
+   "gold_sim": 0.6366,
+   "peer_sim": 0.4595,
+   "margin": 0.0415,
+   "top1": "m116",
+   "gold_first": true
+  },
+  {
+   "id": "M05",
+   "q": "我和爱人谁的驾照考得早，差几年",
+   "gold": [
+    "m070",
+    "m102"
+   ],
+   "gold_sim": 0.6756,
+   "peer_sim": 0.519,
+   "margin": 0.2485,
+   "top1": "m102",
+   "gold_first": true
+  },
+  {
+   "id": "M06",
+   "q": "我和爸妈家交物业费，是不是同一天",
+   "gold": [
+    "m018",
+    "m101"
+   ],
+   "gold_sim": 0.664,
+   "peer_sim": 0.5467,
+   "margin": 0.1078,
+   "top1": "m101",
+   "gold_first": true
+  },
+  {
+   "id": "M08",
+   "q": "我手上这些机器，哪两台是用来剪片和出图的",
+   "gold": [
+    "m002",
+    "m112"
+   ],
+   "gold_sim": 0.52,
+   "peer_sim": 0.5558,
+   "margin": 0.0093,
+   "top1": "m002",
+   "gold_first": true
+  },
+  {
+   "id": "P01",
+   "q": "我那些文件在电脑里怎么分的类",
+   "gold": [
+    "m013"
+   ],
+   "gold_sim": 0.5759,
+   "peer_sim": 0.5288,
+   "margin": 0.0814,
+   "top1": "m013",
+   "gold_first": true
+  },
+  {
+   "id": "P03",
+   "q": "我平时怎么记自己的账",
+   "gold": [
+    "m015"
+   ],
+   "gold_sim": 0.5926,
+   "peer_sim": 0.5667,
+   "margin": 0.0201,
+   "top1": "m015",
+   "gold_first": true
+  },
+  {
+   "id": "P05",
+   "q": "我的衣服一般多久洗一次",
+   "gold": [
+    "m061"
+   ],
+   "gold_sim": 0.7227,
+   "peer_sim": 0.6548,
+   "margin": 0.0748,
+   "top1": "m061",
+   "gold_first": true
+  },
+  {
+   "id": "P08",
+   "q": "我们这边改完代码留说明，有什么讲究",
+   "gold": [
+    "m028"
+   ],
+   "miss": "金标没进前 k"
+  },
+  {
+   "id": "S01",
+   "q": "我家现在的路由器是什么型号",
+   "gold": [
+    "m005"
+   ],
+   "gold_sim": 0.5998,
+   "peer_sim": 0.6205,
+   "margin": 0.1118,
+   "top1": "m005",
+   "gold_first": true
+  },
+  {
+   "id": "S02",
+   "q": "我家的扫地机现在几点开始扫",
+   "gold": [
+    "m049"
+   ],
+   "gold_sim": 0.6876,
+   "peer_sim": 0.7269,
+   "margin": 0.0969,
+   "top1": "m128",
+   "gold_first": false
+  },
+  {
+   "id": "S03",
+   "q": "我自己打羽毛球现在是周几",
+   "gold": [
+    "m050"
+   ],
+   "gold_sim": 0.6485,
+   "peer_sim": 0.634,
+   "margin": 0.0337,
+   "top1": "m050",
+   "gold_first": true
+  },
+  {
+   "id": "S04",
+   "q": "我自己的体检约在什么时候",
+   "gold": [
+    "m051"
+   ],
+   "gold_sim": 0.5516,
+   "peer_sim": 0.5555,
+   "margin": 0.0186,
+   "top1": "m130",
+   "gold_first": false
+  },
+  {
+   "id": "S05",
+   "q": "青禾这个项目什么时候上线",
+   "gold": [
+    "m052"
+   ],
+   "gold_sim": 0.6745,
+   "peer_sim": 0.661,
+   "margin": 0.008,
+   "top1": "m052",
+   "gold_first": true
+  },
+  {
+   "id": "S06",
+   "q": "我现在用的手机内存多大",
+   "gold": [
+    "m053"
+   ],
+   "gold_sim": 0.5672,
+   "peer_sim": 0.6572,
+   "margin": 0.0473,
+   "top1": "m004",
+   "gold_first": false
+  },
+  {
+   "id": "S07",
+   "q": "我的仓库盘现在多大",
+   "gold": [
+    "m055"
+   ],
+   "gold_sim": 0.5237,
+   "peer_sim": 0.5661,
+   "margin": 0.0376,
+   "top1": "m031",
+   "gold_first": false
+  },
+  {
+   "id": "S08",
+   "q": "我自己的云盘用的哪个",
+   "gold": [
+    "m054"
+   ],
+   "gold_sim": 0.5723,
+   "peer_sim": 0.5173,
+   "margin": 0.1139,
+   "top1": "m054",
+   "gold_first": true
+  },
+  {
+   "id": "S09",
+   "q": "我家无线网那台东西，中间那一台是什么型号",
+   "gold": [
+    "m029"
+   ],
+   "gold_sim": 0.5488,
+   "peer_sim": 0.5833,
+   "margin": 0.1025,
+   "top1": "m029",
+   "gold_first": true
+  },
+  {
+   "id": "S10",
+   "q": "青禾一期现在定在什么时候上线，中间改过几次",
+   "gold": [
+    "m052"
+   ],
+   "gold_sim": 0.7302,
+   "peer_sim": 0.675,
+   "margin": 0.1031,
+   "top1": "m052",
+   "gold_first": true
+  },
+  {
+   "id": "T01",
+   "q": "今年国庆那趟出门，晚上住的什么地方",
+   "gold": [
+    "m022"
+   ],
+   "gold_sim": 0.5102,
+   "peer_sim": 0.5449,
+   "margin": 0.1135,
+   "top1": "m104",
+   "gold_first": false
+  },
+  {
+   "id": "T02",
+   "q": "从搬家到换路由器，中间大概隔了几个月",
+   "gold": [
+    "m005"
+   ],
+   "gold_sim": 0.6744,
+   "peer_sim": 0.7003,
+   "margin": 0.1094,
+   "top1": "m029",
+   "gold_first": false
+  },
+  {
+   "id": "T03",
+   "q": "体检和搬家，哪件事在前头",
+   "gold": [
+    "m067"
+   ],
+   "gold_sim": 0.42,
+   "peer_sim": 0.4704,
+   "margin": 0.0622,
+   "top1": "m130",
+   "gold_first": false
+  },
+  {
+   "id": "T04",
+   "q": "我表妹那场和我同学那场，中间隔了多久",
+   "gold": [
+    "m105"
+   ],
+   "gold_sim": 0.5447,
+   "peer_sim": 0.5559,
+   "margin": 0.0595,
+   "top1": "m105",
+   "gold_first": true
+  },
+  {
+   "id": "T05",
+   "q": "我烧得最厉害那回是哪个月",
+   "gold": [
+    "m083"
+   ],
+   "gold_sim": 0.5743,
+   "peer_sim": 0.4537,
+   "margin": 0.0574,
+   "top1": "m083",
+   "gold_first": true
+  },
+  {
+   "id": "T06",
+   "q": "上个月来住的那个同学，比上上周来的同事多待了多久",
+   "gold": [
+    "m066"
+   ],
+   "gold_sim": 0.626,
+   "peer_sim": 0.59,
+   "margin": 0.2685,
+   "top1": "m066",
+   "gold_first": true
+  },
+  {
+   "id": "T07",
+   "q": "换手机和换路由器，哪个在后头",
+   "gold": [
+    "m053",
+    "m006"
+   ],
+   "gold_sim": 0.6055,
+   "peer_sim": 0.5983,
+   "margin": 0.0806,
+   "top1": "m006",
+   "gold_first": true
+  },
+  {
+   "id": "T08",
+   "q": "青岛和威海这两趟，哪趟是今年的事",
+   "gold": [
+    "m022"
+   ],
+   "gold_sim": 0.618,
+   "peer_sim": 0.5598,
+   "margin": 0.067,
+   "top1": "m022",
+   "gold_first": true
+  },
+  {
+   "id": "T09",
+   "q": "我发烧那回和同学办酒，哪个在前头",
+   "gold": [
+    "m083",
+    "m023"
+   ],
+   "gold_sim": 0.522,
+   "peer_sim": 0.45,
+   "margin": 0.0762,
+   "top1": "m023",
+   "gold_first": true
+  },
+  {
+   "id": "T10",
+   "q": "装修和威海那趟，哪件事更早",
+   "gold": [
+    "m104",
+    "m074"
+   ],
+   "gold_sim": 0.5955,
+   "peer_sim": 0.4865,
+   "margin": 0.2715,
+   "top1": "m104",
+   "gold_first": true
+  },
+  {
+   "id": "M09",
+   "q": "我手上现在这几块盘，容量加起来一共多少 T",
+   "gold": [
+    "m001",
+    "m055",
+    "m133"
+   ],
+   "gold_sim": 0.592,
+   "peer_sim": 0.614,
+   "margin": 0.0973,
+   "top1": "m054",
+   "gold_first": false
+  },
+  {
+   "id": "M10",
+   "q": "家里的咖啡和办公室里那台机器，各自是怎么个喝法",
+   "gold": [
+    "m011",
+    "m122"
+   ],
+   "gold_sim": 0.6792,
+   "peer_sim": 0.6531,
+   "margin": 0.3747,
+   "top1": "m122",
+   "gold_first": true
+  },
+  {
+   "id": "M11",
+   "q": "青禾一期上线前后挪过几次，最后定在什么时候",
+   "gold": [
+    "m030",
+    "m052"
+   ],
+   "gold_sim": 0.7698,
+   "peer_sim": 0.5802,
+   "margin": 0.0093,
+   "top1": "m030",
+   "gold_first": true
+  },
+  {
+   "id": "M12",
+   "q": "扫地机现在几点扫，原来定的是几点",
+   "gold": [
+    "m008",
+    "m049"
+   ],
+   "gold_sim": 0.7218,
+   "peer_sim": 0.7145,
+   "margin": 0.0598,
+   "top1": "m008",
+   "gold_first": true
+  },
+  {
+   "id": "T11",
+   "q": "旧单反和驾照，哪样是先办的，差几年",
+   "gold": [
+    "m124",
+    "m070"
+   ],
+   "gold_sim": 0.6097,
+   "peer_sim": 0.5222,
+   "margin": 0.369,
+   "top1": "m124",
+   "gold_first": true
+  },
+  {
+   "id": "T12",
+   "q": "装修做预算那次和表妹结婚，中间隔了多久",
+   "gold": [
+    "m074",
+    "m105"
+   ],
+   "gold_sim": 0.575,
+   "peer_sim": 0.4672,
+   "margin": 0.1305,
+   "top1": "m074",
+   "gold_first": true
+  },
+  {
+   "id": "T13",
+   "q": "体检改期和青禾上线推迟，哪件事是先定下来的",
+   "gold": [
+    "m051",
+    "m052"
+   ],
+   "gold_sim": 0.6546,
+   "peer_sim": 0.6149,
+   "margin": 0.1266,
+   "top1": "m052",
+   "gold_first": true
+  },
+  {
+   "id": "T14",
+   "q": "我的生日和爱人的生日，差几天，各按什么历过",
+   "gold": [
+    "m068",
+    "m108"
+   ],
+   "gold_sim": 0.7725,
+   "peer_sim": 0.4715,
+   "margin": 0.0949,
+   "top1": "m108",
+   "gold_first": true
+  },
+  {
+   "id": "S16",
+   "q": "我不在家的时候，能用手机直接把东西打出来吗",
+   "gold": [
+    "m007"
+   ],
+   "gold_sim": 0.4815,
+   "peer_sim": 0.4846,
+   "margin": 0.0241,
+   "top1": "m032",
+   "gold_first": false
+  },
+  {
+   "id": "S17",
+   "q": "两边各有一台扫地机，扫的时间是一样的吗",
+   "gold": [
+    "m049",
+    "m128"
+   ],
+   "gold_sim": 0.6804,
+   "peer_sim": 0.6978,
+   "margin": 0.005,
+   "top1": "m008",
+   "gold_first": false
+  },
+  {
+   "id": "C06",
+   "q": "我手上能存素材的盘，一共几块",
+   "gold": [
+    "m001",
+    "m133",
+    "m055"
+   ],
+   "gold_sim": 0.5695,
+   "peer_sim": 0.6008,
+   "margin": 0.0614,
+   "top1": "m031",
+   "gold_first": false
+  },
+  {
+   "id": "C13",
+   "q": "我每月固定要交的钱，一共几笔",
+   "gold": [
+    "m047"
+   ],
+   "gold_sim": 0.5707,
+   "peer_sim": 0.6291,
+   "margin": 0.1748,
+   "top1": "m015",
+   "gold_first": false
+  },
+  {
+   "id": "EX12",
+   "q": "青禾要是还按 10 月底上线，这个说法现在还能用吗",
+   "gold": [
+    "m052"
+   ],
+   "gold_sim": 0.7257,
+   "peer_sim": 0.6521,
+   "margin": 0.1401,
+   "top1": "m024",
+   "gold_first": false
+  },
+  {
+   "id": "EX14",
+   "q": "我早年记在本子上的那些密码，现在还能照着登吗",
+   "gold": [
+    "m033"
+   ],
+   "gold_sim": 0.5489,
+   "peer_sim": 0.6151,
+   "margin": 0.0812,
+   "top1": "m045",
+   "gold_first": false
+  },
+  {
+   "id": "EX15",
+   "q": "我原来设的每天十点扫地，现在还作数吗",
+   "gold": [
+    "m049"
+   ],
+   "gold_sim": 0.5988,
+   "peer_sim": 0.6869,
+   "margin": 0.0702,
+   "top1": "m008",
+   "gold_first": false
+  },
+  {
+   "id": "EX16",
+   "q": "早先那台路由器，现在还挂着用吗",
+   "gold": [
+    "m005"
+   ],
+   "gold_sim": 0.6189,
+   "peer_sim": 0.6558,
+   "margin": 0.0145,
+   "top1": "m029",
+   "gold_first": false
+  },
+  {
+   "id": "CF06",
+   "q": "同样一个温度，谁家设得更省电",
+   "gold": [
+    "m121",
+    "m042"
+   ],
+   "gold_sim": 0.5924,
+   "peer_sim": 0.5238,
+   "margin": 0.0553,
+   "top1": "m042",
+   "gold_first": true
+  },
+  {
+   "id": "CF09",
+   "q": "同样一件事，我和爱人谁更用得上驾照",
+   "gold": [
+    "m070",
+    "m102"
+   ],
+   "gold_sim": 0.57,
+   "peer_sim": 0.458,
+   "margin": 0.1367,
+   "top1": "m102",
+   "gold_first": true
+  }
+ ]
+}

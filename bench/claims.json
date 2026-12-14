@@ -337,6 +337,15 @@
    "verify": "python tools\\漂移.py --runs bench\\results\\v52_114.json,bench\\results\\v52_114_r2.json,bench\\results\\v52_114_r3.json,bench\\results\\v52_114_s1.json（应只剩 S01: 2 2 2 1）；同库连问用 python tools\\稳定性.py --base <库> --passes 8",
    "scope": "抖动发生在灌库那一刻，不在查询侧；S01 的干扰条 m114「爸妈家的路由器」在 s1 库上融合分 0.501、向量 sim 反而更高（0.6205 vs 0.5998）——排序问题归产品侧另开任务",
    "status": "active"
+  },
+  {
+   "id": "C-028",
+   "say": "100 道题里 10 道的融合分第一与第二只差不到 0.02（贴身），另有 32 道在向量层就被干扰条压过（干扰条 sim 高于金标）；发布那次与今天的 3 道差（A01、LD06、S05）全在这 10 道里",
+   "kind": "manual",
+   "source": "bench/results/flaky_scan.json",
+   "verify": "python tools\\临界筛查.py --base <已灌 118 条语料的库> --token <t> --out bench\\results\\flaky_scan.json（紧凑输出会列 tight 与 literal 两张名单）",
+   "scope": "bench-f1：118 条语料 / 0.6.86 / 默认 policy / @1 72。「字面反超」不等于「一定会翻」，只说明金标在向量层不占优；改问句或补语料都会动指纹，必须跟版本一起走",
+   "status": "active"
   }
  ]
 }
