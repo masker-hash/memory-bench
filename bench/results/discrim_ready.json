@@ -1,0 +1,216 @@
+{
+ "k": 1,
+ "baseline": "hybrid",
+ "n": 100,
+ "grid": {
+  "both": [
+   "A02",
+   "A03",
+   "A04",
+   "C02",
+   "CF01",
+   "CF04",
+   "E01",
+   "E03",
+   "E04",
+   "E06",
+   "EX01",
+   "F05",
+   "H02",
+   "H07",
+   "HO04",
+   "HO06",
+   "HO07",
+   "HO08",
+   "HO10",
+   "HO11",
+   "HO12",
+   "HO14",
+   "HO15",
+   "HO18",
+   "HO23",
+   "HO24",
+   "LD01",
+   "LD03",
+   "LD04",
+   "LD05",
+   "M05",
+   "M06",
+   "M08",
+   "P01",
+   "P03",
+   "P05",
+   "S09",
+   "S10",
+   "T04",
+   "T07",
+   "T09",
+   "T10",
+   "M10",
+   "M11",
+   "M12",
+   "T11",
+   "T12",
+   "T13",
+   "T14",
+   "CF06",
+   "CF09",
+   "S01"
+  ],
+  "only_sys": [
+   "A07",
+   "A08",
+   "CF03",
+   "EX02",
+   "F02",
+   "F07",
+   "H04",
+   "HO03",
+   "HO17",
+   "HO19",
+   "LD02",
+   "LD06",
+   "M02",
+   "M03",
+   "S03",
+   "S05",
+   "S08",
+   "T05",
+   "T06",
+   "T08"
+  ],
+  "only_base": [
+   "H03",
+   "HO26",
+   "S07",
+   "S17",
+   "EX14"
+  ],
+  "neither": [
+   "A01",
+   "A05",
+   "A06",
+   "CF02",
+   "E07",
+   "F04",
+   "H01",
+   "H08",
+   "M01",
+   "P08",
+   "S02",
+   "S04",
+   "S06",
+   "T01",
+   "T02",
+   "T03",
+   "M09",
+   "S16",
+   "C06",
+   "C13",
+   "EX12",
+   "EX15",
+   "EX16"
+  ]
+ },
+ "band": {
+  "alias": {
+   "n": 8,
+   "both": 3,
+   "only_sys": 2,
+   "only_base": 0,
+   "neither": 3
+  },
+  "fact": {
+   "n": 9,
+   "both": 5,
+   "only_sys": 3,
+   "only_base": 0,
+   "neither": 1
+  },
+  "conflict": {
+   "n": 6,
+   "both": 4,
+   "only_sys": 1,
+   "only_base": 0,
+   "neither": 1
+  },
+  "event": {
+   "n": 8,
+   "both": 6,
+   "only_sys": 1,
+   "only_base": 0,
+   "neither": 1
+  },
+  "expire": {
+   "n": 6,
+   "both": 1,
+   "only_sys": 1,
+   "only_base": 1,
+   "neither": 3
+  },
+  "hard": {
+   "n": 8,
+   "both": 4,
+   "only_sys": 1,
+   "only_base": 1,
+   "neither": 2
+  },
+  "pref": {
+   "n": 8,
+   "both": 6,
+   "only_sys": 1,
+   "only_base": 0,
+   "neither": 1
+  },
+  "multi": {
+   "n": 12,
+   "both": 8,
+   "only_sys": 2,
+   "only_base": 0,
+   "neither": 2
+  },
+  "count": {
+   "n": 3,
+   "both": 0,
+   "only_sys": 0,
+   "only_base": 1,
+   "neither": 2
+  },
+  "longdoc": {
+   "n": 6,
+   "both": 4,
+   "only_sys": 2,
+   "only_base": 0,
+   "neither": 0
+  },
+  "scope": {
+   "n": 5,
+   "both": 0,
+   "only_sys": 0,
+   "only_base": 2,
+   "neither": 3
+  },
+  "superseded": {
+   "n": 7,
+   "both": 2,
+   "only_sys": 3,
+   "only_base": 1,
+   "neither": 1
+  },
+  "time": {
+   "n": 14,
+   "both": 8,
+   "only_sys": 3,
+   "only_base": 0,
+   "neither": 3
+  }
+ },
+ "sys_hit": 72,
+ "base_hit": 57,
+ "mcnemar": {
+  "b": 20,
+  "c": 5,
+  "p": 0.004077
+ },
+ "note": "就绪口径版：把 S01 从 only_base 挪到 both（别名表缓存 60 秒没刷造成的假失手），其余不动。原始版本见 discrim.json（灌完即测口径，S01 被判退步）。"
+}

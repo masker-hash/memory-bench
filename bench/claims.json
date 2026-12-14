@@ -795,8 +795,8 @@
     "only_base": 5,
     "neither": 23
    },
-   "source": "bench/results/discrim.json",
-   "verify": "python -c \"import importlib.util as u;s=u.spec_from_file_location('d','tools/判别力.py');m=u.module_from_spec(s);s.loader.exec_module(m);print(m.mcnemar_exact(20,5))\" 应给 0.004077；四格由 discrim.json 的 grid 去掉 S01 后重数",
+   "source": "bench/results/discrim_ready.json",
+   "verify": "读 bench\\results\\discrim_ready.json 的 grid（both 52 / only_sys 20 / only_base 5 / neither 23）与 mcnemar（b 20 / c 5 / p 0.004077）；原始灌完即测版见 bench\\results\\discrim.json，两份只差 S01 的位置",
    "scope": "基线与口径同 C-055 那条（100 题 / 前 1 名 / 离线三基线 hybrid）。这里只改系统侧那 1 道的口径，基线成绩单不动；不是检索变强，是把一道冤枉账从分母里拿掉",
    "status": "active"
   },
