@@ -1,0 +1,245 @@
+{
+ "rows": [
+  {
+   "id": "S17",
+   "band": "scope",
+   "q": "两边各有一台扫地机，扫的时间是一样的吗",
+   "rank": 2,
+   "rival": "m008",
+   "rival_title": "扫地机原计划",
+   "rival_kind": "旧版本",
+   "rival_trace": {
+    "vector": 1,
+    "fts": 2,
+    "like": 3
+   },
+   "gold": "m049",
+   "gap": -0.004951,
+   "gap_sim": -0.0174,
+   "base_rank": 2
+  },
+  {
+   "id": "S04",
+   "band": "scope",
+   "q": "我自己的体检约在什么时候",
+   "rank": 2,
+   "rival": "m130",
+   "rival_title": "公司体检",
+   "rival_kind": "别人的同类",
+   "rival_trace": {
+    "vector": 1,
+    "like": 4,
+    "recent": 9
+   },
+   "gold": "m051",
+   "gap": -0.01864,
+   "gap_sim": -0.0039,
+   "base_rank": 2
+  },
+  {
+   "id": "A01",
+   "band": "alias",
+   "q": "存文件那台机器内存多大",
+   "rank": 4,
+   "rival": "m113",
+   "rival_title": "公司会议室的旧笔记本",
+   "rival_kind": "别人的同类",
+   "rival_trace": {
+    "vector": 1,
+    "like": 12
+   },
+   "gold": "m001",
+   "gap": -0.026411,
+   "gap_sim": -0.006,
+   "base_rank": 4
+  },
+  {
+   "id": "S07",
+   "band": "superseded",
+   "q": "我的仓库盘现在多大",
+   "rank": 2,
+   "rival": "m031",
+   "rival_title": "旧仓库盘",
+   "rival_kind": "旧版本",
+   "rival_trace": {
+    "vector": 1,
+    "like": 2
+   },
+   "gold": "m055",
+   "gap": -0.037629,
+   "gap_sim": -0.0424,
+   "base_rank": 2
+  },
+  {
+   "id": "S16",
+   "band": "scope",
+   "q": "我不在家的时候，能用手机直接把东西打出来吗",
+   "rank": 3,
+   "rival": "m032",
+   "rival_title": "备份策略",
+   "rival_kind": "别的",
+   "rival_trace": {
+    "vector": 1
+   },
+   "gold": "m007",
+   "gap": -0.037741,
+   "gap_sim": -0.0031,
+   "base_rank": 3
+  },
+  {
+   "id": "CF02",
+   "band": "conflict",
+   "q": "写代码留说明的规矩，现在这套和以前那套差在哪",
+   "rank": 2,
+   "rival": "m123",
+   "rival_title": "公司代码备份",
+   "rival_kind": "别人的同类",
+   "rival_trace": {
+    "vector": 2,
+    "like": 2,
+    "recent": 12
+   },
+   "gold": "m028",
+   "gap": -0.038871,
+   "gap_sim": 0.0313,
+   "base_rank": 2
+  },
+  {
+   "id": "F04",
+   "band": "fact",
+   "q": "我桌上那块屏是几寸的",
+   "rank": 2,
+   "rival": "m081",
+   "rival_title": "书房布局",
+   "rival_kind": "别的",
+   "rival_trace": {
+    "vector": 1
+   },
+   "gold": "m057",
+   "gap": -0.041734,
+   "gap_sim": -0.0591,
+   "base_rank": 2
+  },
+  {
+   "id": "S06",
+   "band": "superseded",
+   "q": "我现在用的手机内存多大",
+   "rank": 2,
+   "rival": "m004",
+   "rival_title": "旧手机配置",
+   "rival_kind": "别的",
+   "rival_trace": {
+    "vector": 1,
+    "like": 2
+   },
+   "gold": "m053",
+   "gap": -0.047278,
+   "gap_sim": -0.09,
+   "base_rank": 2
+  },
+  {
+   "id": "E07",
+   "band": "event",
+   "q": "我生日是哪天",
+   "rank": 2,
+   "rival": "m108",
+   "rival_title": "爱人生日",
+   "rival_kind": "别人的同类",
+   "rival_trace": {
+    "vector": 1,
+    "like": 1
+   },
+   "gold": "m068",
+   "gap": -0.058992,
+   "gap_sim": -0.0073,
+   "base_rank": 2
+  },
+  {
+   "id": "C06",
+   "band": "count",
+   "q": "我手上能存素材的盘，一共几块",
+   "rank": 2,
+   "rival": "m031",
+   "rival_title": "旧仓库盘",
+   "rival_kind": "旧版本",
+   "rival_trace": {
+    "vector": 1,
+    "like": 2
+   },
+   "gold": "m001",
+   "gap": -0.061378,
+   "gap_sim": -0.0382,
+   "base_rank": 2
+  },
+  {
+   "id": "A06",
+   "band": "alias",
+   "q": "打球的地方在哪",
+   "rank": 2,
+   "rival": "m129",
+   "rival_title": "同事约的球",
+   "rival_kind": "别人的同类",
+   "rival_trace": {
+    "vector": 2,
+    "like": 2,
+    "recent": 8
+   },
+   "gold": "m017",
+   "gap": -0.070333,
+   "gap_sim": 0.0181,
+   "base_rank": 2
+  },
+  {
+   "id": "HO26",
+   "band": "count",
+   "q": "公司那头我自己会用到几台设备",
+   "rank": 2,
+   "rival": "m113",
+   "rival_title": "公司会议室的旧笔记本",
+   "rival_kind": "别人的同类",
+   "rival_trace": {
+    "vector": 1,
+    "like": 9
+   },
+   "gold": "m112",
+   "gap": -0.078928,
+   "gap_sim": -0.0543,
+   "base_rank": 2
+  },
+  {
+   "id": "H01",
+   "band": "hard",
+   "q": "我自己家里一共几台电脑",
+   "rank": 2,
+   "rival": "m001",
+   "rival_title": "NAS 硬件规格",
+   "rival_kind": "别的",
+   "rival_trace": {
+    "vector": 1,
+    "like": 9
+   },
+   "gold": "m002",
+   "gap": -0.080721,
+   "gap_sim": -0.0209,
+   "base_rank": 2
+  },
+  {
+   "id": "EX14",
+   "band": "expire",
+   "q": "我早年记在本子上的那些密码，现在还能照着登吗",
+   "rank": 2,
+   "rival": "m045",
+   "rival_title": "账号安全这块想过很多",
+   "rival_kind": "长文/话题",
+   "rival_trace": {
+    "vector": 1,
+    "like": 1,
+    "important": 13
+   },
+   "gold": "m033",
+   "gap": -0.081215,
+   "gap_sim": -0.0662,
+   "base_rank": 2
+  }
+ ]
+}

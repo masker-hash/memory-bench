@@ -726,6 +726,39 @@
    },
    "scope": "系统成绩单 rebuild_orig（0.6.87 / 118 条 / 默认 policy / @1 71），基线融合那份。线索是按字面判的：共享二字词 + 旧版本词 + 归属词 + 正文长度，不下结论。HO26 金标只有 3 条而占第一的 m113（会议室旧笔记本）可能算第 4 台，属金标边界问题，需作者定；8 道全对则 @1 为 79，可救部分上限 74",
    "status": "active"
+  },
+  {
+   "id": "C-058",
+   "say": "金标不在第一的 14 道按分差排出来：最接近翻盘的是 S17（差 0.0050 分，挡路是旧版本扫地机原计划），其次 S04（0.0186，公司体检）、A01（0.0264，会议室旧笔记本）；挡路者里别人的同类 6 道、旧版本 3 道、同场景或长文 5 道；旧版本三道全修 @1 的上限是 74，旧版本加最便宜两道归属是 76",
+   "kind": "manual",
+   "source": "bench/results/lastmile.json",
+   "verify": "python tools\\最后一公里.py --probe --base <空库> --token <t> --out bench\\results\\lastmile_scores.json 再跑 python tools\\最后一公里.py --scores bench\\results\\lastmile_scores.json --system bench\\results\\lm_base.json --top 14（首行应为 S17，gap -0.005）",
+   "metrics": {
+    "rows": 14,
+    "gap_min": 0.005,
+    "gap_max": 0.0812,
+    "stale": 3,
+    "other": 6,
+    "misc": 5
+   },
+   "scope": "全新空库 0.6.87 / 118 条 / 默认 policy / 灌完即测 @1 71（S01 第 2）。分差是融合分 score 的差，不是名次差；同一名次下差 0.005 与差 0.08 施工难度差一个量级。收益 74 / 76 是估算，不承诺。上一轮「零分档」那 8 道里有 5 道在这张单子上（S01 因此在灌完即测口径下不在单上）",
+   "status": "active"
+  },
+  {
+   "id": "C-059",
+   "say": "别名索引是迟到的：同一个库、同一句话（S01），灌完那一刻金标排第 2、分数 0.4674，等 15 秒后升到第 1、分数 0.6124 并带上 alias_soft 通道——所以灌完即测会系统性低估 1 道，71 与 72 的区别是「测的时机」，不是「库掷硬币」",
+   "kind": "manual",
+   "source": "bench/results/lastmile_scores.json",
+   "verify": "对比 bench\\results\\lm_base.json（S01 rank 2）与 bench\\results\\lastmile_scores.json（S01 rows[0].cid = m005、trace 带 alias_soft）；另起空库后分别在 0 / 5 / 15 / 40 秒问同一句，前两次 m114 第 1、后两次 m005 第 1",
+   "metrics": {
+    "before": 0.4674,
+    "after": 0.6124,
+    "wait_s": 15,
+    "at1_before": 71,
+    "at1_after": 72
+   },
+   "scope": "0.6.87 / 118 条语料 / 默认 policy，两个独立空库复现。就绪时间观测在 5–15 秒之间，未做更细的采样；别名索引的构建时机与触发条件属服务侧，这轮只报观测。这条改写了 docs\\重建-20261215.md 里「S01 掷硬币」的说法",
+   "status": "active"
   }
  ]
 }

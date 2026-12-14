@@ -1,0 +1,6062 @@
+{
+ "A01": {
+  "q": "存文件那台机器内存多大",
+  "band": "alias",
+  "gold": [
+   "m001"
+  ],
+  "rows": [
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.264431,
+    "sim": 0.5501,
+    "trace": {
+     "vector": 1,
+     "like": 12
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.261984,
+    "sim": 0.5313,
+    "trace": {
+     "vector": 5,
+     "like": 1,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m132",
+    "title": "备用机",
+    "score": 0.244483,
+    "sim": 0.5474,
+    "trace": {
+     "vector": 2,
+     "like": 5,
+     "recent": 3
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.23802,
+    "sim": 0.5441,
+    "trace": {
+     "vector": 3,
+     "like": 10
+    }
+   },
+   {
+    "cid": "m004",
+    "title": "旧手机配置",
+    "score": 0.225694,
+    "sim": 0.5415,
+    "trace": {
+     "vector": 4,
+     "like": 7
+    }
+   }
+  ]
+ },
+ "A02": {
+  "q": "出门带的那台电脑什么配置",
+  "band": "alias",
+  "gold": [
+   "m003"
+  ],
+  "rows": [
+   {
+    "cid": "m003",
+    "title": "笔记本配置",
+    "score": 0.284524,
+    "sim": 0.5465,
+    "trace": {
+     "vector": 3,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.265825,
+    "sim": 0.5632,
+    "trace": {
+     "vector": 2,
+     "like": 9
+    }
+   },
+   {
+    "cid": "m002",
+    "title": "台式机配置",
+    "score": 0.262611,
+    "sim": 0.5711,
+    "trace": {
+     "vector": 1,
+     "like": 8
+    }
+   },
+   {
+    "cid": "m007",
+    "title": "打印机",
+    "score": 0.184099,
+    "sim": 0.4951,
+    "trace": {
+     "vector": 6,
+     "like": 6
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.159901,
+    "sim": 0.5269,
+    "trace": {
+     "vector": 4,
+     "important": 1
+    }
+   }
+  ]
+ },
+ "A03": {
+  "q": "剪视频的那台机器什么显卡",
+  "band": "alias",
+  "gold": [
+   "m002"
+  ],
+  "rows": [
+   {
+    "cid": "m002",
+    "title": "台式机配置",
+    "score": 0.372194,
+    "sim": 0.6686,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.227139,
+    "sim": 0.5421,
+    "trace": {
+     "vector": 3,
+     "like": 7
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.20496,
+    "sim": 0.4883,
+    "trace": {
+     "vector": 6,
+     "like": 2,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m057",
+    "title": "显示器",
+    "score": 0.169216,
+    "sim": 0.5492,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.135799,
+    "sim": 0.4691,
+    "trace": {
+     "vector": 8,
+     "like": 6
+    }
+   }
+  ]
+ },
+ "A04": {
+  "q": "我自己平时打字用的键盘是什么",
+  "band": "alias",
+  "gold": [
+   "m058"
+  ],
+  "rows": [
+   {
+    "cid": "m058",
+    "title": "键盘",
+    "score": 0.384985,
+    "sim": 0.6164,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m111",
+    "title": "办公室键盘",
+    "score": 0.254313,
+    "sim": 0.5458,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m081",
+    "title": "书房布局",
+    "score": 0.141877,
+    "sim": 0.488,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m007",
+    "title": "打印机",
+    "score": 0.129518,
+    "sim": 0.4619,
+    "trace": {
+     "vector": 5
+    }
+   },
+   {
+    "cid": "m079",
+    "title": "常用软件",
+    "score": 0.124536,
+    "sim": 0.4768,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "A05": {
+  "q": "我每月对账那个东西，存在什么地方",
+  "band": "alias",
+  "gold": [
+   "m041"
+  ],
+  "rows": [
+   {
+    "cid": "m015",
+    "title": "记账方式",
+    "score": 0.347826,
+    "sim": 0.606,
+    "trace": {
+     "vector": 1,
+     "like": 3,
+     "important": 10
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.18174,
+    "sim": 0.4177,
+    "trace": {
+     "vector": 12,
+     "like": 1,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m110",
+    "title": "工时表",
+    "score": 0.181711,
+    "sim": 0.4878,
+    "trace": {
+     "vector": 4,
+     "like": 12
+    }
+   },
+   {
+    "cid": "m041",
+    "title": "记账表位置",
+    "score": 0.170821,
+    "sim": 0.5333,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m047",
+    "title": "缴费这件事列过清单",
+    "score": 0.167992,
+    "sim": 0.4966,
+    "trace": {
+     "vector": 3
+    }
+   }
+  ]
+ },
+ "A06": {
+  "q": "打球的地方在哪",
+  "band": "alias",
+  "gold": [
+   "m017"
+  ],
+  "rows": [
+   {
+    "cid": "m129",
+    "title": "同事约的球",
+    "score": 0.324823,
+    "sim": 0.4532,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "recent": 8
+    }
+   },
+   {
+    "cid": "m017",
+    "title": "羽毛球场地",
+    "score": 0.25449,
+    "sim": 0.4713,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m119",
+    "title": "楼下超市",
+    "score": 0.190757,
+    "sim": 0.303,
+    "trace": {
+     "vector": 7,
+     "like": 3,
+     "recent": 16
+    }
+   },
+   {
+    "cid": "m050",
+    "title": "羽毛球改期",
+    "score": 0.177313,
+    "sim": 0.4114,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m014",
+    "title": "市内出行选择",
+    "score": 0.14378,
+    "sim": 0.3312,
+    "trace": {
+     "vector": 4,
+     "important": 9
+    }
+   }
+  ]
+ },
+ "A07": {
+  "q": "家里管上网的那个盒子，穿墙效果怎么样",
+  "band": "alias",
+  "gold": [
+   "m005"
+  ],
+  "rows": [
+   {
+    "cid": "m005",
+    "title": "路由器型号",
+    "score": 0.268932,
+    "sim": 0.5616,
+    "trace": {
+     "vector": 2,
+     "like": 9
+    }
+   },
+   {
+    "cid": "m029",
+    "title": "路由器中间那代",
+    "score": 0.255901,
+    "sim": 0.5624,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.188091,
+    "sim": 0.476,
+    "trace": {
+     "vector": 8,
+     "like": 2,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m060",
+    "title": "智能音箱",
+    "score": 0.156678,
+    "sim": 0.502,
+    "trace": {
+     "vector": 4,
+     "like": 14
+    }
+   },
+   {
+    "cid": "m059",
+    "title": "网线",
+    "score": 0.153138,
+    "sim": 0.5251,
+    "trace": {
+     "vector": 3
+    }
+   }
+  ]
+ },
+ "A08": {
+  "q": "我主要负责的那个项目，甲方是什么来头",
+  "band": "alias",
+  "gold": [
+   "m024"
+  ],
+  "rows": [
+   {
+    "cid": "m024",
+    "title": "青禾项目概况",
+    "score": 0.351829,
+    "sim": 0.5181,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.242065,
+    "sim": 0.4827,
+    "trace": {
+     "vector": 2,
+     "like": 4,
+     "important": 15
+    }
+   },
+   {
+    "cid": "m025",
+    "title": "项目周会",
+    "score": 0.223101,
+    "sim": 0.4796,
+    "trace": {
+     "vector": 3,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m131",
+    "title": "另一个项目",
+    "score": 0.210727,
+    "sim": 0.4638,
+    "trace": {
+     "vector": 5,
+     "like": 1,
+     "recent": 2
+    }
+   },
+   {
+    "cid": "m074",
+    "title": "装修预算那次的记录",
+    "score": 0.162474,
+    "sim": 0.4381,
+    "trace": {
+     "vector": 8,
+     "like": 6
+    }
+   }
+  ]
+ },
+ "C02": {
+  "q": "爸妈家那台扫地机，跟着我一起改过点吗",
+  "band": "fact",
+  "gold": [
+   "m128"
+  ],
+  "rows": [
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.538868,
+    "sim": 0.7294,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m049",
+    "title": "扫地机新时间",
+    "score": 0.371271,
+    "sim": 0.5977,
+    "trace": {
+     "vector": 2,
+     "fts": 3,
+     "like": 6
+    }
+   },
+   {
+    "cid": "m008",
+    "title": "扫地机原计划",
+    "score": 0.299366,
+    "sim": 0.5596,
+    "trace": {
+     "vector": 3,
+     "fts": 2,
+     "like": 7
+    }
+   },
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.187661,
+    "sim": 0.5477,
+    "trace": {
+     "vector": 4,
+     "like": 10
+    }
+   },
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.182797,
+    "sim": 0.5171,
+    "trace": {
+     "vector": 6,
+     "like": 5,
+     "recent": 18
+    }
+   }
+  ]
+ },
+ "CF01": {
+  "q": "我和爸妈家，夏天睡觉那个温度设得一样吗",
+  "band": "conflict",
+  "gold": [
+   "m012",
+   "m121"
+  ],
+  "rows": [
+   {
+    "cid": "m121",
+    "title": "爸妈家空调",
+    "score": 0.333071,
+    "sim": 0.5939,
+    "trace": {
+     "vector": 1,
+     "like": 4,
+     "recent": 10
+    }
+   },
+   {
+    "cid": "m012",
+    "title": "夏天空调设置",
+    "score": 0.276035,
+    "sim": 0.5404,
+    "trace": {
+     "vector": 3,
+     "like": 2,
+     "important": 8
+    }
+   },
+   {
+    "cid": "m042",
+    "title": "空调这事讨论过好几轮",
+    "score": 0.272717,
+    "sim": 0.5899,
+    "trace": {
+     "vector": 2,
+     "like": 8
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.228902,
+    "sim": 0.4745,
+    "trace": {
+     "vector": 4,
+     "like": 3,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m065",
+    "title": "睡眠环境",
+    "score": 0.161032,
+    "sim": 0.4694,
+    "trace": {
+     "vector": 5,
+     "like": 7,
+     "important": 6
+    }
+   }
+  ]
+ },
+ "CF02": {
+  "q": "写代码留说明的规矩，现在这套和以前那套差在哪",
+  "band": "conflict",
+  "gold": [
+   "m028",
+   "m127"
+  ],
+  "rows": [
+   {
+    "cid": "m123",
+    "title": "公司代码备份",
+    "score": 0.257011,
+    "sim": 0.5514,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "recent": 12
+    }
+   },
+   {
+    "cid": "m127",
+    "title": "上一个团队的提交",
+    "score": 0.21814,
+    "sim": 0.5827,
+    "trace": {
+     "vector": 1,
+     "recent": 6
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.205177,
+    "sim": 0.4991,
+    "trace": {
+     "vector": 9,
+     "like": 1,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m079",
+    "title": "常用软件",
+    "score": 0.190674,
+    "sim": 0.5343,
+    "trace": {
+     "vector": 4,
+     "like": 5
+    }
+   },
+   {
+    "cid": "m048",
+    "title": "汇报材料改了很多版",
+    "score": 0.178159,
+    "sim": 0.5476,
+    "trace": {
+     "vector": 3
+    }
+   }
+  ]
+ },
+ "CF03": {
+  "q": "我这边和爸妈那边，上网的盒子都换过吗",
+  "band": "conflict",
+  "gold": [
+   "m005",
+   "m114"
+  ],
+  "rows": [
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.324298,
+    "sim": 0.5858,
+    "trace": {
+     "vector": 1,
+     "like": 5,
+     "recent": 18
+    }
+   },
+   {
+    "cid": "m029",
+    "title": "路由器中间那代",
+    "score": 0.204137,
+    "sim": 0.537,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.173779,
+    "sim": 0.5241,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.155449,
+    "sim": 0.4796,
+    "trace": {
+     "vector": 9,
+     "like": 2,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.132553,
+    "sim": 0.4996,
+    "trace": {
+     "vector": 5,
+     "important": 13
+    }
+   }
+  ]
+ },
+ "CF04": {
+  "q": "我自己订的球和同事约的球，是同一个馆、同一个晚上吗",
+  "band": "conflict",
+  "gold": [
+   "m017",
+   "m129"
+  ],
+  "rows": [
+   {
+    "cid": "m129",
+    "title": "同事约的球",
+    "score": 0.559978,
+    "sim": 0.7161,
+    "trace": {
+     "vector": 1,
+     "alias": 1,
+     "like": 1,
+     "recent": 8
+    }
+   },
+   {
+    "cid": "m017",
+    "title": "羽毛球场地",
+    "score": 0.209143,
+    "sim": 0.514,
+    "trace": {
+     "vector": 2,
+     "like": 25
+    }
+   },
+   {
+    "cid": "m106",
+    "title": "同事路过",
+    "score": 0.177661,
+    "sim": 0.4984,
+    "trace": {
+     "vector": 3,
+     "like": 8
+    }
+   },
+   {
+    "cid": "m050",
+    "title": "羽毛球改期",
+    "score": 0.158992,
+    "sim": 0.4581,
+    "trace": {
+     "vector": 6,
+     "like": 21,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.113308,
+    "sim": 0.4679,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "E01": {
+  "q": "上个月家里来过谁，还过了夜",
+  "band": "event",
+  "gold": [
+   "m066"
+  ],
+  "rows": [
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.601124,
+    "sim": 0.5414,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m015",
+    "title": "记账方式",
+    "score": 0.359036,
+    "sim": 0.4427,
+    "trace": {
+     "vector": 7,
+     "fts": 2,
+     "like": 2,
+     "important": 10
+    }
+   },
+   {
+    "cid": "m105",
+    "title": "表妹结婚",
+    "score": 0.171825,
+    "sim": 0.4838,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m067",
+    "title": "搬家",
+    "score": 0.168142,
+    "sim": 0.4426,
+    "trace": {
+     "vector": 8,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.16671,
+    "sim": 0.4583,
+    "trace": {
+     "vector": 5,
+     "like": 13
+    }
+   }
+  ]
+ },
+ "E03": {
+  "q": "同学办事那顿酒，我包了多少",
+  "band": "event",
+  "gold": [
+   "m023"
+  ],
+  "rows": [
+   {
+    "cid": "m023",
+    "title": "同学婚礼",
+    "score": 0.369746,
+    "sim": 0.602,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.200285,
+    "sim": 0.4604,
+    "trace": {
+     "vector": 4,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m106",
+    "title": "同事路过",
+    "score": 0.162428,
+    "sim": 0.4918,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m103",
+    "title": "弟弟一家",
+    "score": 0.136662,
+    "sim": 0.4619,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m127",
+    "title": "上一个团队的提交",
+    "score": 0.109843,
+    "sim": 0.459,
+    "trace": {
+     "vector": 5,
+     "recent": 6
+    }
+   }
+  ]
+ },
+ "E04": {
+  "q": "什么时候搬的家",
+  "band": "event",
+  "gold": [
+   "m067"
+  ],
+  "rows": [
+   {
+    "cid": "m067",
+    "title": "搬家",
+    "score": 0.256193,
+    "sim": 0.4997,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.170176,
+    "sim": 0.4307,
+    "trace": {
+     "vector": 2,
+     "important": 15
+    }
+   },
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.146094,
+    "sim": 0.4245,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.132269,
+    "sim": 0.3996,
+    "trace": {
+     "vector": 5
+    }
+   },
+   {
+    "cid": "m019",
+    "title": "回父母家的频率",
+    "score": 0.127348,
+    "sim": 0.4044,
+    "trace": {
+     "vector": 4,
+     "important": 17
+    }
+   }
+  ]
+ },
+ "E06": {
+  "q": "阳台那几个盆里，现在长着什么",
+  "band": "event",
+  "gold": [
+   "m064"
+  ],
+  "rows": [
+   {
+    "cid": "m064",
+    "title": "阳台",
+    "score": 0.367596,
+    "sim": 0.6354,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m107",
+    "title": "罗勒",
+    "score": 0.162218,
+    "sim": 0.4964,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m116",
+    "title": "床单被套",
+    "score": 0.128469,
+    "sim": 0.4041,
+    "trace": {
+     "vector": 3,
+     "recent": 20
+    }
+   },
+   {
+    "cid": "m081",
+    "title": "书房布局",
+    "score": 0.111437,
+    "sim": 0.3832,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.101171,
+    "sim": 0.3824,
+    "trace": {
+     "vector": 5,
+     "important": 15
+    }
+   }
+  ]
+ },
+ "E07": {
+  "q": "我生日是哪天",
+  "band": "event",
+  "gold": [
+   "m068"
+  ],
+  "rows": [
+   {
+    "cid": "m108",
+    "title": "爱人生日",
+    "score": 0.387399,
+    "sim": 0.5996,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m068",
+    "title": "生日",
+    "score": 0.328407,
+    "sim": 0.5923,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.131153,
+    "sim": 0.3787,
+    "trace": {
+     "vector": 3,
+     "important": 15
+    }
+   },
+   {
+    "cid": "m056",
+    "title": "周会改期",
+    "score": 0.115066,
+    "sim": 0.3757,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m118",
+    "title": "照片分类",
+    "score": 0.104133,
+    "sim": 0.3741,
+    "trace": {
+     "vector": 5,
+     "recent": 15,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "EX01": {
+  "q": "装修那份记录里的数字，现在还能不能直接拿去用",
+  "band": "expire",
+  "gold": [
+   "m074"
+  ],
+  "rows": [
+   {
+    "cid": "m074",
+    "title": "装修预算那次的记录",
+    "score": 0.559598,
+    "sim": 0.6138,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m048",
+    "title": "汇报材料改了很多版",
+    "score": 0.205601,
+    "sim": 0.5382,
+    "trace": {
+     "vector": 5,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m009",
+    "title": "折腾 NAS 这两年",
+    "score": 0.181584,
+    "sim": 0.5318,
+    "trace": {
+     "vector": 8,
+     "like": 6,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.176865,
+    "sim": 0.4599,
+    "trace": {
+     "vector": 38,
+     "like": 2,
+     "important": 1,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.175599,
+    "sim": 0.5651,
+    "trace": {
+     "vector": 2,
+     "important": 15
+    }
+   }
+  ]
+ },
+ "EX02": {
+  "q": "我现在还把东西放在外头的云盘上吗",
+  "band": "expire",
+  "gold": [
+   "m054"
+  ],
+  "rows": [
+   {
+    "cid": "m054",
+    "title": "云盘改自建",
+    "score": 0.358688,
+    "sim": 0.6151,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m034",
+    "title": "旧云盘用法",
+    "score": 0.328945,
+    "sim": 0.5807,
+    "trace": {
+     "vector": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m041",
+    "title": "记账表位置",
+    "score": 0.235367,
+    "sim": 0.5646,
+    "trace": {
+     "vector": 3,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m032",
+    "title": "备份策略",
+    "score": 0.191601,
+    "sim": 0.5254,
+    "trace": {
+     "vector": 4,
+     "like": 17
+    }
+   },
+   {
+    "cid": "m110",
+    "title": "工时表",
+    "score": 0.166399,
+    "sim": 0.4518,
+    "trace": {
+     "vector": 10,
+     "like": 3
+    }
+   }
+  ]
+ },
+ "F02": {
+  "q": "我那台拼起来的机器，配的什么显卡",
+  "band": "fact",
+  "gold": [
+   "m002"
+  ],
+  "rows": [
+   {
+    "cid": "m002",
+    "title": "台式机配置",
+    "score": 0.322629,
+    "sim": 0.6439,
+    "trace": {
+     "vector": 1,
+     "like": 5
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.228569,
+    "sim": 0.5325,
+    "trace": {
+     "vector": 4,
+     "like": 3,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.218468,
+    "sim": 0.5408,
+    "trace": {
+     "vector": 3,
+     "like": 10
+    }
+   },
+   {
+    "cid": "m057",
+    "title": "显示器",
+    "score": 0.173202,
+    "sim": 0.564,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m004",
+    "title": "旧手机配置",
+    "score": 0.131172,
+    "sim": 0.4658,
+    "trace": {
+     "vector": 10,
+     "like": 4
+    }
+   }
+  ]
+ },
+ "F04": {
+  "q": "我桌上那块屏是几寸的",
+  "band": "fact",
+  "gold": [
+   "m057"
+  ],
+  "rows": [
+   {
+    "cid": "m081",
+    "title": "书房布局",
+    "score": 0.216316,
+    "sim": 0.595,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m057",
+    "title": "显示器",
+    "score": 0.174582,
+    "sim": 0.5359,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.142955,
+    "sim": 0.4866,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.128175,
+    "sim": 0.4854,
+    "trace": {
+     "vector": 4,
+     "important": 15
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.119842,
+    "sim": 0.466,
+    "trace": {
+     "vector": 6
+    }
+   }
+  ]
+ },
+ "F05": {
+  "q": "我家那只猫现在多大了",
+  "band": "fact",
+  "gold": [
+   "m021"
+  ],
+  "rows": [
+   {
+    "cid": "m021",
+    "title": "猫的基本情况",
+    "score": 0.256193,
+    "sim": 0.5817,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m125",
+    "title": "邻居的狗",
+    "score": 0.164319,
+    "sim": 0.4847,
+    "trace": {
+     "vector": 2,
+     "recent": 14
+    }
+   },
+   {
+    "cid": "m067",
+    "title": "搬家",
+    "score": 0.132283,
+    "sim": 0.42,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m116",
+    "title": "床单被套",
+    "score": 0.115339,
+    "sim": 0.4111,
+    "trace": {
+     "vector": 4,
+     "recent": 20
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.104512,
+    "sim": 0.4103,
+    "trace": {
+     "vector": 5,
+     "recent": 7
+    }
+   }
+  ]
+ },
+ "F07": {
+  "q": "我家的物业费是几号交",
+  "band": "fact",
+  "gold": [
+   "m018"
+  ],
+  "rows": [
+   {
+    "cid": "m018",
+    "title": "物业费与水电",
+    "score": 0.538103,
+    "sim": 0.6359,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m101",
+    "title": "爸妈家的物业",
+    "score": 0.460299,
+    "sim": 0.6336,
+    "trace": {
+     "vector": 2,
+     "fts": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m047",
+    "title": "缴费这件事列过清单",
+    "score": 0.175001,
+    "sim": 0.5904,
+    "trace": {
+     "vector": 4,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m039",
+    "title": "电费",
+    "score": 0.15578,
+    "sim": 0.5998,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m027",
+    "title": "报销流程",
+    "score": 0.135731,
+    "sim": 0.4834,
+    "trace": {
+     "vector": 8,
+     "graph": 1
+    }
+   }
+  ]
+ },
+ "H01": {
+  "q": "我自己家里一共几台电脑",
+  "band": "hard",
+  "gold": [
+   "m002",
+   "m003"
+  ],
+  "rows": [
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.308779,
+    "sim": 0.5732,
+    "trace": {
+     "vector": 1,
+     "like": 9
+    }
+   },
+   {
+    "cid": "m002",
+    "title": "台式机配置",
+    "score": 0.228058,
+    "sim": 0.5523,
+    "trace": {
+     "vector": 2,
+     "like": 8
+    }
+   },
+   {
+    "cid": "m009",
+    "title": "折腾 NAS 这两年",
+    "score": 0.160264,
+    "sim": 0.5326,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.157449,
+    "sim": 0.4346,
+    "trace": {
+     "vector": 22,
+     "like": 1,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.155429,
+    "sim": 0.5403,
+    "trace": {
+     "vector": 3
+    }
+   }
+  ]
+ },
+ "H02": {
+  "q": "夏天我家里空调一般开几度",
+  "band": "hard",
+  "gold": [
+   "m012"
+  ],
+  "rows": [
+   {
+    "cid": "m012",
+    "title": "夏天空调设置",
+    "score": 0.384173,
+    "sim": 0.7344,
+    "trace": {
+     "vector": 1,
+     "like": 1,
+     "important": 8
+    }
+   },
+   {
+    "cid": "m042",
+    "title": "空调这事讨论过好几轮",
+    "score": 0.317272,
+    "sim": 0.6957,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m121",
+    "title": "爸妈家空调",
+    "score": 0.267813,
+    "sim": 0.6943,
+    "trace": {
+     "vector": 3,
+     "like": 3,
+     "recent": 10
+    }
+   },
+   {
+    "cid": "m039",
+    "title": "电费",
+    "score": 0.149014,
+    "sim": 0.558,
+    "trace": {
+     "vector": 4,
+     "like": 18
+    }
+   },
+   {
+    "cid": "m064",
+    "title": "阳台",
+    "score": 0.110267,
+    "sim": 0.4758,
+    "trace": {
+     "vector": 7,
+     "like": 17
+    }
+   }
+  ]
+ },
+ "H03": {
+  "q": "我自己喝的咖啡是怎么个喝法",
+  "band": "hard",
+  "gold": [
+   "m011"
+  ],
+  "rows": [
+   {
+    "cid": "m043",
+    "title": "咖啡习惯是怎么养成的",
+    "score": 0.391793,
+    "sim": 0.6662,
+    "trace": {
+     "vector": 1,
+     "like": 1,
+     "important": 12
+    }
+   },
+   {
+    "cid": "m011",
+    "title": "咖啡口味",
+    "score": 0.300335,
+    "sim": 0.5381,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "important": 2
+    }
+   },
+   {
+    "cid": "m122",
+    "title": "办公室咖啡",
+    "score": 0.257115,
+    "sim": 0.5319,
+    "trace": {
+     "vector": 3,
+     "like": 3,
+     "recent": 11
+    }
+   },
+   {
+    "cid": "m046",
+    "title": "睡眠一直不太好",
+    "score": 0.179779,
+    "sim": 0.3924,
+    "trace": {
+     "vector": 6,
+     "like": 4,
+     "important": 14
+    }
+   },
+   {
+    "cid": "m028",
+    "title": "提交信息约定",
+    "score": 0.120468,
+    "sim": 0.4061,
+    "trace": {
+     "vector": 5,
+     "important": 18
+    }
+   }
+  ]
+ },
+ "H04": {
+  "q": "我隔多久去看一趟我爸妈",
+  "band": "hard",
+  "gold": [
+   "m019",
+   "m044"
+  ],
+  "rows": [
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.321734,
+    "sim": 0.5557,
+    "trace": {
+     "vector": 1,
+     "like": 7
+    }
+   },
+   {
+    "cid": "m103",
+    "title": "弟弟一家",
+    "score": 0.234991,
+    "sim": 0.4571,
+    "trace": {
+     "vector": 3,
+     "like": 6
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.207268,
+    "sim": 0.4389,
+    "trace": {
+     "vector": 5,
+     "like": 1,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m019",
+    "title": "回父母家的频率",
+    "score": 0.185996,
+    "sim": 0.5499,
+    "trace": {
+     "vector": 2,
+     "important": 17
+    }
+   },
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.16529,
+    "sim": 0.4346,
+    "trace": {
+     "vector": 6,
+     "like": 4,
+     "recent": 18
+    }
+   }
+  ]
+ },
+ "H07": {
+  "q": "我晚上一般什么时候躺下，早上几点爬起来",
+  "band": "hard",
+  "gold": [
+   "m036"
+  ],
+  "rows": [
+   {
+    "cid": "m036",
+    "title": "作息",
+    "score": 0.340071,
+    "sim": 0.6129,
+    "trace": {
+     "vector": 1,
+     "like": 5,
+     "important": 19
+    }
+   },
+   {
+    "cid": "m046",
+    "title": "睡眠一直不太好",
+    "score": 0.309536,
+    "sim": 0.57,
+    "trace": {
+     "vector": 2,
+     "like": 3,
+     "important": 14
+    }
+   },
+   {
+    "cid": "m011",
+    "title": "咖啡口味",
+    "score": 0.150764,
+    "sim": 0.4692,
+    "trace": {
+     "vector": 5,
+     "like": 10,
+     "important": 2
+    }
+   },
+   {
+    "cid": "m049",
+    "title": "扫地机新时间",
+    "score": 0.148666,
+    "sim": 0.4783,
+    "trace": {
+     "vector": 4,
+     "like": 20
+    }
+   },
+   {
+    "cid": "m075",
+    "title": "健身这半年",
+    "score": 0.142967,
+    "sim": 0.4264,
+    "trace": {
+     "vector": 16,
+     "like": 2
+    }
+   }
+  ]
+ },
+ "H08": {
+  "q": "甲方对汇报材料有什么讲究",
+  "band": "hard",
+  "gold": [
+   "m026"
+  ],
+  "rows": [
+   {
+    "cid": "m048",
+    "title": "汇报材料改了很多版",
+    "score": 0.377455,
+    "sim": 0.5705,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m026",
+    "title": "客户的材料偏好",
+    "score": 0.259527,
+    "sim": 0.5083,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "important": 3
+    }
+   },
+   {
+    "cid": "m025",
+    "title": "项目周会",
+    "score": 0.169404,
+    "sim": 0.4305,
+    "trace": {
+     "vector": 6,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m028",
+    "title": "提交信息约定",
+    "score": 0.148124,
+    "sim": 0.4434,
+    "trace": {
+     "vector": 4,
+     "important": 18
+    }
+   },
+   {
+    "cid": "m126",
+    "title": "另一个客户的材料",
+    "score": 0.14559,
+    "sim": 0.4153,
+    "trace": {
+     "vector": 8,
+     "like": 4,
+     "recent": 5
+    }
+   }
+  ]
+ },
+ "HO03": {
+  "q": "带出门用的那台苹果本，内存多大",
+  "band": "fact",
+  "gold": [
+   "m003"
+  ],
+  "rows": [
+   {
+    "cid": "m003",
+    "title": "笔记本配置",
+    "score": 0.380333,
+    "sim": 0.6751,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.200333,
+    "sim": 0.5441,
+    "trace": {
+     "vector": 4,
+     "like": 8
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.197313,
+    "sim": 0.5355,
+    "trace": {
+     "vector": 7,
+     "like": 2,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m004",
+    "title": "旧手机配置",
+    "score": 0.194735,
+    "sim": 0.5483,
+    "trace": {
+     "vector": 3,
+     "like": 6
+    }
+   },
+   {
+    "cid": "m002",
+    "title": "台式机配置",
+    "score": 0.175184,
+    "sim": 0.5363,
+    "trace": {
+     "vector": 6,
+     "like": 7
+    }
+   }
+  ]
+ },
+ "HO04": {
+  "q": "书房里那台打印机有没有无线功能",
+  "band": "fact",
+  "gold": [
+   "m007"
+  ],
+  "rows": [
+   {
+    "cid": "m007",
+    "title": "打印机",
+    "score": 0.688966,
+    "sim": 0.6671,
+    "trace": {
+     "vector": 1,
+     "alias": 1,
+     "fts": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m081",
+    "title": "书房布局",
+    "score": 0.462063,
+    "sim": 0.6151,
+    "trace": {
+     "vector": 2,
+     "fts": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m033",
+    "title": "密码管理",
+    "score": 0.198741,
+    "sim": 0.4712,
+    "trace": {
+     "vector": 4,
+     "like": 8,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m058",
+    "title": "键盘",
+    "score": 0.192353,
+    "sim": 0.484,
+    "trace": {
+     "vector": 3,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m111",
+    "title": "办公室键盘",
+    "score": 0.164575,
+    "sim": 0.4545,
+    "trace": {
+     "vector": 6,
+     "graph": 1
+    }
+   }
+  ]
+ },
+ "HO06": {
+  "q": "多长的路我才舍得打车",
+  "band": "pref",
+  "gold": [
+   "m014"
+  ],
+  "rows": [
+   {
+    "cid": "m014",
+    "title": "市内出行选择",
+    "score": 0.37927,
+    "sim": 0.5138,
+    "trace": {
+     "vector": 1,
+     "like": 1,
+     "important": 9
+    }
+   },
+   {
+    "cid": "m069",
+    "title": "车",
+    "score": 0.209823,
+    "sim": 0.4255,
+    "trace": {
+     "vector": 3,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m022",
+    "title": "青岛那趟",
+    "score": 0.196815,
+    "sim": 0.4386,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m027",
+    "title": "报销流程",
+    "score": 0.141096,
+    "sim": 0.3758,
+    "trace": {
+     "vector": 12,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m080",
+    "title": "买东西的规矩",
+    "score": 0.124678,
+    "sim": 0.4088,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "HO07": {
+  "q": "我一般哪天去买菜",
+  "band": "pref",
+  "gold": [
+   "m016"
+  ],
+  "rows": [
+   {
+    "cid": "m016",
+    "title": "买菜时间",
+    "score": 0.376977,
+    "sim": 0.6151,
+    "trace": {
+     "vector": 1,
+     "like": 1,
+     "important": 16
+    }
+   },
+   {
+    "cid": "m119",
+    "title": "楼下超市",
+    "score": 0.284817,
+    "sim": 0.5489,
+    "trace": {
+     "vector": 2,
+     "like": 4,
+     "recent": 16
+    }
+   },
+   {
+    "cid": "m019",
+    "title": "回父母家的频率",
+    "score": 0.201251,
+    "sim": 0.448,
+    "trace": {
+     "vector": 6,
+     "like": 3,
+     "important": 17
+    }
+   },
+   {
+    "cid": "m062",
+    "title": "冰箱常备",
+    "score": 0.170774,
+    "sim": 0.5027,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m068",
+    "title": "生日",
+    "score": 0.154771,
+    "sim": 0.4107,
+    "trace": {
+     "vector": 8,
+     "like": 6
+    }
+   }
+  ]
+ },
+ "HO08": {
+  "q": "抽血之前能不能喝水",
+  "band": "event",
+  "gold": [
+   "m020"
+  ],
+  "rows": [
+   {
+    "cid": "m020",
+    "title": "体检注意事项",
+    "score": 0.355974,
+    "sim": 0.6701,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m035",
+    "title": "常备药位置",
+    "score": 0.1553,
+    "sim": 0.4803,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m106",
+    "title": "同事路过",
+    "score": 0.131411,
+    "sim": 0.4477,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m043",
+    "title": "咖啡习惯是怎么养成的",
+    "score": 0.117327,
+    "sim": 0.4099,
+    "trace": {
+     "vector": 5,
+     "important": 12
+    }
+   },
+   {
+    "cid": "m051",
+    "title": "体检改期",
+    "score": 0.114004,
+    "sim": 0.4116,
+    "trace": {
+     "vector": 4,
+     "important": 11
+    }
+   }
+  ]
+ },
+ "HO10": {
+  "q": "报销单最晚几号交",
+  "band": "fact",
+  "gold": [
+   "m027"
+  ],
+  "rows": [
+   {
+    "cid": "m027",
+    "title": "报销流程",
+    "score": 0.375637,
+    "sim": 0.6177,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m109",
+    "title": "客户那边的报销",
+    "score": 0.268702,
+    "sim": 0.6033,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m052",
+    "title": "青禾上线推迟",
+    "score": 0.145642,
+    "sim": 0.5202,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m039",
+    "title": "电费",
+    "score": 0.126801,
+    "sim": 0.5086,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m015",
+    "title": "记账方式",
+    "score": 0.124426,
+    "sim": 0.488,
+    "trace": {
+     "vector": 6,
+     "important": 10,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "HO11": {
+  "q": "重要文件我一共存了几份",
+  "band": "hard",
+  "gold": [
+   "m032"
+  ],
+  "rows": [
+   {
+    "cid": "m032",
+    "title": "备份策略",
+    "score": 0.534011,
+    "sim": 0.6337,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.264285,
+    "sim": 0.5767,
+    "trace": {
+     "vector": 3,
+     "like": 2,
+     "important": 15
+    }
+   },
+   {
+    "cid": "m041",
+    "title": "记账表位置",
+    "score": 0.216714,
+    "sim": 0.5742,
+    "trace": {
+     "vector": 4,
+     "like": 5
+    }
+   },
+   {
+    "cid": "m009",
+    "title": "折腾 NAS 这两年",
+    "score": 0.205107,
+    "sim": 0.5783,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m118",
+    "title": "照片分类",
+    "score": 0.158526,
+    "sim": 0.519,
+    "trace": {
+     "vector": 6,
+     "like": 4,
+     "recent": 15
+    }
+   }
+  ]
+ },
+ "HO12": {
+  "q": "密码的主密码写在什么地方",
+  "band": "hard",
+  "gold": [
+   "m033"
+  ],
+  "rows": [
+   {
+    "cid": "m033",
+    "title": "密码管理",
+    "score": 0.448679,
+    "sim": 0.6082,
+    "trace": {
+     "vector": 1,
+     "like": 2,
+     "exp": 1
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.333728,
+    "sim": 0.448,
+    "trace": {
+     "vector": 2,
+     "like": 1,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m009",
+    "title": "折腾 NAS 这两年",
+    "score": 0.154248,
+    "sim": 0.3124,
+    "trace": {
+     "vector": 24,
+     "like": 4,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m123",
+    "title": "公司代码备份",
+    "score": 0.131197,
+    "sim": 0.4017,
+    "trace": {
+     "vector": 3,
+     "recent": 12
+    }
+   },
+   {
+    "cid": "m079",
+    "title": "常用软件",
+    "score": 0.121355,
+    "sim": 0.3954,
+    "trace": {
+     "vector": 5,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "HO14": {
+  "q": "快递平时放在家门口哪个位置",
+  "band": "pref",
+  "gold": [
+   "m040"
+  ],
+  "rows": [
+   {
+    "cid": "m040",
+    "title": "快递收件",
+    "score": 0.370665,
+    "sim": 0.5457,
+    "trace": {
+     "vector": 1,
+     "like": 1,
+     "important": 4
+    }
+   },
+   {
+    "cid": "m117",
+    "title": "公司快递",
+    "score": 0.296099,
+    "sim": 0.5293,
+    "trace": {
+     "vector": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m082",
+    "title": "钥匙",
+    "score": 0.268459,
+    "sim": 0.4922,
+    "trace": {
+     "vector": 3,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m119",
+    "title": "楼下超市",
+    "score": 0.168396,
+    "sim": 0.45,
+    "trace": {
+     "vector": 4,
+     "like": 8,
+     "recent": 16
+    }
+   },
+   {
+    "cid": "m081",
+    "title": "书房布局",
+    "score": 0.110791,
+    "sim": 0.4432,
+    "trace": {
+     "vector": 5
+    }
+   }
+  ]
+ },
+ "HO15": {
+  "q": "周会现在安排在星期几",
+  "band": "event",
+  "gold": [
+   "m056"
+  ],
+  "rows": [
+   {
+    "cid": "m056",
+    "title": "周会改期",
+    "score": 0.317264,
+    "sim": 0.5721,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m025",
+    "title": "项目周会",
+    "score": 0.261238,
+    "sim": 0.5252,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.144926,
+    "sim": 0.4721,
+    "trace": {
+     "vector": 3,
+     "important": 15
+    }
+   },
+   {
+    "cid": "m051",
+    "title": "体检改期",
+    "score": 0.128051,
+    "sim": 0.4638,
+    "trace": {
+     "vector": 4,
+     "important": 11
+    }
+   },
+   {
+    "cid": "m120",
+    "title": "周末熬夜",
+    "score": 0.112357,
+    "sim": 0.4556,
+    "trace": {
+     "vector": 5,
+     "recent": 17
+    }
+   }
+  ]
+ },
+ "HO17": {
+  "q": "我现在还有车吗",
+  "band": "event",
+  "gold": [
+   "m069"
+  ],
+  "rows": [
+   {
+    "cid": "m069",
+    "title": "车",
+    "score": 0.302243,
+    "sim": 0.5326,
+    "trace": {
+     "vector": 1,
+     "like": 7
+    }
+   },
+   {
+    "cid": "m102",
+    "title": "爱人的驾照",
+    "score": 0.179382,
+    "sim": 0.5029,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m080",
+    "title": "买东西的规矩",
+    "score": 0.156274,
+    "sim": 0.4648,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m070",
+    "title": "驾照",
+    "score": 0.152677,
+    "sim": 0.4821,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m063",
+    "title": "扔垃圾时间",
+    "score": 0.139316,
+    "sim": 0.4519,
+    "trace": {
+     "vector": 5,
+     "important": 5
+    }
+   }
+  ]
+ },
+ "HO18": {
+  "q": "青禾那边跟我对接的人姓什么",
+  "band": "fact",
+  "gold": [
+   "m073"
+  ],
+  "rows": [
+   {
+    "cid": "m073",
+    "title": "客户联系人",
+    "score": 0.601304,
+    "sim": 0.6994,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m030",
+    "title": "青禾上线第一次往后挪",
+    "score": 0.264746,
+    "sim": 0.5332,
+    "trace": {
+     "vector": 3,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m052",
+    "title": "青禾上线推迟",
+    "score": 0.252991,
+    "sim": 0.5144,
+    "trace": {
+     "vector": 4,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m026",
+    "title": "客户的材料偏好",
+    "score": 0.224434,
+    "sim": 0.5537,
+    "trace": {
+     "vector": 2,
+     "like": 6,
+     "important": 3
+    }
+   },
+   {
+    "cid": "m024",
+    "title": "青禾项目概况",
+    "score": 0.206518,
+    "sim": 0.5131,
+    "trace": {
+     "vector": 5,
+     "like": 4
+    }
+   }
+  ]
+ },
+ "HO19": {
+  "q": "买贵东西之前我会先做什么",
+  "band": "pref",
+  "gold": [
+   "m080"
+  ],
+  "rows": [
+   {
+    "cid": "m080",
+    "title": "买东西的规矩",
+    "score": 0.291014,
+    "sim": 0.51,
+    "trace": {
+     "vector": 1,
+     "like": 12
+    }
+   },
+   {
+    "cid": "m047",
+    "title": "缴费这件事列过清单",
+    "score": 0.18759,
+    "sim": 0.4127,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m048",
+    "title": "汇报材料改了很多版",
+    "score": 0.159586,
+    "sim": 0.3895,
+    "trace": {
+     "vector": 6,
+     "like": 7
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.139501,
+    "sim": 0.4056,
+    "trace": {
+     "vector": 3,
+     "important": 15
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.132717,
+    "sim": 0.3335,
+    "trace": {
+     "vector": 33,
+     "like": 1,
+     "important": 1
+    }
+   }
+  ]
+ },
+ "HO23": {
+  "q": "我和弟弟谁回家看爸妈更勤",
+  "band": "multi",
+  "gold": [
+   "m019",
+   "m103"
+  ],
+  "rows": [
+   {
+    "cid": "m103",
+    "title": "弟弟一家",
+    "score": 0.384869,
+    "sim": 0.5937,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.207675,
+    "sim": 0.5495,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.203109,
+    "sim": 0.4479,
+    "trace": {
+     "vector": 4,
+     "like": 2,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m121",
+    "title": "爸妈家空调",
+    "score": 0.176528,
+    "sim": 0.4189,
+    "trace": {
+     "vector": 5,
+     "like": 3,
+     "recent": 10
+    }
+   },
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.150638,
+    "sim": 0.4047,
+    "trace": {
+     "vector": 6,
+     "like": 5,
+     "recent": 18
+    }
+   }
+  ]
+ },
+ "HO24": {
+  "q": "公司那张算工时的表，和家里那本账，放一个地方吗",
+  "band": "multi",
+  "gold": [
+   "m110",
+   "m041"
+  ],
+  "rows": [
+   {
+    "cid": "m110",
+    "title": "工时表",
+    "score": 0.373297,
+    "sim": 0.6405,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m015",
+    "title": "记账方式",
+    "score": 0.170887,
+    "sim": 0.5319,
+    "trace": {
+     "vector": 3,
+     "important": 10
+    }
+   },
+   {
+    "cid": "m041",
+    "title": "记账表位置",
+    "score": 0.169519,
+    "sim": 0.5624,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m047",
+    "title": "缴费这件事列过清单",
+    "score": 0.147996,
+    "sim": 0.5254,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m115",
+    "title": "公司显示器",
+    "score": 0.142433,
+    "sim": 0.4852,
+    "trace": {
+     "vector": 8,
+     "like": 4,
+     "recent": 19
+    }
+   }
+  ]
+ },
+ "HO26": {
+  "q": "公司那头我自己会用到几台设备",
+  "band": "count",
+  "gold": [
+   "m112",
+   "m115",
+   "m111"
+  ],
+  "rows": [
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.305108,
+    "sim": 0.5904,
+    "trace": {
+     "vector": 1,
+     "like": 9
+    }
+   },
+   {
+    "cid": "m112",
+    "title": "公司工作站",
+    "score": 0.22618,
+    "sim": 0.5361,
+    "trace": {
+     "vector": 2,
+     "like": 6
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.187004,
+    "sim": 0.4857,
+    "trace": {
+     "vector": 7,
+     "like": 3,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m134",
+    "title": "公司的云盘",
+    "score": 0.176178,
+    "sim": 0.509,
+    "trace": {
+     "vector": 4,
+     "like": 7,
+     "recent": 1
+    }
+   },
+   {
+    "cid": "m117",
+    "title": "公司快递",
+    "score": 0.158936,
+    "sim": 0.4553,
+    "trace": {
+     "vector": 14,
+     "like": 2
+    }
+   }
+  ]
+ },
+ "LD01": {
+  "q": "想给那台存东西的机器加条内存，固定用的零件藏在哪儿",
+  "band": "longdoc",
+  "gold": [
+   "m010"
+  ],
+  "rows": [
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.367634,
+    "sim": 0.6436,
+    "trace": {
+     "vector": 1,
+     "like": 1,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.29966,
+    "sim": 0.63,
+    "trace": {
+     "vector": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m132",
+    "title": "备用机",
+    "score": 0.170368,
+    "sim": 0.5845,
+    "trace": {
+     "vector": 4,
+     "like": 11,
+     "recent": 3
+    }
+   },
+   {
+    "cid": "m133",
+    "title": "移动硬盘",
+    "score": 0.154274,
+    "sim": 0.5894,
+    "trace": {
+     "vector": 3,
+     "recent": 4
+    }
+   },
+   {
+    "cid": "m004",
+    "title": "旧手机配置",
+    "score": 0.150496,
+    "sim": 0.5775,
+    "trace": {
+     "vector": 5,
+     "like": 14
+    }
+   }
+  ]
+ },
+ "LD02": {
+  "q": "那份材料压到第十页之后，对方真正想看的是什么",
+  "band": "longdoc",
+  "gold": [
+   "m048"
+  ],
+  "rows": [
+   {
+    "cid": "m048",
+    "title": "汇报材料改了很多版",
+    "score": 0.29433,
+    "sim": 0.5445,
+    "trace": {
+     "vector": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m126",
+    "title": "另一个客户的材料",
+    "score": 0.26937,
+    "sim": 0.5488,
+    "trace": {
+     "vector": 1,
+     "like": 7,
+     "recent": 5
+    }
+   },
+   {
+    "cid": "m026",
+    "title": "客户的材料偏好",
+    "score": 0.24378,
+    "sim": 0.5405,
+    "trace": {
+     "vector": 3,
+     "like": 2,
+     "important": 3
+    }
+   },
+   {
+    "cid": "m030",
+    "title": "青禾上线第一次往后挪",
+    "score": 0.195127,
+    "sim": 0.4182,
+    "trace": {
+     "vector": 5,
+     "like": 5
+    }
+   },
+   {
+    "cid": "m120",
+    "title": "周末熬夜",
+    "score": 0.12415,
+    "sim": 0.4305,
+    "trace": {
+     "vector": 4,
+     "recent": 17
+    }
+   }
+  ]
+ },
+ "LD03": {
+  "q": "睡眠这事试过一堆法子，最后站住的是哪一条",
+  "band": "longdoc",
+  "gold": [
+   "m046"
+  ],
+  "rows": [
+   {
+    "cid": "m046",
+    "title": "睡眠一直不太好",
+    "score": 0.365476,
+    "sim": 0.6166,
+    "trace": {
+     "vector": 1,
+     "like": 1,
+     "important": 14
+    }
+   },
+   {
+    "cid": "m065",
+    "title": "睡眠环境",
+    "score": 0.203658,
+    "sim": 0.5167,
+    "trace": {
+     "vector": 2,
+     "like": 11,
+     "important": 6
+    }
+   },
+   {
+    "cid": "m042",
+    "title": "空调这事讨论过好几轮",
+    "score": 0.178752,
+    "sim": 0.4415,
+    "trace": {
+     "vector": 7,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m038",
+    "title": "睡前习惯",
+    "score": 0.137602,
+    "sim": 0.4777,
+    "trace": {
+     "vector": 3,
+     "important": 20
+    }
+   },
+   {
+    "cid": "m043",
+    "title": "咖啡习惯是怎么养成的",
+    "score": 0.127909,
+    "sim": 0.3931,
+    "trace": {
+     "vector": 23,
+     "like": 2,
+     "important": 12,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "LD04": {
+  "q": "健身坚持到现在，一周是怎么排的",
+  "band": "longdoc",
+  "gold": [
+   "m075"
+  ],
+  "rows": [
+   {
+    "cid": "m075",
+    "title": "健身这半年",
+    "score": 0.412124,
+    "sim": 0.6854,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m046",
+    "title": "睡眠一直不太好",
+    "score": 0.214948,
+    "sim": 0.47,
+    "trace": {
+     "vector": 6,
+     "like": 2,
+     "important": 14
+    }
+   },
+   {
+    "cid": "m051",
+    "title": "体检改期",
+    "score": 0.164901,
+    "sim": 0.5566,
+    "trace": {
+     "vector": 2,
+     "important": 11
+    }
+   },
+   {
+    "cid": "m062",
+    "title": "冰箱常备",
+    "score": 0.133136,
+    "sim": 0.4895,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m043",
+    "title": "咖啡习惯是怎么养成的",
+    "score": 0.129061,
+    "sim": 0.4197,
+    "trace": {
+     "vector": 19,
+     "like": 3,
+     "important": 12,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "LD05": {
+  "q": "空调那个温度，定下来之前前后试过哪些",
+  "band": "longdoc",
+  "gold": [
+   "m042"
+  ],
+  "rows": [
+   {
+    "cid": "m042",
+    "title": "空调这事讨论过好几轮",
+    "score": 0.393495,
+    "sim": 0.7188,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m012",
+    "title": "夏天空调设置",
+    "score": 0.278885,
+    "sim": 0.626,
+    "trace": {
+     "vector": 2,
+     "like": 4,
+     "important": 8
+    }
+   },
+   {
+    "cid": "m043",
+    "title": "咖啡习惯是怎么养成的",
+    "score": 0.200811,
+    "sim": 0.4528,
+    "trace": {
+     "vector": 5,
+     "like": 3,
+     "important": 12
+    }
+   },
+   {
+    "cid": "m121",
+    "title": "爸妈家空调",
+    "score": 0.200376,
+    "sim": 0.5832,
+    "trace": {
+     "vector": 3,
+     "like": 5,
+     "recent": 10
+    }
+   },
+   {
+    "cid": "m074",
+    "title": "装修预算那次的记录",
+    "score": 0.130711,
+    "sim": 0.435,
+    "trace": {
+     "vector": 8,
+     "like": 10
+    }
+   }
+  ]
+ },
+ "LD06": {
+  "q": "那台存东西的机器上装了哪几套服务",
+  "band": "longdoc",
+  "gold": [
+   "m009"
+  ],
+  "rows": [
+   {
+    "cid": "m009",
+    "title": "折腾 NAS 这两年",
+    "score": 0.242797,
+    "sim": 0.5326,
+    "trace": {
+     "vector": 2,
+     "like": 20
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.240932,
+    "sim": 0.5212,
+    "trace": {
+     "vector": 4,
+     "like": 3,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m132",
+    "title": "备用机",
+    "score": 0.217791,
+    "sim": 0.557,
+    "trace": {
+     "vector": 1,
+     "recent": 3
+    }
+   },
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.199508,
+    "sim": 0.5107,
+    "trace": {
+     "vector": 5,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m002",
+    "title": "台式机配置",
+    "score": 0.157269,
+    "sim": 0.5274,
+    "trace": {
+     "vector": 3
+    }
+   }
+  ]
+ },
+ "M01": {
+  "q": "我两台电脑的内存加起来是多少",
+  "band": "multi",
+  "gold": [
+   "m002",
+   "m003"
+  ],
+  "rows": [
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.346463,
+    "sim": 0.6754,
+    "trace": {
+     "vector": 1,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.301158,
+    "sim": 0.6522,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m002",
+    "title": "台式机配置",
+    "score": 0.194043,
+    "sim": 0.6098,
+    "trace": {
+     "vector": 3,
+     "like": 9
+    }
+   },
+   {
+    "cid": "m004",
+    "title": "旧手机配置",
+    "score": 0.179933,
+    "sim": 0.5905,
+    "trace": {
+     "vector": 4,
+     "like": 7
+    }
+   },
+   {
+    "cid": "m132",
+    "title": "备用机",
+    "score": 0.1732,
+    "sim": 0.5787,
+    "trace": {
+     "vector": 5,
+     "like": 5,
+     "recent": 3
+    }
+   }
+  ]
+ },
+ "M02": {
+  "q": "我自己那块屏比单位那块大几寸",
+  "band": "multi",
+  "gold": [
+   "m057",
+   "m115"
+  ],
+  "rows": [
+   {
+    "cid": "m057",
+    "title": "显示器",
+    "score": 0.217738,
+    "sim": 0.5548,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m115",
+    "title": "公司显示器",
+    "score": 0.182379,
+    "sim": 0.5388,
+    "trace": {
+     "vector": 2,
+     "recent": 19
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.179312,
+    "sim": 0.5088,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m126",
+    "title": "另一个客户的材料",
+    "score": 0.129053,
+    "sim": 0.4755,
+    "trace": {
+     "vector": 4,
+     "recent": 5
+    }
+   },
+   {
+    "cid": "m074",
+    "title": "装修预算那次的记录",
+    "score": 0.121949,
+    "sim": 0.4709,
+    "trace": {
+     "vector": 6
+    }
+   }
+  ]
+ },
+ "M03": {
+  "q": "被褥那套和身上穿的，哪个洗得勤",
+  "band": "multi",
+  "gold": [
+   "m061",
+   "m116"
+  ],
+  "rows": [
+   {
+    "cid": "m116",
+    "title": "床单被套",
+    "score": 0.216407,
+    "sim": 0.6366,
+    "trace": {
+     "vector": 1,
+     "recent": 20
+    }
+   },
+   {
+    "cid": "m061",
+    "title": "洗衣安排",
+    "score": 0.174938,
+    "sim": 0.5661,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m065",
+    "title": "睡眠环境",
+    "score": 0.137862,
+    "sim": 0.4595,
+    "trace": {
+     "vector": 3,
+     "important": 6
+    }
+   },
+   {
+    "cid": "m101",
+    "title": "爸妈家的物业",
+    "score": 0.123693,
+    "sim": 0.3377,
+    "trace": {
+     "vector": 21,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.118193,
+    "sim": 0.4438,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "M05": {
+  "q": "我和爱人谁的驾照考得早，差几年",
+  "band": "multi",
+  "gold": [
+   "m070",
+   "m102"
+  ],
+  "rows": [
+   {
+    "cid": "m102",
+    "title": "爱人的驾照",
+    "score": 0.528113,
+    "sim": 0.6756,
+    "trace": {
+     "vector": 1,
+     "alias_soft": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m070",
+    "title": "驾照",
+    "score": 0.279605,
+    "sim": 0.5481,
+    "trace": {
+     "vector": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m108",
+    "title": "爱人生日",
+    "score": 0.220561,
+    "sim": 0.519,
+    "trace": {
+     "vector": 3,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m068",
+    "title": "生日",
+    "score": 0.121644,
+    "sim": 0.4067,
+    "trace": {
+     "vector": 6,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m130",
+    "title": "公司体检",
+    "score": 0.111508,
+    "sim": 0.4203,
+    "trace": {
+     "vector": 4,
+     "recent": 9
+    }
+   }
+  ]
+ },
+ "M06": {
+  "q": "我和爸妈家交物业费，是不是同一天",
+  "band": "multi",
+  "gold": [
+   "m018",
+   "m101"
+  ],
+  "rows": [
+   {
+    "cid": "m101",
+    "title": "爸妈家的物业",
+    "score": 0.52098,
+    "sim": 0.664,
+    "trace": {
+     "vector": 1,
+     "fts": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m018",
+    "title": "物业费与水电",
+    "score": 0.413151,
+    "sim": 0.5472,
+    "trace": {
+     "vector": 2,
+     "fts": 1,
+     "like": 6
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.176173,
+    "sim": 0.4927,
+    "trace": {
+     "vector": 7,
+     "like": 4,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m039",
+    "title": "电费",
+    "score": 0.167834,
+    "sim": 0.5306,
+    "trace": {
+     "vector": 4,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m047",
+    "title": "缴费这件事列过清单",
+    "score": 0.167461,
+    "sim": 0.5467,
+    "trace": {
+     "vector": 3,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "M08": {
+  "q": "我手上这些机器，哪两台是用来剪片和出图的",
+  "band": "multi",
+  "gold": [
+   "m002",
+   "m112"
+  ],
+  "rows": [
+   {
+    "cid": "m002",
+    "title": "台式机配置",
+    "score": 0.265081,
+    "sim": 0.52,
+    "trace": {
+     "vector": 2,
+     "like": 7
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.255793,
+    "sim": 0.5558,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.197005,
+    "sim": 0.4774,
+    "trace": {
+     "vector": 7,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.177791,
+    "sim": 0.4554,
+    "trace": {
+     "vector": 13,
+     "like": 1,
+     "important": 1
+    }
+   },
+   {
+    "cid": "m057",
+    "title": "显示器",
+    "score": 0.1594,
+    "sim": 0.5022,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "P01": {
+  "q": "我那些文件在电脑里怎么分的类",
+  "band": "pref",
+  "gold": [
+   "m013"
+  ],
+  "rows": [
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.307872,
+    "sim": 0.5759,
+    "trace": {
+     "vector": 1,
+     "like": 2,
+     "important": 15
+    }
+   },
+   {
+    "cid": "m118",
+    "title": "照片分类",
+    "score": 0.226479,
+    "sim": 0.5223,
+    "trace": {
+     "vector": 4,
+     "like": 6,
+     "recent": 15
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.216122,
+    "sim": 0.4722,
+    "trace": {
+     "vector": 9,
+     "like": 1,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m028",
+    "title": "提交信息约定",
+    "score": 0.209257,
+    "sim": 0.5288,
+    "trace": {
+     "vector": 2,
+     "important": 18
+    }
+   },
+   {
+    "cid": "m032",
+    "title": "备份策略",
+    "score": 0.200526,
+    "sim": 0.5217,
+    "trace": {
+     "vector": 5,
+     "like": 8
+    }
+   }
+  ]
+ },
+ "P03": {
+  "q": "我平时怎么记自己的账",
+  "band": "pref",
+  "gold": [
+   "m015"
+  ],
+  "rows": [
+   {
+    "cid": "m015",
+    "title": "记账方式",
+    "score": 0.258547,
+    "sim": 0.5926,
+    "trace": {
+     "vector": 1,
+     "important": 10
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.238468,
+    "sim": 0.5007,
+    "trace": {
+     "vector": 5,
+     "like": 2,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m041",
+    "title": "记账表位置",
+    "score": 0.180106,
+    "sim": 0.5667,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m047",
+    "title": "缴费这件事列过清单",
+    "score": 0.175201,
+    "sim": 0.5194,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m110",
+    "title": "工时表",
+    "score": 0.155045,
+    "sim": 0.5138,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "P05": {
+  "q": "我的衣服一般多久洗一次",
+  "band": "pref",
+  "gold": [
+   "m061"
+  ],
+  "rows": [
+   {
+    "cid": "m061",
+    "title": "洗衣安排",
+    "score": 0.371109,
+    "sim": 0.7227,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m116",
+    "title": "床单被套",
+    "score": 0.296282,
+    "sim": 0.6548,
+    "trace": {
+     "vector": 2,
+     "like": 4,
+     "recent": 20
+    }
+   },
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.157039,
+    "sim": 0.4683,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m019",
+    "title": "回父母家的频率",
+    "score": 0.13493,
+    "sim": 0.4231,
+    "trace": {
+     "vector": 11,
+     "like": 3,
+     "important": 17
+    }
+   },
+   {
+    "cid": "m035",
+    "title": "常备药位置",
+    "score": 0.116725,
+    "sim": 0.4517,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "P08": {
+  "q": "我们这边改完代码留说明，有什么讲究",
+  "band": "pref",
+  "gold": [
+   "m028"
+  ],
+  "rows": [
+   {
+    "cid": "m123",
+    "title": "公司代码备份",
+    "score": 0.2756,
+    "sim": 0.5244,
+    "trace": {
+     "vector": 2,
+     "like": 1,
+     "recent": 12
+    }
+   },
+   {
+    "cid": "m109",
+    "title": "客户那边的报销",
+    "score": 0.243279,
+    "sim": 0.4014,
+    "trace": {
+     "vector": 19,
+     "fts": 1,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m127",
+    "title": "上一个团队的提交",
+    "score": 0.21814,
+    "sim": 0.5312,
+    "trace": {
+     "vector": 1,
+     "recent": 6
+    }
+   },
+   {
+    "cid": "m079",
+    "title": "常用软件",
+    "score": 0.168854,
+    "sim": 0.4695,
+    "trace": {
+     "vector": 6,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.157926,
+    "sim": 0.4127,
+    "trace": {
+     "vector": 13,
+     "like": 2,
+     "important": 1
+    }
+   }
+  ]
+ },
+ "S01": {
+  "q": "我家现在的路由器是什么型号",
+  "band": "scope",
+  "gold": [
+   "m005"
+  ],
+  "rows": [
+   {
+    "cid": "m005",
+    "title": "路由器型号",
+    "score": 0.612396,
+    "sim": 0.5998,
+    "trace": {
+     "vector": 2,
+     "alias_soft": 1,
+     "fts": 4,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.500617,
+    "sim": 0.6205,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 4,
+     "recent": 18
+    }
+   },
+   {
+    "cid": "m029",
+    "title": "路由器中间那代",
+    "score": 0.406787,
+    "sim": 0.5831,
+    "trace": {
+     "vector": 3,
+     "fts": 3,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m006",
+    "title": "旧路由器退役",
+    "score": 0.388794,
+    "sim": 0.5668,
+    "trace": {
+     "vector": 4,
+     "fts": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.189009,
+    "sim": 0.5377,
+    "trace": {
+     "vector": 5,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "S02": {
+  "q": "我家的扫地机现在几点开始扫",
+  "band": "scope",
+  "gold": [
+   "m049"
+  ],
+  "rows": [
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.530448,
+    "sim": 0.7269,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m008",
+    "title": "扫地机原计划",
+    "score": 0.433499,
+    "sim": 0.6945,
+    "trace": {
+     "vector": 2,
+     "fts": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m049",
+    "title": "扫地机新时间",
+    "score": 0.398164,
+    "sim": 0.6876,
+    "trace": {
+     "vector": 3,
+     "fts": 3,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m121",
+    "title": "爸妈家空调",
+    "score": 0.132392,
+    "sim": 0.4311,
+    "trace": {
+     "vector": 8,
+     "recent": 10,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m009",
+    "title": "折腾 NAS 这两年",
+    "score": 0.12399,
+    "sim": 0.4262,
+    "trace": {
+     "vector": 10,
+     "like": 8
+    }
+   }
+  ]
+ },
+ "S03": {
+  "q": "我自己打羽毛球现在是周几",
+  "band": "superseded",
+  "gold": [
+   "m050"
+  ],
+  "rows": [
+   {
+    "cid": "m050",
+    "title": "羽毛球改期",
+    "score": 0.511403,
+    "sim": 0.6485,
+    "trace": {
+     "vector": 1,
+     "fts": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m017",
+    "title": "羽毛球场地",
+    "score": 0.477657,
+    "sim": 0.634,
+    "trace": {
+     "vector": 2,
+     "fts": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m129",
+    "title": "同事约的球",
+    "score": 0.142659,
+    "sim": 0.5167,
+    "trace": {
+     "vector": 3,
+     "recent": 8,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m075",
+    "title": "健身这半年",
+    "score": 0.14064,
+    "sim": 0.4963,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m051",
+    "title": "体检改期",
+    "score": 0.137377,
+    "sim": 0.4426,
+    "trace": {
+     "vector": 7,
+     "important": 11,
+     "graph": 1
+    }
+   }
+  ]
+ },
+ "S04": {
+  "q": "我自己的体检约在什么时候",
+  "band": "scope",
+  "gold": [
+   "m051"
+  ],
+  "rows": [
+   {
+    "cid": "m130",
+    "title": "公司体检",
+    "score": 0.352202,
+    "sim": 0.5555,
+    "trace": {
+     "vector": 1,
+     "like": 4,
+     "recent": 9
+    }
+   },
+   {
+    "cid": "m051",
+    "title": "体检改期",
+    "score": 0.333562,
+    "sim": 0.5516,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "important": 11
+    }
+   },
+   {
+    "cid": "m020",
+    "title": "体检注意事项",
+    "score": 0.225098,
+    "sim": 0.4544,
+    "trace": {
+     "vector": 3,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m075",
+    "title": "健身这半年",
+    "score": 0.150914,
+    "sim": 0.4028,
+    "trace": {
+     "vector": 6,
+     "like": 9
+    }
+   },
+   {
+    "cid": "m129",
+    "title": "同事约的球",
+    "score": 0.125302,
+    "sim": 0.4483,
+    "trace": {
+     "vector": 4,
+     "recent": 8
+    }
+   }
+  ]
+ },
+ "S05": {
+  "q": "青禾这个项目什么时候上线",
+  "band": "superseded",
+  "gold": [
+   "m052"
+  ],
+  "rows": [
+   {
+    "cid": "m052",
+    "title": "青禾上线推迟",
+    "score": 0.383611,
+    "sim": 0.6745,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m024",
+    "title": "青禾项目概况",
+    "score": 0.375582,
+    "sim": 0.661,
+    "trace": {
+     "vector": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m030",
+    "title": "青禾上线第一次往后挪",
+    "score": 0.276035,
+    "sim": 0.5959,
+    "trace": {
+     "vector": 3,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m131",
+    "title": "另一个项目",
+    "score": 0.222835,
+    "sim": 0.5428,
+    "trace": {
+     "vector": 6,
+     "like": 3,
+     "recent": 2
+    }
+   },
+   {
+    "cid": "m026",
+    "title": "客户的材料偏好",
+    "score": 0.170944,
+    "sim": 0.5534,
+    "trace": {
+     "vector": 5,
+     "like": 7,
+     "important": 3
+    }
+   }
+  ]
+ },
+ "S06": {
+  "q": "我现在用的手机内存多大",
+  "band": "superseded",
+  "gold": [
+   "m053"
+  ],
+  "rows": [
+   {
+    "cid": "m004",
+    "title": "旧手机配置",
+    "score": 0.383542,
+    "sim": 0.6572,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m053",
+    "title": "新手机",
+    "score": 0.336264,
+    "sim": 0.5672,
+    "trace": {
+     "vector": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m132",
+    "title": "备用机",
+    "score": 0.240928,
+    "sim": 0.5558,
+    "trace": {
+     "vector": 3,
+     "like": 6,
+     "recent": 3
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.200954,
+    "sim": 0.5153,
+    "trace": {
+     "vector": 4,
+     "like": 9
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.189496,
+    "sim": 0.4969,
+    "trace": {
+     "vector": 7,
+     "like": 3,
+     "important": 1
+    }
+   }
+  ]
+ },
+ "S07": {
+  "q": "我的仓库盘现在多大",
+  "band": "superseded",
+  "gold": [
+   "m055"
+  ],
+  "rows": [
+   {
+    "cid": "m031",
+    "title": "旧仓库盘",
+    "score": 0.372395,
+    "sim": 0.5661,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m055",
+    "title": "新仓库盘",
+    "score": 0.334766,
+    "sim": 0.5237,
+    "trace": {
+     "vector": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m054",
+    "title": "云盘改自建",
+    "score": 0.147813,
+    "sim": 0.4934,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m041",
+    "title": "记账表位置",
+    "score": 0.128176,
+    "sim": 0.4753,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.119829,
+    "sim": 0.4506,
+    "trace": {
+     "vector": 6
+    }
+   }
+  ]
+ },
+ "S08": {
+  "q": "我自己的云盘用的哪个",
+  "band": "superseded",
+  "gold": [
+   "m054"
+  ],
+  "rows": [
+   {
+    "cid": "m054",
+    "title": "云盘改自建",
+    "score": 0.419883,
+    "sim": 0.5723,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m134",
+    "title": "公司的云盘",
+    "score": 0.306024,
+    "sim": 0.5173,
+    "trace": {
+     "vector": 2,
+     "like": 3,
+     "recent": 1
+    }
+   },
+   {
+    "cid": "m041",
+    "title": "记账表位置",
+    "score": 0.243447,
+    "sim": 0.5158,
+    "trace": {
+     "vector": 3,
+     "like": 9
+    }
+   },
+   {
+    "cid": "m034",
+    "title": "旧云盘用法",
+    "score": 0.217331,
+    "sim": 0.4648,
+    "trace": {
+     "vector": 7,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m032",
+    "title": "备份策略",
+    "score": 0.179363,
+    "sim": 0.4692,
+    "trace": {
+     "vector": 6,
+     "like": 10
+    }
+   }
+  ]
+ },
+ "S09": {
+  "q": "我家无线网那台东西，中间那一台是什么型号",
+  "band": "superseded",
+  "gold": [
+   "m029"
+  ],
+  "rows": [
+   {
+    "cid": "m029",
+    "title": "路由器中间那代",
+    "score": 0.326087,
+    "sim": 0.5488,
+    "trace": {
+     "vector": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.223581,
+    "sim": 0.5833,
+    "trace": {
+     "vector": 1,
+     "recent": 18
+    }
+   },
+   {
+    "cid": "m059",
+    "title": "网线",
+    "score": 0.154183,
+    "sim": 0.5441,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.13959,
+    "sim": 0.4448,
+    "trace": {
+     "vector": 18,
+     "like": 2,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.138525,
+    "sim": 0.5064,
+    "trace": {
+     "vector": 5
+    }
+   }
+  ]
+ },
+ "S10": {
+  "q": "青禾一期现在定在什么时候上线，中间改过几次",
+  "band": "superseded",
+  "gold": [
+   "m052"
+  ],
+  "rows": [
+   {
+    "cid": "m052",
+    "title": "青禾上线推迟",
+    "score": 0.554719,
+    "sim": 0.7302,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m030",
+    "title": "青禾上线第一次往后挪",
+    "score": 0.451661,
+    "sim": 0.675,
+    "trace": {
+     "vector": 2,
+     "fts": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m024",
+    "title": "青禾项目概况",
+    "score": 0.287311,
+    "sim": 0.6559,
+    "trace": {
+     "vector": 3,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m026",
+    "title": "客户的材料偏好",
+    "score": 0.173082,
+    "sim": 0.6007,
+    "trace": {
+     "vector": 4,
+     "like": 8,
+     "important": 3
+    }
+   },
+   {
+    "cid": "m131",
+    "title": "另一个项目",
+    "score": 0.155064,
+    "sim": 0.5638,
+    "trace": {
+     "vector": 6,
+     "like": 10,
+     "recent": 2,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "T01": {
+  "q": "今年国庆那趟出门，晚上住的什么地方",
+  "band": "time",
+  "gold": [
+   "m022"
+  ],
+  "rows": [
+   {
+    "cid": "m104",
+    "title": "威海那趟",
+    "score": 0.358709,
+    "sim": 0.5449,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m022",
+    "title": "青岛那趟",
+    "score": 0.245257,
+    "sim": 0.5102,
+    "trace": {
+     "vector": 2,
+     "like": 16
+    }
+   },
+   {
+    "cid": "m069",
+    "title": "车",
+    "score": 0.158512,
+    "sim": 0.4225,
+    "trace": {
+     "vector": 6,
+     "like": 11
+    }
+   },
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.145557,
+    "sim": 0.4627,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m056",
+    "title": "周会改期",
+    "score": 0.12577,
+    "sim": 0.4425,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "T02": {
+  "q": "从搬家到换路由器，中间大概隔了几个月",
+  "band": "time",
+  "gold": [
+   "m005"
+  ],
+  "rows": [
+   {
+    "cid": "m029",
+    "title": "路由器中间那代",
+    "score": 0.503085,
+    "sim": 0.7003,
+    "trace": {
+     "vector": 1,
+     "fts": 3,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m005",
+    "title": "路由器型号",
+    "score": 0.393692,
+    "sim": 0.6744,
+    "trace": {
+     "vector": 2,
+     "fts": 4,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.374729,
+    "sim": 0.603,
+    "trace": {
+     "vector": 4,
+     "fts": 1,
+     "like": 5,
+     "recent": 18
+    }
+   },
+   {
+    "cid": "m006",
+    "title": "旧路由器退役",
+    "score": 0.334688,
+    "sim": 0.6236,
+    "trace": {
+     "vector": 3,
+     "fts": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m067",
+    "title": "搬家",
+    "score": 0.170159,
+    "sim": 0.5426,
+    "trace": {
+     "vector": 5,
+     "like": 11
+    }
+   }
+  ]
+ },
+ "T03": {
+  "q": "体检和搬家，哪件事在前头",
+  "band": "time",
+  "gold": [
+   "m067"
+  ],
+  "rows": [
+   {
+    "cid": "m130",
+    "title": "公司体检",
+    "score": 0.344598,
+    "sim": 0.4704,
+    "trace": {
+     "vector": 1,
+     "like": 3,
+     "recent": 9
+    }
+   },
+   {
+    "cid": "m051",
+    "title": "体检改期",
+    "score": 0.282366,
+    "sim": 0.4667,
+    "trace": {
+     "vector": 2,
+     "like": 1,
+     "important": 11
+    }
+   },
+   {
+    "cid": "m020",
+    "title": "体检注意事项",
+    "score": 0.220005,
+    "sim": 0.4272,
+    "trace": {
+     "vector": 6,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.186675,
+    "sim": 0.461,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m067",
+    "title": "搬家",
+    "score": 0.159235,
+    "sim": 0.42,
+    "trace": {
+     "vector": 7,
+     "like": 4
+    }
+   }
+  ]
+ },
+ "T04": {
+  "q": "我表妹那场和我同学那场，中间隔了多久",
+  "band": "time",
+  "gold": [
+   "m105"
+  ],
+  "rows": [
+   {
+    "cid": "m105",
+    "title": "表妹结婚",
+    "score": 0.275877,
+    "sim": 0.5447,
+    "trace": {
+     "vector": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m129",
+    "title": "同事约的球",
+    "score": 0.216355,
+    "sim": 0.5559,
+    "trace": {
+     "vector": 1,
+     "recent": 8
+    }
+   },
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.216017,
+    "sim": 0.4893,
+    "trace": {
+     "vector": 3,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m023",
+    "title": "同学婚礼",
+    "score": 0.205352,
+    "sim": 0.4702,
+    "trace": {
+     "vector": 4,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m044",
+    "title": "关于回父母家",
+    "score": 0.133833,
+    "sim": 0.47,
+    "trace": {
+     "vector": 5
+    }
+   }
+  ]
+ },
+ "T05": {
+  "q": "我烧得最厉害那回是哪个月",
+  "band": "time",
+  "gold": [
+   "m083"
+  ],
+  "rows": [
+   {
+    "cid": "m083",
+    "title": "上次发烧",
+    "score": 0.217686,
+    "sim": 0.5743,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m035",
+    "title": "常备药位置",
+    "score": 0.160311,
+    "sim": 0.4537,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m042",
+    "title": "空调这事讨论过好几轮",
+    "score": 0.137982,
+    "sim": 0.4047,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m107",
+    "title": "罗勒",
+    "score": 0.132695,
+    "sim": 0.4116,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m022",
+    "title": "青岛那趟",
+    "score": 0.111268,
+    "sim": 0.393,
+    "trace": {
+     "vector": 6
+    }
+   }
+  ]
+ },
+ "T06": {
+  "q": "上个月来住的那个同学，比上上周来的同事多待了多久",
+  "band": "time",
+  "gold": [
+   "m066"
+  ],
+  "rows": [
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.529561,
+    "sim": 0.626,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m015",
+    "title": "记账方式",
+    "score": 0.261052,
+    "sim": 0.4513,
+    "trace": {
+     "vector": 26,
+     "fts": 2,
+     "like": 2,
+     "important": 10
+    }
+   },
+   {
+    "cid": "m106",
+    "title": "同事路过",
+    "score": 0.251496,
+    "sim": 0.59,
+    "trace": {
+     "vector": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m023",
+    "title": "同学婚礼",
+    "score": 0.207003,
+    "sim": 0.5455,
+    "trace": {
+     "vector": 3,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m129",
+    "title": "同事约的球",
+    "score": 0.167973,
+    "sim": 0.5324,
+    "trace": {
+     "vector": 5,
+     "like": 5,
+     "recent": 8
+    }
+   }
+  ]
+ },
+ "T07": {
+  "q": "换手机和换路由器，哪个在后头",
+  "band": "time",
+  "gold": [
+   "m053",
+   "m006"
+  ],
+  "rows": [
+   {
+    "cid": "m006",
+    "title": "旧路由器退役",
+    "score": 0.48909,
+    "sim": 0.6055,
+    "trace": {
+     "vector": 1,
+     "fts": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m005",
+    "title": "路由器型号",
+    "score": 0.40854,
+    "sim": 0.5983,
+    "trace": {
+     "vector": 2,
+     "fts": 4,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m029",
+    "title": "路由器中间那代",
+    "score": 0.408385,
+    "sim": 0.5796,
+    "trace": {
+     "vector": 3,
+     "fts": 3,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.385417,
+    "sim": 0.5411,
+    "trace": {
+     "vector": 4,
+     "fts": 1,
+     "like": 6,
+     "recent": 18
+    }
+   },
+   {
+    "cid": "m053",
+    "title": "新手机",
+    "score": 0.249352,
+    "sim": 0.5071,
+    "trace": {
+     "vector": 5,
+     "like": 1
+    }
+   }
+  ]
+ },
+ "T08": {
+  "q": "青岛和威海这两趟，哪趟是今年的事",
+  "band": "time",
+  "gold": [
+   "m022"
+  ],
+  "rows": [
+   {
+    "cid": "m022",
+    "title": "青岛那趟",
+    "score": 0.36607,
+    "sim": 0.618,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m104",
+    "title": "威海那趟",
+    "score": 0.299078,
+    "sim": 0.5598,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m030",
+    "title": "青禾上线第一次往后挪",
+    "score": 0.136564,
+    "sim": 0.4126,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m131",
+    "title": "另一个项目",
+    "score": 0.131454,
+    "sim": 0.4174,
+    "trace": {
+     "vector": 3,
+     "recent": 2
+    }
+   },
+   {
+    "cid": "m027",
+    "title": "报销流程",
+    "score": 0.104301,
+    "sim": 0.4109,
+    "trace": {
+     "vector": 5
+    }
+   }
+  ]
+ },
+ "T09": {
+  "q": "我发烧那回和同学办酒，哪个在前头",
+  "band": "time",
+  "gold": [
+   "m083",
+   "m023"
+  ],
+  "rows": [
+   {
+    "cid": "m023",
+    "title": "同学婚礼",
+    "score": 0.351956,
+    "sim": 0.522,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m083",
+    "title": "上次发烧",
+    "score": 0.275715,
+    "sim": 0.5102,
+    "trace": {
+     "vector": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m066",
+    "title": "上月来客",
+    "score": 0.17019,
+    "sim": 0.431,
+    "trace": {
+     "vector": 6,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m035",
+    "title": "常备药位置",
+    "score": 0.145695,
+    "sim": 0.45,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m104",
+    "title": "威海那趟",
+    "score": 0.127814,
+    "sim": 0.4415,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "T10": {
+  "q": "装修和威海那趟，哪件事更早",
+  "band": "time",
+  "gold": [
+   "m104",
+   "m074"
+  ],
+  "rows": [
+   {
+    "cid": "m104",
+    "title": "威海那趟",
+    "score": 0.559877,
+    "sim": 0.5955,
+    "trace": {
+     "vector": 1,
+     "alias": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m074",
+    "title": "装修预算那次的记录",
+    "score": 0.288402,
+    "sim": 0.5002,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m022",
+    "title": "青岛那趟",
+    "score": 0.242907,
+    "sim": 0.4865,
+    "trace": {
+     "vector": 3,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m048",
+    "title": "汇报材料改了很多版",
+    "score": 0.162627,
+    "sim": 0.4587,
+    "trace": {
+     "vector": 5,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m056",
+    "title": "周会改期",
+    "score": 0.151421,
+    "sim": 0.4725,
+    "trace": {
+     "vector": 4,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "M09": {
+  "q": "我手上现在这几块盘，容量加起来一共多少 T",
+  "band": "multi",
+  "gold": [
+   "m001",
+   "m055",
+   "m133"
+  ],
+  "rows": [
+   {
+    "cid": "m054",
+    "title": "云盘改自建",
+    "score": 0.310459,
+    "sim": 0.614,
+    "trace": {
+     "vector": 1,
+     "like": 8
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.213155,
+    "sim": 0.592,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m009",
+    "title": "折腾 NAS 这两年",
+    "score": 0.151846,
+    "sim": 0.5342,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m031",
+    "title": "旧仓库盘",
+    "score": 0.15109,
+    "sim": 0.5548,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m032",
+    "title": "备份策略",
+    "score": 0.136046,
+    "sim": 0.5285,
+    "trace": {
+     "vector": 5
+    }
+   }
+  ]
+ },
+ "M10": {
+  "q": "家里的咖啡和办公室里那台机器，各自是怎么个喝法",
+  "band": "multi",
+  "gold": [
+   "m011",
+   "m122"
+  ],
+  "rows": [
+   {
+    "cid": "m122",
+    "title": "办公室咖啡",
+    "score": 0.682328,
+    "sim": 0.6792,
+    "trace": {
+     "vector": 1,
+     "alias_soft": 1,
+     "fts": 1,
+     "like": 1,
+     "recent": 11
+    }
+   },
+   {
+    "cid": "m043",
+    "title": "咖啡习惯是怎么养成的",
+    "score": 0.307597,
+    "sim": 0.6531,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "important": 12
+    }
+   },
+   {
+    "cid": "m111",
+    "title": "办公室键盘",
+    "score": 0.250886,
+    "sim": 0.4548,
+    "trace": {
+     "vector": 7,
+     "fts": 2,
+     "like": 5
+    }
+   },
+   {
+    "cid": "m010",
+    "title": "给设备加内存踩过的坑",
+    "score": 0.216603,
+    "sim": 0.4129,
+    "trace": {
+     "vector": 22,
+     "fts": 6,
+     "like": 6,
+     "important": 1,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.212928,
+    "sim": 0.5521,
+    "trace": {
+     "vector": 3,
+     "like": 12
+    }
+   }
+  ]
+ },
+ "M11": {
+  "q": "青禾一期上线前后挪过几次，最后定在什么时候",
+  "band": "multi",
+  "gold": [
+   "m030",
+   "m052"
+  ],
+  "rows": [
+   {
+    "cid": "m030",
+    "title": "青禾上线第一次往后挪",
+    "score": 0.497584,
+    "sim": 0.7698,
+    "trace": {
+     "vector": 1,
+     "fts": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m052",
+    "title": "青禾上线推迟",
+    "score": 0.488272,
+    "sim": 0.6672,
+    "trace": {
+     "vector": 2,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m024",
+    "title": "青禾项目概况",
+    "score": 0.266261,
+    "sim": 0.5802,
+    "trace": {
+     "vector": 3,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m026",
+    "title": "客户的材料偏好",
+    "score": 0.159712,
+    "sim": 0.5397,
+    "trace": {
+     "vector": 4,
+     "like": 9,
+     "important": 3
+    }
+   },
+   {
+    "cid": "m131",
+    "title": "另一个项目",
+    "score": 0.14035,
+    "sim": 0.5355,
+    "trace": {
+     "vector": 5,
+     "like": 12,
+     "recent": 2,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "M12": {
+  "q": "扫地机现在几点扫，原来定的是几点",
+  "band": "multi",
+  "gold": [
+   "m008",
+   "m049"
+  ],
+  "rows": [
+   {
+    "cid": "m008",
+    "title": "扫地机原计划",
+    "score": 0.543268,
+    "sim": 0.7218,
+    "trace": {
+     "vector": 1,
+     "fts": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.48345,
+    "sim": 0.7145,
+    "trace": {
+     "vector": 2,
+     "fts": 1,
+     "like": 2,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m049",
+    "title": "扫地机新时间",
+    "score": 0.396721,
+    "sim": 0.7017,
+    "trace": {
+     "vector": 3,
+     "fts": 3,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m025",
+    "title": "项目周会",
+    "score": 0.129143,
+    "sim": 0.4526,
+    "trace": {
+     "vector": 15,
+     "like": 9,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m056",
+    "title": "周会改期",
+    "score": 0.127566,
+    "sim": 0.4684,
+    "trace": {
+     "vector": 7,
+     "graph": 1
+    }
+   }
+  ]
+ },
+ "T11": {
+  "q": "旧单反和驾照，哪样是先办的，差几年",
+  "band": "time",
+  "gold": [
+   "m124",
+   "m070"
+  ],
+  "rows": [
+   {
+    "cid": "m124",
+    "title": "旧单反",
+    "score": 0.532754,
+    "sim": 0.6097,
+    "trace": {
+     "vector": 1,
+     "alias": 1,
+     "like": 1,
+     "recent": 13
+    }
+   },
+   {
+    "cid": "m113",
+    "title": "公司会议室的旧笔记本",
+    "score": 0.163732,
+    "sim": 0.5222,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m102",
+    "title": "爱人的驾照",
+    "score": 0.162693,
+    "sim": 0.5053,
+    "trace": {
+     "vector": 8,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m070",
+    "title": "驾照",
+    "score": 0.161544,
+    "sim": 0.5075,
+    "trace": {
+     "vector": 7,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m004",
+    "title": "旧手机配置",
+    "score": 0.15238,
+    "sim": 0.5192,
+    "trace": {
+     "vector": 3,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "T12": {
+  "q": "装修做预算那次和表妹结婚，中间隔了多久",
+  "band": "time",
+  "gold": [
+   "m074",
+   "m105"
+  ],
+  "rows": [
+   {
+    "cid": "m074",
+    "title": "装修预算那次的记录",
+    "score": 0.542468,
+    "sim": 0.575,
+    "trace": {
+     "vector": 1,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m105",
+    "title": "表妹结婚",
+    "score": 0.411968,
+    "sim": 0.5625,
+    "trace": {
+     "vector": 2,
+     "alias": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m029",
+    "title": "路由器中间那代",
+    "score": 0.176332,
+    "sim": 0.4593,
+    "trace": {
+     "vector": 6,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m048",
+    "title": "汇报材料改了很多版",
+    "score": 0.156878,
+    "sim": 0.4459,
+    "trace": {
+     "vector": 9,
+     "graph": 1
+    }
+   },
+   {
+    "cid": "m023",
+    "title": "同学婚礼",
+    "score": 0.149999,
+    "sim": 0.4672,
+    "trace": {
+     "vector": 4,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "T13": {
+  "q": "体检改期和青禾上线推迟，哪件事是先定下来的",
+  "band": "time",
+  "gold": [
+   "m051",
+   "m052"
+  ],
+  "rows": [
+   {
+    "cid": "m052",
+    "title": "青禾上线推迟",
+    "score": 0.666269,
+    "sim": 0.6546,
+    "trace": {
+     "vector": 1,
+     "alias": 2,
+     "fts": 2,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m051",
+    "title": "体检改期",
+    "score": 0.539705,
+    "sim": 0.639,
+    "trace": {
+     "vector": 2,
+     "alias": 1,
+     "fts": 1,
+     "like": 3,
+     "important": 11
+    }
+   },
+   {
+    "cid": "m030",
+    "title": "青禾上线第一次往后挪",
+    "score": 0.379467,
+    "sim": 0.6149,
+    "trace": {
+     "vector": 3,
+     "fts": 3,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m024",
+    "title": "青禾项目概况",
+    "score": 0.251471,
+    "sim": 0.5848,
+    "trace": {
+     "vector": 4,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m026",
+    "title": "客户的材料偏好",
+    "score": 0.191207,
+    "sim": 0.514,
+    "trace": {
+     "vector": 9,
+     "like": 8,
+     "important": 3,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "T14": {
+  "q": "我的生日和爱人的生日，差几天，各按什么历过",
+  "band": "time",
+  "gold": [
+   "m068",
+   "m108"
+  ],
+  "rows": [
+   {
+    "cid": "m108",
+    "title": "爱人生日",
+    "score": 0.405008,
+    "sim": 0.7725,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m068",
+    "title": "生日",
+    "score": 0.310071,
+    "sim": 0.6627,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m102",
+    "title": "爱人的驾照",
+    "score": 0.149863,
+    "sim": 0.4403,
+    "trace": {
+     "vector": 7,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m118",
+    "title": "照片分类",
+    "score": 0.125379,
+    "sim": 0.4715,
+    "trace": {
+     "vector": 3,
+     "recent": 15
+    }
+   },
+   {
+    "cid": "m120",
+    "title": "周末熬夜",
+    "score": 0.108983,
+    "sim": 0.4492,
+    "trace": {
+     "vector": 4,
+     "recent": 17
+    }
+   }
+  ]
+ },
+ "S16": {
+  "q": "我不在家的时候，能用手机直接把东西打出来吗",
+  "band": "scope",
+  "gold": [
+   "m007"
+  ],
+  "rows": [
+   {
+    "cid": "m032",
+    "title": "备份策略",
+    "score": 0.254291,
+    "sim": 0.4846,
+    "trace": {
+     "vector": 1
+    }
+   },
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.23023,
+    "sim": 0.4607,
+    "trace": {
+     "vector": 4,
+     "like": 3,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m007",
+    "title": "打印机",
+    "score": 0.21655,
+    "sim": 0.4815,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m060",
+    "title": "智能音箱",
+    "score": 0.15697,
+    "sim": 0.4692,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m053",
+    "title": "新手机",
+    "score": 0.150189,
+    "sim": 0.454,
+    "trace": {
+     "vector": 8,
+     "like": 5
+    }
+   }
+  ]
+ },
+ "S17": {
+  "q": "两边各有一台扫地机，扫的时间是一样的吗",
+  "band": "scope",
+  "gold": [
+   "m049",
+   "m128"
+  ],
+  "rows": [
+   {
+    "cid": "m008",
+    "title": "扫地机原计划",
+    "score": 0.470683,
+    "sim": 0.6978,
+    "trace": {
+     "vector": 1,
+     "fts": 2,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.465732,
+    "sim": 0.6804,
+    "trace": {
+     "vector": 2,
+     "fts": 1,
+     "like": 2,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m049",
+    "title": "扫地机新时间",
+    "score": 0.418112,
+    "sim": 0.6609,
+    "trace": {
+     "vector": 3,
+     "fts": 3,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m060",
+    "title": "智能音箱",
+    "score": 0.135511,
+    "sim": 0.4824,
+    "trace": {
+     "vector": 6,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   },
+   {
+    "cid": "m013",
+    "title": "文件整理习惯",
+    "score": 0.119653,
+    "sim": 0.5312,
+    "trace": {
+     "vector": 4,
+     "important": 15
+    }
+   }
+  ]
+ },
+ "C06": {
+  "q": "我手上能存素材的盘，一共几块",
+  "band": "count",
+  "gold": [
+   "m001",
+   "m133",
+   "m055"
+  ],
+  "rows": [
+   {
+    "cid": "m031",
+    "title": "旧仓库盘",
+    "score": 0.352083,
+    "sim": 0.6008,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m133",
+    "title": "移动硬盘",
+    "score": 0.290705,
+    "sim": 0.5626,
+    "trace": {
+     "vector": 3,
+     "like": 1,
+     "recent": 4
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.211099,
+    "sim": 0.5695,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m032",
+    "title": "备份策略",
+    "score": 0.157543,
+    "sim": 0.5414,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m024",
+    "title": "青禾项目概况",
+    "score": 0.138712,
+    "sim": 0.4656,
+    "trace": {
+     "vector": 16,
+     "like": 3
+    }
+   }
+  ]
+ },
+ "C13": {
+  "q": "我每月固定要交的钱，一共几笔",
+  "band": "count",
+  "gold": [
+   "m047"
+  ],
+  "rows": [
+   {
+    "cid": "m015",
+    "title": "记账方式",
+    "score": 0.355317,
+    "sim": 0.6291,
+    "trace": {
+     "vector": 1,
+     "like": 2,
+     "important": 10
+    }
+   },
+   {
+    "cid": "m027",
+    "title": "报销流程",
+    "score": 0.180475,
+    "sim": 0.5378,
+    "trace": {
+     "vector": 6,
+     "like": 7
+    }
+   },
+   {
+    "cid": "m047",
+    "title": "缴费这件事列过清单",
+    "score": 0.178101,
+    "sim": 0.5707,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m039",
+    "title": "电费",
+    "score": 0.175269,
+    "sim": 0.5798,
+    "trace": {
+     "vector": 2
+    }
+   },
+   {
+    "cid": "m101",
+    "title": "爸妈家的物业",
+    "score": 0.168589,
+    "sim": 0.5396,
+    "trace": {
+     "vector": 5,
+     "like": 6
+    }
+   }
+  ]
+ },
+ "EX12": {
+  "q": "青禾要是还按 10 月底上线，这个说法现在还能用吗",
+  "band": "expire",
+  "gold": [
+   "m052"
+  ],
+  "rows": [
+   {
+    "cid": "m024",
+    "title": "青禾项目概况",
+    "score": 0.512453,
+    "sim": 0.6521,
+    "trace": {
+     "vector": 2,
+     "fts": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m052",
+    "title": "青禾上线推迟",
+    "score": 0.372328,
+    "sim": 0.7257,
+    "trace": {
+     "vector": 1,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m030",
+    "title": "青禾上线第一次往后挪",
+    "score": 0.262294,
+    "sim": 0.6259,
+    "trace": {
+     "vector": 3,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m026",
+    "title": "客户的材料偏好",
+    "score": 0.19424,
+    "sim": 0.6253,
+    "trace": {
+     "vector": 4,
+     "like": 4,
+     "important": 3
+    }
+   },
+   {
+    "cid": "m131",
+    "title": "另一个项目",
+    "score": 0.165774,
+    "sim": 0.5699,
+    "trace": {
+     "vector": 5,
+     "like": 5,
+     "recent": 2
+    }
+   }
+  ]
+ },
+ "EX14": {
+  "q": "我早年记在本子上的那些密码，现在还能照着登吗",
+  "band": "expire",
+  "gold": [
+   "m033"
+  ],
+  "rows": [
+   {
+    "cid": "m045",
+    "title": "账号安全这块想过很多",
+    "score": 0.392348,
+    "sim": 0.6151,
+    "trace": {
+     "vector": 1,
+     "like": 1,
+     "important": 13
+    }
+   },
+   {
+    "cid": "m033",
+    "title": "密码管理",
+    "score": 0.311133,
+    "sim": 0.5489,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "exp": 1
+    }
+   },
+   {
+    "cid": "m032",
+    "title": "备份策略",
+    "score": 0.155357,
+    "sim": 0.5453,
+    "trace": {
+     "vector": 4
+    }
+   },
+   {
+    "cid": "m076",
+    "title": "公司门禁",
+    "score": 0.148854,
+    "sim": 0.546,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m009",
+    "title": "折腾 NAS 这两年",
+    "score": 0.123437,
+    "sim": 0.4895,
+    "trace": {
+     "vector": 10,
+     "graph": 1,
+     "graph_capped": 1
+    }
+   }
+  ]
+ },
+ "EX15": {
+  "q": "我原来设的每天十点扫地，现在还作数吗",
+  "band": "expire",
+  "gold": [
+   "m049"
+  ],
+  "rows": [
+   {
+    "cid": "m008",
+    "title": "扫地机原计划",
+    "score": 0.405838,
+    "sim": 0.6869,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m128",
+    "title": "爸妈家的扫地机",
+    "score": 0.335686,
+    "sim": 0.6747,
+    "trace": {
+     "vector": 2,
+     "like": 2,
+     "recent": 7
+    }
+   },
+   {
+    "cid": "m049",
+    "title": "扫地机新时间",
+    "score": 0.225245,
+    "sim": 0.5988,
+    "trace": {
+     "vector": 3,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m025",
+    "title": "项目周会",
+    "score": 0.157788,
+    "sim": 0.4694,
+    "trace": {
+     "vector": 6,
+     "like": 4
+    }
+   },
+   {
+    "cid": "m120",
+    "title": "周末熬夜",
+    "score": 0.138471,
+    "sim": 0.4945,
+    "trace": {
+     "vector": 5,
+     "like": 12,
+     "recent": 17
+    }
+   }
+  ]
+ },
+ "EX16": {
+  "q": "早先那台路由器，现在还挂着用吗",
+  "band": "expire",
+  "gold": [
+   "m005"
+  ],
+  "rows": [
+   {
+    "cid": "m029",
+    "title": "路由器中间那代",
+    "score": 0.496874,
+    "sim": 0.6558,
+    "trace": {
+     "vector": 1,
+     "fts": 3,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m114",
+    "title": "爸妈家的路由器",
+    "score": 0.482423,
+    "sim": 0.6249,
+    "trace": {
+     "vector": 2,
+     "fts": 1,
+     "like": 4,
+     "recent": 18
+    }
+   },
+   {
+    "cid": "m006",
+    "title": "旧路由器退役",
+    "score": 0.451081,
+    "sim": 0.6233,
+    "trace": {
+     "vector": 3,
+     "fts": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m005",
+    "title": "路由器型号",
+    "score": 0.35957,
+    "sim": 0.6189,
+    "trace": {
+     "vector": 4,
+     "fts": 4,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m001",
+    "title": "NAS 硬件规格",
+    "score": 0.148347,
+    "sim": 0.4911,
+    "trace": {
+     "vector": 9,
+     "graph": 1
+    }
+   }
+  ]
+ },
+ "CF06": {
+  "q": "同样一个温度，谁家设得更省电",
+  "band": "conflict",
+  "gold": [
+   "m121",
+   "m042"
+  ],
+  "rows": [
+   {
+    "cid": "m042",
+    "title": "空调这事讨论过好几轮",
+    "score": 0.311489,
+    "sim": 0.574,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m121",
+    "title": "爸妈家空调",
+    "score": 0.256209,
+    "sim": 0.5924,
+    "trace": {
+     "vector": 1,
+     "recent": 10
+    }
+   },
+   {
+    "cid": "m039",
+    "title": "电费",
+    "score": 0.149858,
+    "sim": 0.5238,
+    "trace": {
+     "vector": 3
+    }
+   },
+   {
+    "cid": "m043",
+    "title": "咖啡习惯是怎么养成的",
+    "score": 0.132814,
+    "sim": 0.3465,
+    "trace": {
+     "vector": 29,
+     "like": 1,
+     "important": 12
+    }
+   },
+   {
+    "cid": "m060",
+    "title": "智能音箱",
+    "score": 0.125852,
+    "sim": 0.4783,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ },
+ "CF09": {
+  "q": "同样一件事，我和爱人谁更用得上驾照",
+  "band": "conflict",
+  "gold": [
+   "m070",
+   "m102"
+  ],
+  "rows": [
+   {
+    "cid": "m102",
+    "title": "爱人的驾照",
+    "score": 0.380241,
+    "sim": 0.57,
+    "trace": {
+     "vector": 1,
+     "like": 1
+    }
+   },
+   {
+    "cid": "m108",
+    "title": "爱人生日",
+    "score": 0.243536,
+    "sim": 0.458,
+    "trace": {
+     "vector": 2,
+     "like": 2
+    }
+   },
+   {
+    "cid": "m070",
+    "title": "驾照",
+    "score": 0.206009,
+    "sim": 0.4186,
+    "trace": {
+     "vector": 3,
+     "like": 3
+    }
+   },
+   {
+    "cid": "m034",
+    "title": "旧云盘用法",
+    "score": 0.120969,
+    "sim": 0.37,
+    "trace": {
+     "vector": 5
+    }
+   },
+   {
+    "cid": "m073",
+    "title": "客户联系人",
+    "score": 0.113308,
+    "sim": 0.3702,
+    "trace": {
+     "vector": 4
+    }
+   }
+  ]
+ }
+}
