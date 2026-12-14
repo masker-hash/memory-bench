@@ -19,9 +19,12 @@ import argparse
 import datetime
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from 统计 import discriminate, wilson  # noqa: E402  同目录，已与 Rust stats.rs 对数
 
 
 def load(p):
@@ -73,6 +76,15 @@ def main():
     L.append('| MRR@5 | %s |' % g('mrr@5'))
     L.append('| 单问延迟 p50 | %s 毫秒 |' % g('p50_ms'))
     L.append('')
+    n = len(rows)
+    c1 = wilson(s.get('hit@1') or 0, n)
+    c3 = wilson(s.get('hit@3') or 0, n)
+    c5 = wilson(s.get('hit@5') or 0, n)
+    L.append('**这条数能分辨多大的差**（95%% 区间，Wilson）：@1 %.1f–%.1f｜@3 %.1f–%.1f｜@5 %.1f–%.1f。'
+             % (c1[0], c1[1], c3[0], c3[1], c5[0], c5[1]))
+    L.append('一道题 = 一个百分点；同一批题两次跑之间，**同向翻 6 道**才开始算真差异（5 道 p=0.0625，还不够）。'
+             '所以「70 还是 71」「71 还是 72」这种差，按规矩一律写不可区分。')
+    L.append('')
     L.append('延迟只用于判断量级：跨网问 NAS 与同机跑差一个数量级，别拿它比优劣。')
     L.append('')
     L.append('对外报的是**发布那一次**的数（%s），不是这张卡上的数：一版一数，'
@@ -81,8 +93,17 @@ def main():
     L.append('')
     L.append('| 指标 | 数 |')
     L.append('|---|---|')
-    L.append('| 硬拒答（`/v1/inject` 返回 0 条） | **%s / %s** |' % (ab.get('hard_reject', '—'), ab.get('n', '—')))
-    L.append('| 软信号（`/v1/search` 首条 `lvl=2`） | %s / %s |' % (ab.get('soft_signal', '—'), ab.get('n', '—')))
+    nab = int(ab.get('n') or 0)
+    hr = int(ab.get('hard_reject') or 0)
+    ss = int(ab.get('soft_signal') or 0)
+    bh = wilson(hr, nab)
+    bs = wilson(ss, nab)
+    L.append('| 硬拒答（`/v1/inject` 返回 0 条） | **%d / %d（95%% 上界 %.1f%%）** |' % (hr, nab, bh[1]))
+    L.append('| 软信号（`/v1/search` 首条 `lvl=2`） | %d / %d（95%% 区间 %.1f–%.1f%%） |' % (ss, nab, bs[0], bs[1]))
+    L.append('')
+    L.append('**%d / %d 不等于「完美拒答」**：0 次命中只说明「没抓到」，95%% 上界是 %.1f%%，'
+             '也就是最多还有两成假题会被瞎编。要把上界压到 10%% 以下，假题得加到 35 道（14 道这道尺子太短）。'
+             % (hr, nab, bh[1]))
     L.append('')
     L.append('软信号不是免费的：同一遍里它在 100 道真题上误标过 6 道（6%），'
              '其中 4 道金标仍在前二、0 道掉出前五（台账 `C-023`）。')
@@ -127,7 +148,12 @@ def main():
     L.append('python tools\\漂移.py --runs a.json,b.json,c.json')
     L.append('python tools\\临界筛查.py --base <已灌语料的库> --out <清单>')
     L.append('mbench score --answers <成绩单> --set 114')
-    L.append('mbench claims                 # 台账 28 条逐条复算')
+    # 条数从台账文件里数，别手写——上一版硬写「28 条」，这轮加到 31 就悄悄错了
+    try:
+        nclaim = len((load(os.path.join(ROOT, 'bench', 'claims.json')).get('claims') or []))
+    except Exception:
+        nclaim = '—'
+    L.append('mbench claims                 # 台账 %s 条逐条复算' % nclaim)
     L.append('```')
     L.append('')
     L.append('生成于 %s。' % datetime.datetime.now().strftime('%Y-%m-%d %H:%M'))
@@ -172,15 +198,23 @@ def selftest():
         print('  [错] 渲染失败：%s' % (r.stdout + r.stderr).decode('utf-8', 'replace'))
         return 1
     txt = open(out, encoding='utf-8').read()
-    must = ['**2 / 3（66.7%）**', '**0 / 4**', '3 / 4', 'cafebabe', 'shuffle:7', '9.9.9',
-            '`Q3`', '贴身 1 道', '字面反超 2 道', '70 / 94 / 99']
+    must = ['**2 / 3（66.7%）**', '**0 / 4（95% 上界 49.0%）**', '3 / 4（95% 区间',
+            'cafebabe', 'shuffle:7', '9.9.9', '`Q3`', '贴身 1 道', '字面反超 2 道',
+            '70 / 94 / 99', '95% 区间（Wilson）'.replace('（Wilson）', ''), '同向翻 6 道',
+            '假题得加到 35 道']
     miss = [m for m in must if m not in txt]
     if miss:
         print('  [错] 卡里少了：%s' % '、'.join(miss))
+        return 1
+    # 区间必须是算出来的，不是抄的：2/3 的 Wilson 是 20.8–93.9，卡里得真出现这两个数
+    if '20.8' not in txt or '93.9' not in txt:
+        print('  [错] 2/3 的 Wilson 区间该是 20.8–93.9，卡里没有')
         return 1
     print('  自测通过（临时目录 %s）' % tmp)
     return 0
 
 
 if __name__ == '__main__':
-    main()
+    import sys as _sys
+    # 别写成裸 main()：selftest 返回 1 会被丢掉，CI 就看不出红过（这条踩过）
+    _sys.exit(main() or 0)

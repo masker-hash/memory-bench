@@ -18,6 +18,11 @@ r"""漂移账：把「换一个空库重建再跑一遍」的逐题名次差摊�
 import argparse
 import json
 import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from 统计 import discriminate  # noqa: E402  同目录的统计.py，自测里已与 Rust 对数
 
 
 def load_run(path):
@@ -85,6 +90,18 @@ def main():
 
     print('名次挪过的 %d 道（@1 翻转 %d、@3 翻转 %d、@5 翻转 %d）'
           % (len(moved), len(flip1), len(flip3), len(flip5)))
+
+    # 差几道才算真差：这条以前靠嘴说「1–2 道是噪声」，现在当场算。
+    # 成对检验只数翻过来的那几道（同一批题之间不独立，比两个比例会高估显著性）。
+    first, last = runs[0], runs[-1]
+    gained = sum(1 for q in ids if first['ranks'][q] != 1 and last['ranks'][q] == 1)
+    lost = sum(1 for q in ids if first['ranks'][q] == 1 and last['ranks'][q] != 1)
+    can, why = discriminate(gained, lost)
+    print('@1 成对看（%s → %s）：后一份多中 %d 道、少中 %d 道'
+          % (os.path.basename(first['path']), os.path.basename(last['path']), gained, lost))
+    print('  → %s' % why)
+    if can:
+        print('  注意：这条说的是「整卷真动了」，不等于「变强了」——同一批题改过金标也会翻（见台账 C-021）。')
     if a.md:
         print('')
         print('| 题 | 各份名次 | 问句 |')
@@ -144,6 +161,22 @@ def selftest():
         ok = False
     if '@1：2 / 2 / 3' not in txt:
         print('  [错] @1 该是 2 / 2 / 3：%s' % txt.strip())
+        ok = False
+    # 只有 1 道翻：得当场说「不可区分」，不能让人自己拿 1 道去当提升
+    if '不可区分' not in txt or '多中 1 道、少中 0 道' not in txt:
+        print('  [错] 1 道翻转必须判「不可区分」：%s' % txt.strip())
+        ok = False
+
+    # 6 道同向翻才该判「可区分」（p=0.031）
+    e = os.path.join(tmp, 'e.json')
+    f = os.path.join(tmp, 'f.json')
+    _fake_run(e, {('Q%d' % i): 5 for i in range(1, 7)} | {'Q7': 1})
+    _fake_run(f, {('Q%d' % i): (1 if i <= 6 else 5) for i in range(1, 7)} | {'Q7': 1})
+    oute = subprocess.run([sys.executable, os.path.abspath(__file__), '--runs', '%s,%s' % (e, f)],
+                          capture_output=True)
+    txte = oute.stdout.decode('utf-8', 'replace')
+    if '可区分' not in txte or '不可区分' in txte:
+        print('  [错] 6 道同向翻该判「可区分」：%s' % txte.strip())
         ok = False
 
     d = os.path.join(tmp, 'd.json')

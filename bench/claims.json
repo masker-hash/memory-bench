@@ -346,6 +346,47 @@
    "verify": "python tools\\临界筛查.py --base <已灌 118 条语料的库> --token <t> --out bench\\results\\flaky_scan.json（紧凑输出会列 tight 与 literal 两张名单）",
    "scope": "bench-f1：118 条语料 / 0.6.86 / 默认 policy / @1 72。「字面反超」不等于「一定会翻」，只说明金标在向量层不占优；改问句或补语料都会动指纹，必须跟版本一起走",
    "status": "active"
+  },
+  {
+   "id": "C-029",
+   "say": "假题硬拒答 0/14 的上界是 21.5%（Wilson）：0 次命中只说明「没抓到」，最多还有两成假题会被瞎编，不能说成完美拒答",
+   "kind": "wilson",
+   "source": "bench/results/v52_114.json",
+   "metrics": {
+    "num": 0,
+    "den": 14,
+    "lo": 0.0,
+    "hi": 21.5
+   },
+   "scope": "Wilson（z=1.959964）。要把上界压到 10% 以下，假题得加到 35 道——14 道这道尺子太短，这是题库下一版该补的。另一次独立重建（v52_114_r2.json）也是 0/14",
+   "status": "active"
+  },
+  {
+   "id": "C-030",
+   "say": "假题软信号 8/14 的区间是 32.6–78.6%（Wilson）：真值可能低到三成、也可能高到近八成，只能当「有一半左右」用",
+   "kind": "wilson",
+   "source": "bench/results/v52_114_r2.json",
+   "metrics": {
+    "num": 8,
+    "den": 14,
+    "lo": 32.6,
+    "hi": 78.6
+   },
+   "scope": "区间宽是因为只有 14 道假题，不是跑得不准；同一遍里它在 100 道真题上误标 6 道（C-023）。两次独立重建都是 8/14",
+   "status": "active"
+  },
+  {
+   "id": "C-031",
+   "say": "发布那次 70 与今天 71 是 2 道多中、1 道少中，McNemar p = 1.000：两份不可区分，@1 差 1 道不能当提升",
+   "kind": "mcnemar",
+   "source": "bench/results/v52_100.json",
+   "metrics": {
+    "saved": 2,
+    "lost": 1,
+    "p": 1.0
+   },
+   "scope": "成对看 100 道真题（v52_100 vs v52_114，假题行已剔除）：多中 LD06、S05，少中 S01。门槛是 6 道同向（p=0.031），5 道 p=0.0625 都还不够",
+   "status": "active"
   }
  ]
 }
