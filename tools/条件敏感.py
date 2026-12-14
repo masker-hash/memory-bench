@@ -72,6 +72,40 @@ def ask_all(base, token, qs, k):
     return rows, {'n': n, 'at1': hit(1), 'at3': hit(3), 'at5': hit(5), 'mrr': round(mrr, 3)}
 
 
+def selftest():
+    """这段认名次的逻辑是所有「挪几道」的地基：认错一条 tag，整份对比就是错的。
+    不连库，喂三份假响应。"""
+    ok = True
+    res = {'results': [
+        {'tags': ['bench-m114'], 'sim': 0.62, 'score': 0.50},
+        {'tags': ['bench-m005'], 'sim': 0.60, 'score': 0.61},
+        {'tags': [], 'sim': 0.55, 'score': 0.40},
+        {'tags': ['bench-m029'], 'sim': 0.58, 'score': 0.41},
+    ]}
+    # 金标 m005 在第 2 条：名次必须是 2（不是按 sim 排的 2，也不是 1）
+    got = ranks_of(res, ['m005'], 5)
+    if got != [2]:
+        print('  [错] m005 该在第 2，算成 %s' % got)
+        ok = False
+    # 多答案题取最好的那条
+    got2 = ranks_of(res, ['m114', 'm005'], 5)
+    if got2 != [1, 2]:
+        print('  [错] 多答案该是 [1, 2]，算成 %s' % got2)
+        ok = False
+    # 金标没进前 k：记 0，不能被当成「第 1」
+    got3 = ranks_of({'results': res['results'][:2]}, ['m029'], 2)
+    if got3 != [0]:
+        print('  [错] 没进前 k 该记 0，算成 %s' % got3)
+        ok = False
+    # 没有 tags 的条目不许被当金标
+    got4 = ranks_of({'results': [{'tags': []}, {'tags': ['bench-m005']}]}, ['m005'], 5)
+    if got4 != [2]:
+        print('  [错] 空 tags 不该占第 1，算成 %s' % got4)
+        ok = False
+    print('  自测%s' % ('通过' if ok else '不通过'))
+    return 0 if ok else 1
+
+
 def main():
     ap = argparse.ArgumentParser(description='条件敏感：只翻一个 policy 开关，看分数挪几道')
     ap.add_argument('--base', default='http://127.0.0.1:7818')
@@ -82,7 +116,11 @@ def main():
     ap.add_argument('--out', default='')
     ap.add_argument('--backup', default='', help='policy 备份路径，默认 tools\\state\\policy_backup.json')
     ap.add_argument('--restore-only', action='store_true', help='只把备份写回，不跑题')
+    ap.add_argument('--selftest', action='store_true', help='离线自测：不连库，只验「从 tags 认名次」这段')
     a = ap.parse_args()
+
+    if a.selftest:
+        return selftest()
 
     bakp = a.backup or os.path.join(HERE, 'state', 'policy_backup.json')
     os.makedirs(os.path.dirname(bakp), exist_ok=True)

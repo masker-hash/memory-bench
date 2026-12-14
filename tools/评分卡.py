@@ -31,13 +31,19 @@ def load(p):
 
 def main():
     ap = argparse.ArgumentParser(description='评分卡：把成绩单与脆弱题清单渲染成一张卡')
-    ap.add_argument('--run', required=True)
+    ap.add_argument('--run', default='')
     ap.add_argument('--scan', default='')
     ap.add_argument('--runs', default='')
     ap.add_argument('--bank', default='0.52')
     ap.add_argument('--published', default='70 / 94 / 99', help='发布那次对外报的数')
-    ap.add_argument('--out', required=True)
+    ap.add_argument('--out', required=False, default='')
+    ap.add_argument('--selftest', action='store_true', help='离线自测：造假成绩单+假扫描件，验卡片该有的数都在')
     a = ap.parse_args()
+
+    if a.selftest:
+        return selftest()
+    if not a.run or not a.out:
+        raise SystemExit('要 --run 与 --out（或用 --selftest 自测）')
 
     d = load(a.run)
     env = d.get('env') or {}
@@ -130,6 +136,50 @@ def main():
     with open(a.out, 'w', encoding='utf-8', newline='\n') as f:
         f.write(txt)
     print('已写 %s（%d 行）' % (a.out, len(L)))
+
+
+def selftest():
+    """造假数据跑一遍真 CLI：卡片里的每个数都必须来自文件，不能有一处是脚本自己编的。
+    这条自测就是防「拼装时把 0/14 写成 0/4」这类看不出来的错。"""
+    import subprocess
+    import sys
+    import tempfile
+
+    tmp = tempfile.mkdtemp(prefix='card-')
+    run = {
+        'at': '2026-01-01T00:00:00',
+        'env': {'set': 3, 'k': 5, 'corpus_n': 7, 'corpus_fp': 'deadbeef', 'write_order': 'shuffle:7',
+                'state': {'version': '9.9.9', 'policy_fp': 'cafebabe', 'active': 7, 'edges': 11,
+                          'ran_at': '2026-01-01 00:00'}},
+        'summary': {'http': {'hit@1': 2, 'hit@3': 2, 'hit@5': 3, 'mrr@5': 0.7, 'p50_ms': 12.5},
+                    'absent': {'n': 4, 'hard_reject': 0, 'soft_signal': 3}},
+        'detail': {'http': [{'id': 'Q1', 'rank': 1}, {'id': 'Q2', 'rank': 1}, {'id': 'Q3', 'rank': 4}]},
+    }
+    scan = {'margin_thr': 0.02, 'tight': ['Q3'], 'literal': ['Q3', 'Q2']}
+    runs = {'runs': [{'hit@1': 2}, {'hit@1': 3}], 'moved': {'Q3': [4, 1]}}
+    paths = {}
+    for name, obj in (('run.json', run), ('scan.json', scan), ('runs.json', runs)):
+        p = os.path.join(tmp, name)
+        with open(p, 'w', encoding='utf-8') as f:
+            json.dump(obj, f, ensure_ascii=False)
+        paths[name] = p
+
+    out = os.path.join(tmp, 'card.md')
+    r = subprocess.run([sys.executable, os.path.abspath(__file__), '--run', paths['run.json'],
+                        '--scan', paths['scan.json'], '--runs', paths['runs.json'],
+                        '--bank', '9.9', '--out', out], capture_output=True)
+    if r.returncode != 0:
+        print('  [错] 渲染失败：%s' % (r.stdout + r.stderr).decode('utf-8', 'replace'))
+        return 1
+    txt = open(out, encoding='utf-8').read()
+    must = ['**2 / 3（66.7%）**', '**0 / 4**', '3 / 4', 'cafebabe', 'shuffle:7', '9.9.9',
+            '`Q3`', '贴身 1 道', '字面反超 2 道', '70 / 94 / 99']
+    miss = [m for m in must if m not in txt]
+    if miss:
+        print('  [错] 卡里少了：%s' % '、'.join(miss))
+        return 1
+    print('  自测通过（临时目录 %s）' % tmp)
+    return 0
 
 
 if __name__ == '__main__':

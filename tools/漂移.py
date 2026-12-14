@@ -41,10 +41,16 @@ def load_run(path):
 
 def main():
     ap = argparse.ArgumentParser(description='漂移账：多份成绩单互比，看哪几道题的名次会挪')
-    ap.add_argument('--runs', required=True, help='逗号分隔的成绩单路径（≥2 份，最好是独立重建的库）')
+    ap.add_argument('--runs', default='', help='逗号分隔的成绩单路径（≥2 份，最好是独立重建的库）')
     ap.add_argument('--md', action='store_true', help='输出 markdown 表，方便贴进文档')
     ap.add_argument('--out', default='', help='把逐遍汇总写成 claims 能吃的 runs 文件（kind=det 用）')
+    ap.add_argument('--selftest', action='store_true', help='离线自测：造三份假成绩单，验「挪动」与「题集不一致」两条')
     a = ap.parse_args()
+
+    if a.selftest:
+        return selftest()
+    if not a.runs:
+        raise SystemExit('要 --runs（或用 --selftest 自测）')
 
     paths = [p.strip() for p in a.runs.split(',') if p.strip()]
     if len(paths) < 2:
@@ -107,5 +113,57 @@ def main():
         print('已写 %s' % a.out)
 
 
+def _fake_run(path, ranks):
+    """造一份最小可比的成绩单：只有 detail.http 的 id / rank / q。"""
+    rows = [{'id': i, 'rank': r, 'q': '假题 %s' % i} for i, r in ranks.items()]
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump({'detail': {'http': rows}}, f, ensure_ascii=False)
+
+
+def selftest():
+    """自测为什么值得写：这个脚本产出的「挪几道」是要往台账里填的数，
+    它自己算错没有第二个人能发现。造三份假成绩单，只要有一处对不上就红。"""
+    import subprocess
+    import sys
+    import tempfile
+
+    ok = True
+    tmp = tempfile.mkdtemp(prefix='drift-')
+    a = os.path.join(tmp, 'a.json')
+    b = os.path.join(tmp, 'b.json')
+    c = os.path.join(tmp, 'c.json')
+    _fake_run(a, {'Q1': 1, 'Q2': 2, 'Q3': 1})
+    _fake_run(b, {'Q1': 1, 'Q2': 2, 'Q3': 1})
+    _fake_run(c, {'Q1': 1, 'Q2': 1, 'Q3': 1})   # 只有 Q2 从第 2 到第 1
+
+    out = subprocess.run([sys.executable, os.path.abspath(__file__), '--runs', '%s,%s,%s' % (a, b, c)],
+                         capture_output=True)
+    txt = out.stdout.decode('utf-8', 'replace')
+    if out.returncode != 0 or '挪过的 1 道' not in txt or 'Q2' not in txt:
+        print('  [错] 三份里只有 Q2 该动：%s' % (txt.strip() or out.stderr.decode('utf-8', 'replace')))
+        ok = False
+    if '@1：2 / 2 / 3' not in txt:
+        print('  [错] @1 该是 2 / 2 / 3：%s' % txt.strip())
+        ok = False
+
+    d = os.path.join(tmp, 'd.json')
+    _fake_run(d, {'Q1': 1, 'Q2': 1})             # 题集不同，必须拒比
+    out2 = subprocess.run([sys.executable, os.path.abspath(__file__), '--runs', '%s,%s' % (a, d)],
+                          capture_output=True)
+    msg2 = (out2.stdout + out2.stderr).decode('utf-8', 'replace')
+    if out2.returncode == 0 or '题号对不上' not in msg2:
+        print('  [错] 题集不一样时必须拒比，却通过了')
+        ok = False
+
+    out3 = subprocess.run([sys.executable, os.path.abspath(__file__), '--runs', a], capture_output=True)
+    if out3.returncode == 0:
+        print('  [错] 只给一份也通过了')
+        ok = False
+
+    print('  自测%s（临时目录 %s）' % ('通过' if ok else '不通过', tmp))
+    return 0 if ok else 1
+
+
 if __name__ == '__main__':
-    main()
+    import sys
+    sys.exit(main() or 0)

@@ -29,8 +29,14 @@ jobs:
             echo "--- $f"
             python "$f" --help > /dev/null
           done
-      - name: 仓外工具自测（tools/库状态.py 喂假数据，不联网）
-        run: python tools/库状态.py --selftest
+      - name: 产数工具自测（库状态 / 漂移 / 评分卡 / 条件敏感，各自造假数据跑真 CLI）
+        run: python tools/自测.py
+      - name: 其它工具能起来（只验 --help，不连服务）
+        run: |
+          for f in 假题重测.py 临界筛查.py 漂移.py 评分卡.py 条件敏感.py; do
+            echo "--- $f"
+            python "tools/$f" --help > /dev/null
+          done
       - name: 一键跑分脚本能起来（只验 --help，不连服务）
         run: python tools/跑分.py --help > /dev/null
       - name: 稳定性体检脚本能起来（只验 --help，不连服务）
