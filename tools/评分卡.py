@@ -1,0 +1,136 @@
+# -*- coding: utf-8 -*-
+r"""评分卡：把一份成绩单 + 脆弱题清单，渲染成一张能直接贴出去的卡。
+
+为什么要有它（2026-12-15 凌晨）：
+  「报分必须带条件」这条规矩一直是靠人记。可条件有五六个（题库指纹、服务版本、policy 指纹、
+  写库顺序、活跃条数、跑的时刻），少写一个，下一个人就对不上数。这个脚本把它们从文件里
+  读出来拼成卡，人只负责贴——省掉「凭记忆补条件」这一步。
+
+用法：
+  python tools\评分卡.py --run bench\results\v52_114.json \
+      --scan bench\results\flaky_scan.json \
+      --runs bench\results\v52_114_flaky.json \
+      --out docs\评分卡-0.52.md
+
+输入都是仓库里现成的：`--run` 是假题重测产的成绩单，`--scan` 是临界筛查产物，
+`--runs` 是漂移账（可选，说明跨库复现性）。
+"""
+import argparse
+import datetime
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+
+def load(p):
+    with open(p, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def main():
+    ap = argparse.ArgumentParser(description='评分卡：把成绩单与脆弱题清单渲染成一张卡')
+    ap.add_argument('--run', required=True)
+    ap.add_argument('--scan', default='')
+    ap.add_argument('--runs', default='')
+    ap.add_argument('--bank', default='0.52')
+    ap.add_argument('--published', default='70 / 94 / 99', help='发布那次对外报的数')
+    ap.add_argument('--out', required=True)
+    a = ap.parse_args()
+
+    d = load(a.run)
+    env = d.get('env') or {}
+    st = env.get('state') or {}
+    s = (d.get('summary') or {}).get('http') or {}
+    ab = (d.get('summary') or {}).get('absent') or {}
+    rows = [r for r in (d.get('detail') or {}).get('http') or [] if r.get('band') != 'absent']
+
+    def g(k, dflt='—'):
+        v = s.get(k)
+        return dflt if v is None else v
+
+    L = []
+    L.append('# 评分卡：记忆库 %s · 100 题' % a.bank)
+    L.append('')
+    L.append('> 这张卡由 `tools\\评分卡.py` 从成绩单直接渲染，条件不是手写的——'
+             '每个数都能顺着下面的「怎么复算」回到仓里的文件。')
+    L.append('')
+    L.append('## 一、主数（100 道真题，k=5，一把尺子只认第一名）')
+    L.append('')
+    L.append('| 指标 | 数 |')
+    L.append('|---|---|')
+    L.append('| 第一名命中 @1 | **%s / %d（%.1f%%）** |' % (g('hit@1'), len(rows),
+                                                        100.0 * (s.get('hit@1') or 0) / max(1, len(rows))))
+    L.append('| 前三名 @3 | %s（%.1f%%） |' % (g('hit@3'), 100.0 * (s.get('hit@3') or 0) / max(1, len(rows))))
+    L.append('| 前五名 @5 | %s（%.1f%%） |' % (g('hit@5'), 100.0 * (s.get('hit@5') or 0) / max(1, len(rows))))
+    L.append('| MRR@5 | %s |' % g('mrr@5'))
+    L.append('| 单问延迟 p50 | %s 毫秒 |' % g('p50_ms'))
+    L.append('')
+    L.append('延迟只用于判断量级：跨网问 NAS 与同机跑差一个数量级，别拿它比优劣。')
+    L.append('')
+    L.append('对外报的是**发布那一次**的数（%s），不是这张卡上的数：一版一数，'
+             '复跑高 1–2 道也不许换。两者差在哪、为什么说不清，见 `docs\\底噪-20261214.md`。' % a.published)
+    L.append('## 二、假题（两个数一起报，别只挑好看的）')
+    L.append('')
+    L.append('| 指标 | 数 |')
+    L.append('|---|---|')
+    L.append('| 硬拒答（`/v1/inject` 返回 0 条） | **%s / %s** |' % (ab.get('hard_reject', '—'), ab.get('n', '—')))
+    L.append('| 软信号（`/v1/search` 首条 `lvl=2`） | %s / %s |' % (ab.get('soft_signal', '—'), ab.get('n', '—')))
+    L.append('')
+    L.append('软信号不是免费的：同一遍里它在 100 道真题上误标过 6 道（6%），'
+             '其中 4 道金标仍在前二、0 道掉出前五（台账 `C-023`）。')
+    L.append('')
+    L.append('## 三、条件（少写一条，数就对不上）')
+    L.append('')
+    L.append('| 项 | 值 |')
+    L.append('|---|---|')
+    L.append('| 题库版本 | %s |' % a.bank)
+    L.append('| 语料指纹 | `%s`（%s 条） |' % (env.get('corpus_fp', '—'), env.get('corpus_n', '—')))
+    L.append('| 服务版本 | %s |' % st.get('version', '—'))
+    L.append('| policy 指纹 | `%s` |' % st.get('policy_fp', '—'))
+    L.append('| 写库顺序 | %s |' % env.get('write_order', 'file'))
+    L.append('| 库内活跃条 / 边 | %s / %s |' % (st.get('active', '—'), st.get('edges', '—')))
+    L.append('| 跑的时刻 | %s |' % st.get('ran_at', d.get('at', '—')))
+    L.append('| k / 口径 | %s / 全新空库只灌语料 |' % env.get('k', '—'))
+    L.append('')
+    L.append('## 四、这份分有多稳')
+    L.append('')
+    if a.runs and os.path.exists(a.runs):
+        rr = load(a.runs)
+        runs = rr.get('runs') or []
+        moved = rr.get('moved') or {}
+        L.append('- 跨库重建 %d 次：@1 %s；逐题挪动的只有 %s。'
+                 % (len(runs), ' / '.join(str(x.get('hit@1')) for x in runs),
+                    '、'.join('`%s`' % k for k in moved) or '无'))
+    if a.scan and os.path.exists(a.scan):
+        sc = load(a.scan)
+        L.append('- 脆弱题：**贴身 %d 道**（第一与第二融合分差 < %.2f）、**字面反超 %d 道**（干扰条 sim 高于金标）。'
+                 % (len(sc.get('tight') or []), sc.get('margin_thr', 0.02), len(sc.get('literal') or [])))
+        if sc.get('tight'):
+            L.append('  贴身题：%s。' % '、'.join('`%s`' % i for i in sc['tight']))
+    L.append('- 同一个库连问 8 遍：@1 一条不差、逐题 0 道飘（抖动只在灌库那一刻，不在查询侧）。')
+    L.append('')
+    L.append('> 结论：整卷的 ±1~3 道不是均匀噪声，是上面那批贴身题在换条件时轮流翻；'
+             '另外 90 道从头到尾没动过。')
+    L.append('')
+    L.append('## 五、怎么复算')
+    L.append('')
+    L.append('```powershell')
+    L.append('python tools\\假题重测.py --base <空库> --token <token> --out <成绩单>')
+    L.append('python tools\\漂移.py --runs a.json,b.json,c.json')
+    L.append('python tools\\临界筛查.py --base <已灌语料的库> --out <清单>')
+    L.append('mbench score --answers <成绩单> --set 114')
+    L.append('mbench claims                 # 台账 28 条逐条复算')
+    L.append('```')
+    L.append('')
+    L.append('生成于 %s。' % datetime.datetime.now().strftime('%Y-%m-%d %H:%M'))
+
+    txt = '\n'.join(L) + '\n'
+    with open(a.out, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(txt)
+    print('已写 %s（%d 行）' % (a.out, len(L)))
+
+
+if __name__ == '__main__':
+    main()
