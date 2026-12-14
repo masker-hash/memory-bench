@@ -17,12 +17,18 @@ jobs:
       - name: 判分器九项自检
         working-directory: bench/_发布
         run: python 判分.py --selftest
-      - name: 包内 57 项自检（已搬进 Rust，见 rust job 的 mbench selfcheck）
-        run: echo "由 rust job 的 mbench selfcheck 负责"
-      - name: 页面两处副本一致（已搬进 Rust，见 rust job）
-        run: echo "由 rust job 的 mbench pages 负责"
-      - name: 文档数字与实测对得上（已搬进 Rust，见 rust job）
-        run: echo "由 rust job 的 mbench nums 负责"
+      # 原来这三步只有 run: echo，挂在那里当绿勾，实际什么都没查——
+      # 真正干活的是 rust job 的 selfcheck / pages / nums。这轮删掉。
+      # 空出来的位置换一条 python 侧真能查的：包内其它脚本能不能起来。
+      # （判分.py 有 --selftest 覆盖；收分/提交/连通自检/发布自检 四个平时没人跑，
+      #   语法写坏了 CI 一直不会响。）
+      - name: 包内其它脚本能起来（收分 / 提交 / 连通自检 / 发布自检）
+        working-directory: bench/_发布
+        run: |
+          for f in 收分.py 提交.py 连通自检.py 发布自检.py; do
+            echo "--- $f"
+            python "$f" --help > /dev/null
+          done
       - name: 老口径开关还在（--set 62 / 82 / 96）
         working-directory: bench/_发布
         run: |

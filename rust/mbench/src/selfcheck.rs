@@ -922,7 +922,10 @@ pub fn run_v(explicit: Option<&str>, verbose: bool) -> Result<Tally, String> {
     // 旧毛病：项数从 48 涨到 49，README 和 CI 步骤名还写着 48，没人发现。
     // 认的是**包里那份** README（`_发布/README.md`），因为 Python 版自检也在同一个目录里跑，
     // 两边必须对同一个数说话。
-    let claimed = t.ok + 1;
+    // 总数 = 已通过 + 已失败 + 这一项。别用「已通过 + 1」：上面只要有一项红了，
+    // 这里算出来的数就偏小，于是变成「README 里找不到『包内 56 项』」——错的方向完全指错，
+    // 真正该修的是上面那条红的。第八十七节记过这个瑕疵，这轮修掉。
+    let claimed = t.ok + t.bad.len() + 1;
     match read(&base.join("README.md")) {
         Some(s) => {
             let want = format!("包内 {} 项", claimed);
