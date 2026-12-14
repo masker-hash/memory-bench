@@ -48,3 +48,4 @@ bench/_legacy/
 
 # 0.30 工作沙箱（本机副本，不入库）
 bench_v3/
+tools/state/policy_backup.json
