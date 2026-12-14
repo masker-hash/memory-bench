@@ -64,6 +64,23 @@ static TMP_SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new
 
 pub fn run(skip_node: bool) -> Result<i32, String> {
     let root = crate::pack::find_root()?;
+    let fails = run_at(&root, skip_node)?;
+    println!();
+    println!("{}", "=".repeat(46));
+    if !fails.is_empty() {
+        println!("有 {} 处要处理：", fails.len());
+        for f in &fails {
+            println!("  - {}", f);
+        }
+        return Ok(1);
+    }
+    println!("全过：bench / 发布包 / 线上站点 / 产品仓 bench_site 四处同源、入口页在、脚本语法没问题。");
+    Ok(0)
+}
+
+/// 真正的检查，仓根由调用方给：命令行传 `find_root()`，测试传一份造好的临时仓。
+/// 返回「要处理的事」清单，空表示全过——测试靠这个清单断言红在哪一项，不靠 stdout。
+pub fn run_at(root: &Path, skip_node: bool) -> Result<Vec<String>, String> {
     let bench = root.join("bench");
     let release = bench.join("_发布").join("web");
     let mut fails: Vec<String> = Vec::new();
@@ -104,7 +121,21 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
                 println!("  [缺失] {}（线上站点没有这一页）", name);
                 continue;
             }
-            let (hd, hb) = (hash8(&d)?, hash8(&release.join(name))?);
+            let (hd, hb) = match (hash8(&d), hash8(&release.join(name))) {
+                (Ok(hd), Ok(hb)) => (hd, hb),
+                (Err(e), _) => {
+                    fails.push(format!("docs 里 {} 读不了：{}", name, e));
+                    println!("  [差] {} 读不了：{}", name, e);
+                    continue;
+                }
+                // 发布包那边缺了这一页时不要说「不一致」，也不许直接崩：缺页单独报出来，
+                // 第四节还会再报一次入口页，两处合起来能看清是哪一边缺。
+                (_, Err(_)) => {
+                    fails.push(format!("发布包里缺 {}", name));
+                    println!("  [缺失] {}（发布包里没有，没法跟 docs 比）", name);
+                    continue;
+                }
+            };
             if hd == hb {
                 println!("  [一致] {:<20} {}", name, hd);
             } else {
@@ -221,13 +252,5 @@ pub fn run(skip_node: bool) -> Result<i32, String> {
 
     println!();
     println!("{}", "=".repeat(46));
-    if !fails.is_empty() {
-        println!("有 {} 处要处理：", fails.len());
-        for f in &fails {
-            println!("  - {}", f);
-        }
-        return Ok(1);
-    }
-    println!("全过：bench / 发布包 / 线上站点 / 产品仓 bench_site 四处同源、入口页在、脚本语法没问题。");
-    Ok(0)
+    Ok(fails)
 }

@@ -153,6 +153,12 @@ fn grab_ms(line: &str, label: &str) -> Option<f64> {
 
 pub fn run(results: Option<&str>) -> Result<Report, String> {
     let root = crate::pack::find_root()?;
+    run_at(&root, results)
+}
+
+/// 真正的核对，仓根由调用方给：命令行传 `find_root()`，测试传一份造好的临时仓。
+/// 返回的 `bad` 逐条点出「哪份文档的哪个数不对」，测试靠它断言红在对的那一项。
+pub fn run_at(root: &Path, results: Option<&str>) -> Result<Report, String> {
     let pub_dir = root.join("bench").join("_发布");
     let mut rep = Report { ok: Vec::new(), bad: Vec::new() };
 

@@ -221,3 +221,191 @@ fn 总检_包内出现外部系统真名必须报出来() {
     );
     let _ = std::fs::remove_dir_all(&dirty);
 }
+
+// ────────── pages（四处同源 + 入口页）的反证 ──────────
+// `pages` 读仓里四份副本，所以这里造一份「假仓」：只放它真正看的那几样
+// （bench 六页、bench/_发布/web 一整套、docs 一份）。产品仓那条路径在临时目录里
+// 天然不存在，会自动跳过，不影响断言。
+
+fn tmp_root(tag: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("mb_guard_{}_{}", tag, std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+fn pages_root(tag: &str) -> PathBuf {
+    let d = tmp_root(tag);
+    let r = repo();
+    let bench = r.join("bench");
+    let web = bench.join("_发布").join("web");
+    std::fs::create_dir_all(d.join("bench")).unwrap();
+    for n in mbench::pages::PAGES {
+        std::fs::copy(bench.join(n), d.join("bench").join(n)).unwrap();
+    }
+    copy_dir(&web, &d.join("bench").join("_发布").join("web"));
+    copy_dir(&web, &d.join("docs"));
+    d
+}
+
+#[test]
+fn 页面_干净假仓必须全过() {
+    let d = pages_root("pg_clean");
+    let fails = mbench::pages::run_at(&d, true).expect("pages 跑不起来");
+    assert!(fails.is_empty(), "干净假仓就红了，后面几项反证失去意义：{:?}", fails);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 页面_两份副本不一致必须报出来() {
+    let d = pages_root("pg_hash");
+    let p = d.join("bench").join("记忆库评测器.html");
+    let mut t = std::fs::read_to_string(&p).unwrap();
+    t.push_str("\n<!-- 只改 bench 这一份 -->\n");
+    std::fs::write(&p, t).unwrap();
+
+    let fails = mbench::pages::run_at(&d, true).expect("pages 跑不起来");
+    assert!(
+        fails.iter().any(|x| x == "不一致 记忆库评测器.html"),
+        "两份副本不一致没报，或没点到那一页：{:?}",
+        fails
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 页面_线上站点缺一页必须报出来() {
+    let d = pages_root("pg_docs");
+    std::fs::remove_file(d.join("docs").join("体检报告.html")).unwrap();
+
+    let fails = mbench::pages::run_at(&d, true).expect("pages 跑不起来");
+    assert!(
+        fails.iter().any(|x| x == "docs 里缺 体检报告.html"),
+        "docs 缺页没报，或没点到那一页：{:?}",
+        fails
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 页面_发布包缺入口页必须报出来() {
+    let d = pages_root("pg_entry");
+    std::fs::remove_file(d.join("bench").join("_发布").join("web").join("index.html")).unwrap();
+
+    let fails = mbench::pages::run_at(&d, true).expect("pages 跑不起来");
+    assert!(
+        fails.iter().any(|x| x == "发布包没有 index.html"),
+        "缺入口页没报：{:?}",
+        fails
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+// ────────── nums（数字核对 5 类）的反证 ──────────
+// `nums` 读发布包的文档/页面、`tools/基准数字.json`、`bench/results` 的真跑结果、
+// 根 `交接.md` 与 `发布/` 里最新那个 zip 的文件名。假仓把这五样都复制一份即可，
+// 断言只对目标那一类做——不要求「别处也不红」之外的东西。
+
+fn nums_root(tag: &str) -> PathBuf {
+    let d = tmp_root(tag);
+    let r = repo();
+    copy_dir(&r.join("bench").join("_发布"), &d.join("bench").join("_发布"));
+    copy_dir(&r.join("bench").join("results"), &d.join("bench").join("results"));
+    copy_dir(&r.join("tools"), &d.join("tools"));
+    std::fs::copy(r.join("交接.md"), d.join("交接.md")).unwrap();
+    // 发布/ 只放最新那个 zip：nums 只拿它的文件名判包版本，不比内容
+    let mut zips: Vec<PathBuf> = std::fs::read_dir(r.join("发布"))
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().map(|x| x == "zip").unwrap_or(false))
+        .collect();
+    zips.sort();
+    let last = zips.pop().expect("发布/ 里一个 zip 都没有");
+    std::fs::create_dir_all(d.join("发布")).unwrap();
+    std::fs::copy(&last, d.join("发布").join(last.file_name().unwrap())).unwrap();
+    d
+}
+
+/// 把一行里第一个百分数换成 `to`（「65.0%」→「60.0%」这种），只动数字不动格式
+fn 改百分数(line: &str, to: &str) -> String {
+    let p = line.find('%').expect("这一行里没有 %");
+    let b = line.as_bytes();
+    let mut s = p;
+    while s > 0 && (b[s - 1].is_ascii_digit() || b[s - 1] == b'.') {
+        s -= 1;
+    }
+    format!("{}{}%{}", &line[..s], to, &line[p + 1..])
+}
+
+#[test]
+fn 数字核对_干净假仓必须五类全过() {
+    let d = nums_root("nums_clean");
+    let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
+    assert!(
+        rep.bad.is_empty(),
+        "干净假仓就红了，后面几项反证失去意义：{}",
+        rep.bad.join(" | ")
+    );
+    assert_eq!(rep.ok.len(), 5, "通过类别数不对：{:?}", rep.ok);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 数字核对_README_成绩被改写必须报出来() {
+    let d = nums_root("nums_score");
+    let p = d.join("bench").join("_发布").join("README.md");
+    let t = std::fs::read_to_string(&p).unwrap();
+    let line = t
+        .lines()
+        .find(|l| l.contains("第一名命中（@1）"))
+        .expect("README 里没有 @1 那一行")
+        .to_string();
+    let bad_line = 改百分数(&line, "60.0");
+    assert_ne!(bad_line, line, "没改成");
+    std::fs::write(&p, t.replace(&line, &bad_line)).unwrap();
+
+    let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
+    let all = rep.bad.join(" | ");
+    assert!(
+        all.contains("README 成绩块漂移") && all.contains("@1"),
+        "成绩被改写没报，或没点到 @1：{:?}",
+        rep.bad
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 数字核对_文档里冒出一个不在册的指纹必须报出来() {
+    let d = nums_root("nums_fp");
+    let p = d.join("bench").join("_发布").join("发布说明.md");
+    let mut t = std::fs::read_to_string(&p).unwrap();
+    t.push_str("\n指纹 0123456789abcdef 是随手写的\n");
+    std::fs::write(&p, t).unwrap();
+
+    let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
+    let all = rep.bad.join(" | ");
+    assert!(all.contains("不在册的指纹"), "不在册的指纹没报：{:?}", rep.bad);
+    assert!(
+        all.contains("0123456789abcdef"),
+        "报错没点出那个指纹：{:?}",
+        rep.bad
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 数字核对_旧数没交代是旧的必须报出来() {
+    let d = nums_root("nums_stale");
+    let p = d.join("bench").join("_发布").join("提交成绩.md");
+    std::fs::write(&p, "78 道真题全部通过\n").unwrap();
+
+    let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
+    let all = rep.bad.join(" | ");
+    assert!(
+        all.contains("提到旧口径") && all.contains("78道"),
+        "旧数没交代是旧的，没报，或没点出 78道：{:?}",
+        rep.bad
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
