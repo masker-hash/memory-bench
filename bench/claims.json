@@ -624,6 +624,24 @@
    "verify": "python tools\\并发压测.py --base <库> --token <t> --workers 1,4,8,16,32 --rounds 3 --out bench\\results\\concurrency.json；大库那一档见 concurrency_big.json 与 concurrency_big_warm1.json",
    "scope": "同一台 NAS 容器（CPU 共享，绝对值只在本次会话内可比）。服务端 /health 的 p95 只计检索执行时间（同批 max 1102 毫秒），不含排队；客户端 p99 2736 毫秒，两者差的就是排队。冷启动会压低第一档（1 并发冷 19 qps、热 20 qps；大库冷 7、热 13），档间只比热态",
    "status": "active"
+  },
+  {
+   "id": "C-050",
+   "say": "读排满（8 并发）时写进来几乎不伤读：读 p50 493.3 对 482.9、吞吐 15.4 对 15.8 qps；读闲着（1 并发）时一条写就把读拖 3.63 倍（58.8 到 213.5 毫秒）、吞吐从 14.4 掉到 3.4 qps——写不惧读，读惧写",
+   "kind": "manual",
+   "source": "bench/results/write_load.json",
+   "verify": "python tools\\写入压测.py --base <库> --token <t> --writes 200 --readers 8 --out bench\\results\\write_load.json；1 并发那档见 write_load_r1.json（read_baseline 与 mixed_read 两块）",
+   "scope": "服务端 0.6.87 / 118 条语料 + 若干灌入条目 / NAS 本机。写侧始终 1 个线程；读侧走 /v1/search。绝对值与这台 NAS 的 CPU 绑定，只跟同一次会话里的数比",
+   "status": "active"
+  },
+  {
+   "id": "C-051",
+   "say": "写入随库变大近似线性变贵：起写时 289 条约写 p50 137.9 毫秒、5.7 条每秒；476 条时 236.2 毫秒、3.6 条每秒（库 ×1.65、耗时 ×1.71）；正文带日期后仍被近似去重拦掉 13/200",
+   "kind": "manual",
+   "source": "bench/results/write_load.json",
+   "verify": "python tools\\写入压测.py --base <库> --token <t> --writes 200 --readers 8 --out bench\\results\\write_load.json（看 write_pure）；476 条那档见 write_load_r1.json",
+   "scope": "写入语料由 tools\\规模压力.py 的 gen() 生成、正文补发生日期（不补日期时 200 条里 31 条被判完全重复，那是字面重复不是近似去重）。写入耗时混了向量计算与判重，未拆分",
+   "status": "active"
   }
  ]
 }
