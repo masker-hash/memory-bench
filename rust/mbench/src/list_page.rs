@@ -27,8 +27,7 @@ fn band_lead(b: &str) -> &'static str {
     }
 }
 
-pub fn build(template: &str) -> String {
-    let qs = bank::questions();
+pub fn build(template: &str) -> String {    let qs = bank::questions();
     let ng = bank::absents();
 
     // 语料：id -> (title, t, content)
@@ -165,6 +164,30 @@ pub fn build(template: &str) -> String {
     out.push_str(&body);
     out.push_str(&tail);
     out
+}
+
+/// `emit-list --check` 的那份比对，拆出来给测试喂假仓。
+///
+/// 为什么要有它：这条比对以前只活在 `main.rs` 里，测不到——而它一旦「永远通过」，
+/// 清单页落后两个版本也没人发现（0.45 那版就是这么烂掉的）。返回 (通过的相对路径, 不通过的说明)。
+pub fn check_at(
+    root: &std::path::Path,
+    template: &std::path::Path,
+) -> Result<(Vec<String>, Vec<String>), String> {
+    let tmpl = std::fs::read_to_string(template)
+        .map_err(|e| format!("读模板 {} 失败：{}", template.display(), e))?;
+    let html = build(&tmpl);
+    let mut ok = Vec::new();
+    let mut bad = Vec::new();
+    for rel in ["bench/_发布/web/题库清单.html", "bench/题库清单.html"] {
+        let p = root.join(rel);
+        match std::fs::read_to_string(&p) {
+            Ok(t) if t == html => ok.push(rel.to_string()),
+            Ok(_) => bad.push(format!("{} 与内嵌题库生成的结果不一致（重跑 emit-list）", rel)),
+            Err(e) => bad.push(format!("{} 读不到（{}）", rel, e.kind())),
+        }
+    }
+    Ok((ok, bad))
 }
 
 

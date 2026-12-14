@@ -459,3 +459,42 @@ fn 数字核对_旧数没交代是旧的必须报出来() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+// ---- 清单页（emit-list --check）----
+// 这条以前只活在 main.rs 里，测不到；清单页落后两个版本就是这个后果（0.45 那版）。
+
+fn emit_root(tag: &str) -> (PathBuf, PathBuf) {
+    let d = std::env::temp_dir().join(format!("mb_emit_{}_{}", tag, std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let web = d.join("bench").join("_发布").join("web");
+    std::fs::create_dir_all(&web).unwrap();
+    std::fs::create_dir_all(d.join("bench")).unwrap();
+    let tmpl = repo().join("bench").join("_发布").join("web").join("题库清单.html");
+    let html = mbench::list_page::build(&std::fs::read_to_string(&tmpl).unwrap());
+    std::fs::write(web.join("题库清单.html"), &html).unwrap();
+    std::fs::write(d.join("bench").join("题库清单.html"), &html).unwrap();
+    (d, tmpl)
+}
+
+#[test]
+fn 清单页_干净副本必须全过() {
+    let (d, tmpl) = emit_root("clean");
+    let (ok, bad) = mbench::list_page::check_at(&d, &tmpl).expect("清单页比对跑不起来");
+    assert!(bad.is_empty(), "{:?}", bad);
+    assert_eq!(ok.len(), 2, "两处副本都该通过：{:?}", ok);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 清单页_两份副本不一致必须报出来() {
+    let (d, tmpl) = emit_root("bad");
+    let p = d.join("bench").join("题库清单.html");
+    let mut t = std::fs::read_to_string(&p).unwrap();
+    t.push_str("<!-- 落后两个版本 -->");
+    std::fs::write(&p, t).unwrap();
+
+    let (_, bad) = mbench::list_page::check_at(&d, &tmpl).expect("清单页比对跑不起来");
+    assert_eq!(bad.len(), 1, "{:?}", bad);
+    assert!(bad[0].contains("bench/题库清单.html"), "没点出是哪一处：{}", bad[0]);
+    let _ = std::fs::remove_dir_all(&d);
+}

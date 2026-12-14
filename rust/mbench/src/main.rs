@@ -479,19 +479,14 @@ fn cmd_emit_list(args: &[String]) -> Result<i32, String> {
     let html = mbench::list_page::build(&tmpl);
     if args.iter().any(|a| a == "--check") {
         let mut bad = 0;
-        for rel in [
-            "../../bench/_发布/web/题库清单.html",
-            "../../bench/题库清单.html",
-        ] {
-            let p = here.join(rel);
-            match fs::read_to_string(&p) {
-                Ok(t) if t == html => println!("  [OK] {}", rel),
-                Ok(_) => {
-                    println!("  [!!] {} 与内嵌题库生成的结果不一致（重跑 emit-list）", rel);
-                    bad += 1;
-                }
-                Err(e) => println!("  [--] {} 读不到（{}）", rel, e.kind()),
-            }
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let (ok, no) = mbench::list_page::check_at(&root, &tmpl_path)?;
+        for rel in ok {
+            println!("  [OK] ../../{}", rel);
+        }
+        for b in no {
+            println!("  [!!] ../../{}", b);
+            bad += 1;
         }
         return Ok(if bad == 0 { 0 } else { 2 });
     }
