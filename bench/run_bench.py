@@ -739,47 +739,6 @@ def corpus_fp(corpus):
     return h.hexdigest()[:8]
 
 
-def lib_state(base, token=''):
-    """库状态指纹：同一份语料，库不一样分数就不一样，所以报分必须能说清「跑在哪份状态上」。
-
-    2026-12-14 踩的坑：同一套 100 题、同一份语料、policy 逐项相同，隔一天复跑是 61.0%
-    而不是仓里记的 65.0%，24 道题名次变了。原因在会长的派生状态——联想图（edge）、
-    衰减（recency）、扩展（expand）。这三样不写进结果文件，一年后没人能解释差在哪。
-
-    拿不到就留空，绝不挡住跑分。
-    """
-    out = {}
-    base = (base or '').rstrip('/')
-    if not base:
-        return out
-
-    def get(path):
-        try:
-            req = urllib.request.Request(base + path, headers={'Accept': 'application/json'})
-            if token:
-                req.add_header('Authorization', 'Bearer %s' % token)
-            with urllib.request.urlopen(req, timeout=3) as r:
-                return json.loads(r.read().decode('utf-8', 'replace'))
-        except Exception:
-            return None
-
-    pol = get('/v1/policy')
-    if isinstance(pol, dict) and pol:
-        raw = json.dumps(pol, ensure_ascii=False, sort_keys=True).encode('utf-8')
-        out['policy_fp'] = hashlib.sha256(raw).hexdigest()[:16]
-        for k in ('expand.enabled', 'recency_enabled', 'query.rewrite'):
-            if k in pol:
-                out[k] = pol[k]
-    st = get('/v1/stats')
-    if isinstance(st, dict):
-        if isinstance(st.get('counts'), dict) and st['counts'].get('active') is not None:
-            out['active'] = st['counts']['active']
-        if isinstance(st.get('edges'), dict) and st['edges']:
-            out['edges'] = sum(v for v in st['edges'].values() if isinstance(v, int))
-        if st.get('schema_version'):
-            out['schema'] = str(st['schema_version'])
-    return out
-
 def lib_env(base, token=''):
     """只读地问一下对方库的 embedder / 向量后端。拿不到就留空，绝不让它挡住跑分。"""
     out = {}
@@ -857,10 +816,6 @@ def main():
     if a.backend == 'http':
         env.update(lib_env(a.base_url, a.token))
         env['base'] = a.base_url
-        # 库状态指纹：同一份语料、不同的联想图/衰减，分数会差好几道
-        st = lib_state(a.base_url, a.token)
-        if st:
-            env['state'] = st
         # 跑之前就把退化嵌入喊出来：这一档跑出来的分只能证明「连得上」，不能拿去比
         q = str(env.get('embed_quality') or '').lower()
         if 'degraded' in q:
