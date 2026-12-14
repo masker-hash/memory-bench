@@ -248,3 +248,53 @@ pub fn run(args: &[String]) -> Result<i32, String> {
 
     Ok(0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rs(v: &[(&str, i64)]) -> Vec<(String, i64)> {
+        v.iter().map(|(a, b)| (a.to_string(), *b)).collect()
+    }
+
+    #[test]
+    fn 对比_救回与丢掉要分开数() {
+        let a = rs(&[("A01", 3), ("A02", 1)]);
+        let b = rs(&[("A01", 1), ("A02", 3)]);
+        let c = compare(&a, &b);
+        assert_eq!(c.saved, vec!["A01".to_string()], "救回要单独列");
+        assert_eq!(c.lost, vec!["A02".to_string()], "丢掉要单独列");
+        assert_eq!(c.sa.h1, 1);
+        assert_eq!(c.sb.h1, 1, "一救一丢，净变化是 0，不许只报救回的那半");
+    }
+
+    #[test]
+    fn 对比_题集不一样必须报出来() {
+        let a = rs(&[("A01", 1), ("A02", 2)]);
+        let b = rs(&[("A01", 1)]);
+        let c = compare(&a, &b);
+        assert_eq!(c.only_a, vec!["A02".to_string()]);
+        assert!(c.only_b.is_empty());
+        assert_ne!(c.sa.n, c.sb.n, "题数不同时两个总分不能直接比");
+    }
+
+    #[test]
+    fn 对比_哨兵值不许当成名次() {
+        // -1 与 99 都是「前 k 条没进」，不许算成「从 -1 名挪到 99 名」
+        let a = rs(&[("A01", -1)]);
+        let b = rs(&[("A01", 99)]);
+        let c = compare(&a, &b);
+        assert!(c.moved.is_empty(), "{:?}", c.moved);
+        assert_eq!(c.sa.h1, 0);
+        // 从「没进」到第一名，仍要算救回
+        let c2 = compare(&rs(&[("A01", -1)]), &rs(&[("A01", 1)]));
+        assert_eq!(c2.saved, vec!["A01".to_string()]);
+    }
+
+    #[test]
+    fn 对比_MRR要按全题数除() {
+        // 两题：一题第一名、一题第 3 名 → (1 + 1/3) / 2
+        let c = compare(&rs(&[("A01", 1), ("A02", 3)]), &rs(&[("A01", 1), ("A02", 3)]));
+        assert!((c.sa.mrr - 2.0 / 3.0).abs() < 1e-9, "{}", c.sa.mrr);
+    }
+}
