@@ -14,6 +14,7 @@ pub mod score;
 pub mod selfcheck;
 pub mod spec;
 pub mod unique;
+pub mod whatif;
 
 
 
