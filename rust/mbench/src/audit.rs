@@ -84,9 +84,15 @@ fn load(raw: &str) -> Vec<Value> {
 }
 
 pub fn run() -> Result<Report, String> {
-    let qs = load(bank::QUESTIONS_RAW);
-    let ng = load(bank::ABSENT_RAW);
-    let cor = load(bank::CORPUS_RAW);
+    run_data(bank::QUESTIONS_RAW, bank::ABSENT_RAW, bank::CORPUS_RAW)
+}
+
+/// 跟 `run()` 是同一套判定，只是数据从参数来——这样测试能喂一份改坏的数据，
+/// 断言它红在对的那一项，不必动编译进去的那份。
+pub fn run_data(q_raw: &str, n_raw: &str, c_raw: &str) -> Result<Report, String> {
+    let qs = load(q_raw);
+    let ng = load(n_raw);
+    let cor = load(c_raw);
     let mut r = Report::new();
 
     println!("=== 规模 ===");

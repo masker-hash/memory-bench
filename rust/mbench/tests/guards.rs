@@ -94,3 +94,76 @@ fn 干净副本必须全过() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+// ────────── audit（37 项）的反证 ──────────
+// audit 的数据是编译进二进制的，但 `run_data` 收参数，所以这里能喂一份改坏的数据，
+// 断言它红在对的那一项——不必造目录树，也不必改源码。
+
+fn bank_file(name: &str) -> String {
+    std::fs::read_to_string(repo().join("bench").join("v2").join(name)).unwrap()
+}
+
+fn audit(q: &str, n: &str, c: &str) -> Vec<String> {
+    mbench::audit::run_data(q, n, c)
+        .expect("audit 跑不起来")
+        .bad
+}
+
+fn audit_bad(q: &str) -> Vec<String> {
+    audit(q, &bank_file("questions_absent.jsonl"), &bank_file("corpus.jsonl"))
+}
+
+#[test]
+fn 体检_原样数据必须全过() {
+    let bad = audit_bad(&bank_file("questions.jsonl"));
+    assert!(bad.is_empty(), "原样数据就红了，后面几项反证失去意义：{}", bad.join(" | "));
+}
+
+#[test]
+fn 体检_多一道题必须报出来() {
+    let q = bank_file("questions.jsonl");
+    let first = q.lines().next().expect("题库是空的");
+    let bad_q = format!("{}\n{}", first, q); // 把第一行复制到最前面
+    let bad = audit_bad(&bad_q);
+    assert!(bad.iter().any(|x| x == "真题 100 道"), "多了一道题没报：{:?}", bad);
+}
+
+#[test]
+fn 体检_答案指向不存在的语料必须报出来() {
+    let q = bank_file("questions.jsonl");
+    let key = "\"gold\": [\"";
+    let i = q.find(key).expect("题库里找不到 gold") + key.len();
+    let id: String = q[i..].chars().take_while(|c| *c != '"').collect();
+    assert!(!id.is_empty(), "gold 第一项是空的");
+    let from = format!("{}{}\"", key, id);
+    let to = format!("{}m9999\"", key);
+    let bad_q = q.replacen(&from, &to, 1);
+    assert_ne!(bad_q, q, "没改成");
+    let bad = audit_bad(&bad_q);
+    assert!(
+        bad.iter().any(|x| x == "每道真题的答案 id 都在语料里"),
+        "答案指向不存在的语料没报：{:?}",
+        bad
+    );
+}
+
+#[test]
+fn 体检_两句一样的问句必须报出来() {
+    let q = bank_file("questions.jsonl");
+    let key = "\"q\": \"";
+    let mut it = q.match_indices(key);
+    let (p1, _) = it.next().expect("题库里找不到 q");
+    let (p2, _) = it.next().expect("只有一处 q");
+    let get = |p: usize| -> String { q[p + key.len()..].chars().take_while(|c| *c != '"').collect() };
+    let q1 = get(p1);
+    let q2 = get(p2);
+    assert_ne!(q1, q2, "前两道题的问句本来就一样");
+    let bad_q = q.replacen(&format!("{}{}\"", key, q2), &format!("{}{}\"", key, q1), 1);
+    assert_ne!(bad_q, q, "没改成");
+    let bad = audit_bad(&bad_q);
+    assert!(
+        bad.iter().any(|x| x == "没有两句一模一样的问句"),
+        "重复问句没报：{:?}",
+        bad
+    );
+}

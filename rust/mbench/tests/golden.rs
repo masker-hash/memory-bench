@@ -2,7 +2,6 @@
 //! 这两条是「Rust 版能不能替代 Python 版」的唯一凭据——跑 `cargo test` 就知道。
 
 use serde_json::Value;
-use std::process::Command;
 
 fn exe() -> std::path::PathBuf {
     // 测试里直接调同一份库函数，不依赖外部二进制；需要端到端时再用 env!("CARGO_BIN_EXE")

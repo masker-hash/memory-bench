@@ -39,7 +39,7 @@ mingw 链接器会打不开输出文件，必须把 target 目录指到纯 ASCII
 $env:CARGO_TARGET_DIR = "F:\Temp\mb-target"
 cd rust\mbench
 cargo build --release
-cargo test --release          # 20 项：指纹、分档、100 题真跑成绩、挑题规则、成绩单结构、施工单、对比账、结论台账，外加 6 项台账反证、3 项自检反证
+cargo test --release          # 24 项：指纹、分档、100 题真跑成绩、挑题规则、成绩单结构、施工单、对比账、结论台账，外加 6 项台账反证、3 项自检反证、4 项体检反证
 ```
 
 `rust\build.ps1` 把上面这些包好了，直接跑它也行。
