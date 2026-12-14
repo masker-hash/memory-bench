@@ -287,6 +287,34 @@ fn 用法行要把每个子命令都列上() {
     );
 }
 
+/// docs/字面唯一.md 那张三档表是对外说法的一部分（65% 要拆成 56.6/60.2/63.5 说）。
+/// 以前那三行只能靠「当时手跑过」撑着；这条把它们钉在 0.51 那份结果文件上。
+#[test]
+fn 严口径三档就是文档里那三个数() {
+    use mbench::unique;
+    let root = exe().join("../..");
+    let res = root.join("bench/results/v51_100.json");
+    if !res.exists() {
+        eprintln!("跳过：本机没有 {}", res.display());
+        return;
+    }
+    let path = res.to_str().unwrap();
+    let hit = unique::hit_ids(path).expect("结果文件里读不出命中题号");
+    let rows = unique::analyse(3, 6, &hit);
+    // (剔题线, 有独占的题数, 其中命中, 剔掉后剩几道, 剔掉后的 @1)
+    let want = [(3usize, 24, 22, 76, 56.6f64), (4, 12, 12, 88, 60.2), (5, 4, 4, 96, 63.5)];
+    for (min, n, nhit, kept, rate) in want {
+        let d = unique::split_drop(&rows, &hit, min);
+        assert_eq!((d.n, d.hit, d.kept), (n, nhit, kept), "≥{} 字那档的道数对不上", min);
+        assert_eq!(n + kept, 100, "≥{} 字那档剔掉前后应正好 100 道", min);
+        assert!(
+            (d.rate() - rate).abs() < 0.05,
+            "≥{} 字那档剔掉后应是 {:.1}%，实得 {:.1}%",
+            min, rate, d.rate()
+        );
+    }
+}
+
 /// `fp --rust` 打印的块必须能原样贴回 bank.rs：每行都要在源码里找得到。
 /// 反过来也说明「源码里的常量就是现算出来的」，手抄抄错的串会在这里暴露。
 #[test]
