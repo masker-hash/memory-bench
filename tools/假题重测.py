@@ -44,14 +44,32 @@ def main():
     ap.add_argument('--k', type=int, default=5)
     ap.add_argument('--out', required=True)
     ap.add_argument('--code', default='', help='代码来源：镜像 tag 或 commit')
+    ap.add_argument('--write-order', default='file',
+                    help='灌库顺序：file（默认，按 corpus.jsonl）/ reverse / sorted / shuffle:<种子>。'
+                         '用来量「同一批语料换个写下顺序，名次会不会变」')
     a = ap.parse_args()
 
     rb = _load('rb', os.path.join(ROOT, 'bench', 'run_bench.py'))
-    corpus = rb.load_jsonl(os.path.join(ROOT, 'bench', 'v2', 'corpus.jsonl'))
+    corpus0 = rb.load_jsonl(os.path.join(ROOT, 'bench', 'v2', 'corpus.jsonl'))
+    corpus = list(corpus0)
     questions = rb.load_jsonl(os.path.join(ROOT, 'bench', 'v2', 'questions.jsonl'))
     absent = rb.load_jsonl(os.path.join(ROOT, 'bench', 'v2', 'questions_absent.jsonl'))
-    print('题库 %d 真题 / %d 假题 / %d 语料，灌进 %s' % (
-        len(questions), len(absent), len(corpus), a.base))
+
+    wo = (a.write_order or 'file').strip()
+    if wo == 'reverse':
+        corpus = list(reversed(corpus))
+    elif wo == 'sorted':
+        corpus = sorted(corpus, key=lambda c: c['id'])
+    elif wo.startswith('shuffle:'):
+        import random
+        seed = int(wo.split(':', 1)[1])
+        corpus = list(corpus)
+        random.Random(seed).shuffle(corpus)
+    elif wo != 'file':
+        raise SystemExit('--write-order 只认 file / reverse / sorted / shuffle:<种子>')
+
+    print('题库 %d 真题 / %d 假题 / %d 语料，灌进 %s（顺序 %s）' % (
+        len(questions), len(absent), len(corpus), a.base, wo))
 
     t0 = time.time()
     # 一遍写库 + 只问真题
@@ -108,8 +126,8 @@ def main():
 
     out = {'at': time.strftime('%Y-%m-%dT%H:%M:%S'),
            'env': {'set': len(questions) + len(absent), 'k': a.k, 'corpus_n': len(corpus),
-                   'corpus_fp': rb.corpus_fp(corpus), 'write_scope': 'bench',
-                   'fresh_lib': True, 'state': st},
+                   'corpus_fp': rb.corpus_fp(corpus0), 'write_scope': 'bench',
+                   'write_order': wo, 'fresh_lib': True, 'state': st},
            'corpus': len(corpus), 'questions': len(questions),
            'summary': {'http': real, 'absent': absent_pack},
            'absent_mode': 'inject',

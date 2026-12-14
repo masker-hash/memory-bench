@@ -310,6 +310,24 @@
    },
    "scope": "0.52 题面 + 118 条语料 + 0.6.86 + 默认 policy（policy_fp a2e088b47e2512ff 记在每份成绩单的 env.state 里）；说明「换库重建」在这套条件下不是噪声源",
    "status": "active"
+  },
+  {
+   "id": "C-025",
+   "say": "关掉 recency_enabled / expand.enabled / query.rewrite 三个 policy 键，100 题名次与「什么都不改的对照」一致——这三个键在 0.6.86 默认口径下推不动分",
+   "kind": "manual",
+   "verify": "python tools\\条件敏感.py --base <空库> --token <t> --set recency_enabled=false --ref bench\\results\\v52_114.json，再跑一次不带 --set 的对照；两份都要换回 72/95~96/99、挪动集合相同",
+   "scope": "同一份库（倒序灌，118 条语料）只问不写；policy 改前备份、跑完还原。`channel_weights.recent` 默认就是 0.0，所以 recency 通道本就没开",
+   "status": "active",
+   "source": "bench/results/v52_114_control.json"
+  },
+  {
+   "id": "C-026",
+   "say": "语料写库顺序最多动 1 道：倒序让 A01 从第 4 到第 3（@1 不动、@3 95→96），打乱顺序 0 道变化",
+   "kind": "manual",
+   "verify": "python tools\\漂移.py --runs bench\\results\\v52_114.json,bench\\results\\v52_114_shuffle7.json,bench\\results\\v52_114_reverse.json",
+   "scope": "0.52 题面、默认 policy、三个独立空库；0.51 那轮同形（v51_100_order.json：orig 65/92、shuf 65/92、rev 65/93）",
+   "status": "active",
+   "source": "bench/results/v52_114_reverse.json"
   }
  ]
 }
