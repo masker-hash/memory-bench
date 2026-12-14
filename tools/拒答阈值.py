@@ -92,12 +92,22 @@ def ask(base, token, q, floor, n=3, chars=900):
         return json.loads(r.read().decode('utf-8', 'replace')) or {}
 
 
-def score_floor(base, token, real, fake, back, floor, k=3):
-    """一档 floor 跑完两侧，返回这一档的数。"""
+def score_floor(base, token, real, fake, back, floor, k=3, collect=False):
+    """一档 floor 跑完两侧，返回这一档的数。
+
+    collect=True 时另记每道题的 top1 分数（假题 fake_top1、真题 real_top1）。
+    floor 只决定「够不够分进结果」，不改变同一次检索的最高分，所以分数在各档之间
+    是同一份东西；跑最低一档（0.08）就能拿全，count==0 的那道记 None。
+    """
     rej_fake = 0
     fake_pass = []
+    fake_top1 = {}
     for q in fake:
         j = ask(base, token, q['q'], floor)
+        items = j.get('items') or []
+        if collect:
+            sc = [it.get('score') for it in items if isinstance(it, dict) and it.get('score') is not None]
+            fake_top1[q['id']] = round(max(sc), 3) if sc else None
         if (j.get('count') or 0) == 0:
             rej_fake += 1
         else:
@@ -105,22 +115,31 @@ def score_floor(base, token, real, fake, back, floor, k=3):
     miss_real = 0
     hit3 = 0
     empty_ids = []
+    real_top1 = {}
     for q in real:
         j = ask(base, token, q['q'], floor)
+        items = j.get('items') or []
+        if collect:
+            sc = [it.get('score') for it in items if isinstance(it, dict) and it.get('score') is not None]
+            real_top1[q['id']] = round(max(sc), 3) if sc else None
         if (j.get('count') or 0) == 0:
             miss_real += 1
             empty_ids.append(q['id'])
             continue
         ids = []
-        for it in (j.get('items') or []):
+        for it in items:
             mid = it.get('id') if isinstance(it, dict) else it
             if mid:
                 ids.append(back.get(mid, mid))
         if any(g in ids[:k] for g in q['gold']):
             hit3 += 1
-    return {'floor': floor, 'fake_refused': rej_fake, 'fake_n': len(fake),
-            'real_missed': miss_real, 'real_n': len(real),
-            'real_hit3': hit3, 'empty_ids': empty_ids, 'fake_pass_ids': fake_pass}
+    out = {'floor': floor, 'fake_refused': rej_fake, 'fake_n': len(fake),
+           'real_missed': miss_real, 'real_n': len(real),
+           'real_hit3': hit3, 'empty_ids': empty_ids, 'fake_pass_ids': fake_pass}
+    if collect:
+        out['fake_top1'] = fake_top1
+        out['real_top1'] = real_top1
+    return out
 
 
 def summarize(rows):
@@ -157,6 +176,40 @@ def do_selftest():
     ok += 1
     assert ask.__name__ == 'ask' and fill.__name__ == 'fill'
     ok += 1
+    # --scores 的收集：给假的 inject 返回，看 top1 取最大、空结果记 None
+    class _FakeResp(object):
+        def __init__(self, obj):
+            self._b = json.dumps(obj).encode('utf-8')
+
+        def read(self):
+            return self._b
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    real_ask = globals()['ask']
+
+    def _ask(base, token, q, floor, n=3, chars=900):
+        if q == '空':
+            return {'count': 0, 'items': []}
+        return {'count': 2, 'items': [{'id': 'x', 'score': 0.11}, {'id': 'y', 'score': 0.62}]}
+
+    globals()['ask'] = _ask
+    try:
+        r = score_floor('b', 't', [{'id': 'R1', 'q': '问', 'gold': ['m1']}],
+                        [{'id': 'F1', 'q': '问'}, {'id': 'F2', 'q': '空'}],
+                        {}, 0.1, collect=True)
+        assert r['fake_top1']['F1'] == 0.62, r['fake_top1']
+        assert r['fake_top1']['F2'] is None
+        assert r['real_top1']['R1'] == 0.62
+        ok += 1
+        assert 'fake_top1' not in score_floor('b', 't', [], [{'id': 'F1', 'q': '问'}], {}, 0.1)
+        ok += 1
+    finally:
+        globals()['ask'] = real_ask
     assert FLOORS == sorted(FLOORS) and FLOORS[0] > 0
     ok += 1
     # 一行数不出负数
@@ -173,6 +226,8 @@ def main():
     ap.add_argument('--out', default=os.path.join(ROOT, 'bench', 'results', 'refuse_scan.json'))
     ap.add_argument('--fill', action='store_true', help='先把 118 条灌进去（空库才用）')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--scores', action='store_true',
+                    help='额外记每道题的 top1 分数（配合低档如 --floors 0.08 跑一次即可拿全）')
     a = ap.parse_args()
     if a.selftest:
         do_selftest()
@@ -197,7 +252,7 @@ def main():
     rows = []
     for fl in floors:
         t0 = time.time()
-        r = score_floor(a.base, a.token, real, fake, back, fl)
+        r = score_floor(a.base, a.token, real, fake, back, fl, collect=a.scores)
         r['sec'] = round(time.time() - t0, 1)
         rows.append(r)
         print('floor %.2f：假题拒 %d/%d，真题误拒 %d/%d，真题 inject 命中@3 %d/%d（%.0f 秒）'
@@ -210,7 +265,7 @@ def main():
           % (s['best'], s['best_fake'], rows[0]['fake_n'], s['best_miss'], rows[0]['real_n']))
     res = {'at': time.strftime('%Y-%m-%dT%H:%M:%S'), 'base': a.base,
            'corpus_n': len(corpus), 'n': {'real': len(real), 'fake': len(fake)},
-           'rows': rows, 'summary': s}
+           'scores': a.scores, 'rows': rows, 'summary': s}
     if a.out:
         with io.open(a.out, 'w', encoding='utf-8') as f:
             json.dump(res, f, ensure_ascii=False, indent=1)
