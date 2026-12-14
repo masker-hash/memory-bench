@@ -147,6 +147,19 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             }
             Ok(format!("复算 {:.0}/{:.0} → {:.1}–{:.1}", k, n, lo, hi))
         }
+        // 成对检验也算说法：0.52 的「+4」到底算不算提升，得由这条当场算
+        "mcnemar" => {
+            let b = num(&m, "saved").ok_or_else(|| "mcnemar 类要给 saved".to_string())?;
+            let c = num(&m, "lost").ok_or_else(|| "mcnemar 类要给 lost".to_string())?;
+            let (b, c) = (b as u64, c as u64);
+            let p = crate::stats::mcnemar_exact(b, c);
+            if let Some(want) = num(&m, "p") {
+                if (want - p).abs() > 0.005 {
+                    return Err(format!("p 写 {:.3}，复算 {:.3}", want, p));
+                }
+            }
+            Ok(format!("复算 {} 救 {} 丢 → p = {:.3}", b, c, p))
+        }
         "score100" | "band" | "multi" => {
             let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
             let ans = score::load_answers(&txt)?;

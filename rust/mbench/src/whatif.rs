@@ -287,6 +287,21 @@ pub fn run(args: &[String]) -> Result<i32, String> {
         }
     }
     println!();
+    // 成对看：同一批题、只有金标变了，能翻的只有这几道。这才是可检验的量。
+    let (mut saved, mut lost) = (0u64, 0u64);
+    for l in &rep.lines {
+        let was = l.old_rank == 1;
+        let now = l.new_rank == 1;
+        if !was && now {
+            saved += 1;
+        } else if was && !now {
+            lost += 1;
+        }
+    }
+    let p = crate::stats::mcnemar_exact(saved, lost);
+    println!("成对看（同一批题，只有金标变了）：救回 {} 道、丢掉 {} 道", saved, lost);
+    println!("  McNemar 精确检验：{}", crate::stats::verdict(p, saved, lost));
+    println!();
     println!("这还只是「口径修订」，不是性能提升：指纹会全变，旧结果作废。");
     println!("MRR 与耗时离线算不出来（结果文件只留前 k 条），对外数字仍要六次真跑取中位。");
     Ok(0)
