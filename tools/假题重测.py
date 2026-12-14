@@ -96,7 +96,10 @@ def main():
 
     st = {}
     try:
-        st = _load('libzt', os.path.join(HERE, '库状态.py')).lib_state(a.base)
+        # 必须把 token 传进去：`/v1/policy` 要鉴权，不带 token 会 401，
+        # 成绩单就丢掉了 policy 指纹——2026-12-14 晚正是因为这个，才说不清
+        # 「发布那次 70 与今天 71/71/71」到底差在条件还是差在噪声。
+        st = _load('libzt', os.path.join(HERE, '库状态.py')).lib_state(a.base, a.token)
     except Exception as e:  # 库状态拿不到不该让整轮白跑
         st = {'error': str(e)}
     st['ran_at'] = datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S%z')

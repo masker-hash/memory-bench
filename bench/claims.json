@@ -299,6 +299,17 @@
    },
    "scope": "同一份 114 口径结果文件；软信号只当「库自己说很可能没有」的参照，不是拒答",
    "status": "active"
+  },
+  {
+   "id": "C-024",
+   "say": "三个独立重建的空库（同版本、同默认 policy）各跑一遍 114 口径：@1 71 / @3 95 / @5 99 / MRR 0.831 逐遍一致，逐题 0 道挪动",
+   "kind": "det",
+   "source": "bench/results/v52_114_runs.json",
+   "metrics": {
+    "runs": 3
+   },
+   "scope": "0.52 题面 + 118 条语料 + 0.6.86 + 默认 policy（policy_fp a2e088b47e2512ff 记在每份成绩单的 env.state 里）；说明「换库重建」在这套条件下不是噪声源",
+   "status": "active"
   }
  ]
 }

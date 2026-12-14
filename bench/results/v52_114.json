@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T23:03:38",
+ "at": "2026-12-14T23:26:26",
  "env": {
   "set": 114,
   "k": 5,
@@ -8,9 +8,16 @@
   "write_scope": "bench",
   "fresh_lib": true,
   "state": {
-   "error": "HTTP Error 401: Unauthorized",
-   "ran_at": "2026-12-14 23:03:38+0800",
-   "code": "image mnemo:20261130-dry / app 0.6.86 / 默认 policy / 无别名表"
+   "policy_fp": "a2e088b47e2512ff",
+   "expand.enabled": true,
+   "recency_enabled": true,
+   "query.rewrite": true,
+   "version": "0.6.86",
+   "active": 118,
+   "edges": 376,
+   "schema": "20",
+   "ran_at": "2026-12-14 23:26:26+0800",
+   "code": "空库 0.6.86 默认 policy（本次起 env.state 落 policy_fp）"
   }
  },
  "corpus": 118,
@@ -25,8 +32,8 @@
    "rate@3": 0.95,
    "rate@5": 0.99,
    "mrr@5": 0.831,
-   "p50_ms": 112.67,
-   "p90_ms": 137.62,
+   "p50_ms": 166.76,
+   "p90_ms": 322.41,
    "bands": {
     "fact": {
      "n": 9,
