@@ -48,6 +48,14 @@ def load_lib_state():
     return m
 
 
+def load_gate():
+    p = os.path.join(HERE, '就绪闸.py')
+    spec = importlib.util.spec_from_file_location('gate', p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def get_json(url, token='', timeout=20):
     req = urllib.request.Request(url, headers={'Accept': 'application/json'})
     if token:
@@ -98,6 +106,14 @@ def main():
     mapping = build_mapping(a.base, corpus, a.token)
     print('库里 118 条语料全在，开始只问不写（%d 题）' % len(picked))
 
+    # 2026-12-16：跑前过一道就绪闸。别名表缓存 60 秒不清，灌完立刻测会少 1 道
+    # （见 docs\别名缓存-20261215.md）。这里只提示不改 policy——复跑常指向别人的库，
+    # 擅自动人家的配置比多报 1 道更糟。
+    gate = load_gate()
+    alias_pol = gate.read_alias_policy(a.base, a.token)
+    alias_state, alias_why = gate.judge(alias_pol)
+    print('别名缓存：%s —— %s' % (alias_state, alias_why))
+
     t0 = time.time()
     rows, lat, _ = rb.http_backend(a.base, a.token, corpus, picked, a.k,
                                    quiet=True, absent=None, absent_mode='off', mapping=mapping)
@@ -110,6 +126,8 @@ def main():
     st = load_lib_state().lib_state(a.base, a.token)
     st['ran_at'] = datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S%z')
     st['mode'] = '复跑（只问不写）'
+    st['alias_gate'] = alias_state
+    st['alias_ttl_s'] = alias_pol.get('alias.ttl_s')
     if a.code:
         st['code'] = a.code
     env['state'] = st

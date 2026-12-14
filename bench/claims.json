@@ -799,6 +799,24 @@
    "verify": "python -c \"import importlib.util as u;s=u.spec_from_file_location('d','tools/判别力.py');m=u.module_from_spec(s);s.loader.exec_module(m);print(m.mcnemar_exact(20,5))\" 应给 0.004077；四格由 discrim.json 的 grid 去掉 S01 后重数",
    "scope": "基线与口径同 C-055 那条（100 题 / 前 1 名 / 离线三基线 hybrid）。这里只改系统侧那 1 道的口径，基线成绩单不动；不是检索变强，是把一道冤枉账从分母里拿掉",
    "status": "active"
+  },
+  {
+   "id": "C-062",
+   "say": "开跑前把 alias.ttl_s 设成 1 秒，同一套语料同一顺序跑出来是 72、S01 第 1；不设的时候是 71、S01 第 2，两份成绩单的 schema 都是 20、edges 都是 376，差别只在开跑前有没有把缓存设短。另外 52 份历史成绩单里只有这 1 份记下了别名缓存寿命，之前那些口径在账面上不可判定",
+   "kind": "manual",
+   "source": "bench/results/gt_base.json",
+   "verify": "python tools\\重建一致.py --build --base <新空库> --token <t> --order orig --out x.json（开跑前会自动 arm，成绩单 env.state 应有 alias_gate=ready、alias_ttl_s=1、@1 72）；python tools\\就绪闸.py --audit 看历史成绩单记没记缓存寿命",
+   "metrics": {
+    "at1_gated": 72,
+    "at1_ungated": 71,
+    "schema": 20,
+    "edges": 376,
+    "alias_ttl_s": 1,
+    "scoresheets": 52,
+    "scoresheets_with_ttl": 1
+   },
+   "scope": "0.6.87 / 118 条 / 100 题 / 默认 policy 其余键不动，全新空库 7841。闸只调 alias.ttl_s，复跑只在跑前提示不改配置。生产库仍是 60 秒、channel_weights 缺 alias 两键（取值兜底 1.0），这部分只读没改",
+   "status": "active"
   }
  ]
 }

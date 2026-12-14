@@ -44,6 +44,14 @@ def load_lib_state():
     return m
 
 
+def load_gate():
+    p = os.path.join(HERE, '就绪闸.py')
+    spec = importlib.util.spec_from_file_location('gate', p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def build(base, token, order, out, code='', k=5, qset=100):
     """往一个**空库**里按指定顺序灌 118 条语料，然后问 100 道题，出成绩单。
 
@@ -64,6 +72,13 @@ def build(base, token, order, out, code='', k=5, qset=100):
         random.Random(int(val or 0)).shuffle(seq)
 
     print('往 %s 灌 %d 条（顺序 %s），然后问 %d 题…' % (base, len(seq), order, len(questions)))
+    # 2026-12-16：灌库前把别名表缓存调到 1 秒。别名的整表缓存 60 秒且写入不清，
+    # 灌完立刻测会读到旧表、少 1 道（见 docs\别名缓存-20261215.md）。先设再灌，
+    # 灌库过程中缓存也一直是新鲜的，跑出来的就是「就绪口径」。
+    gate = load_gate()
+    gate_ok, gate_pol = gate.do_arm(base, token, quiet=True)
+    print('  就绪闸：alias.ttl_s=%s 回读%s' % (gate_pol.get('alias.ttl_s', '读不到'),
+                                          '通过' if gate_ok else '没通过（这份成绩单可能仍是灌完即测口径）'))
     rows, lat, _ = rb.http_backend(base, token, seq, questions, k, quiet=False,
                                    absent=None, absent_mode='off', mapping=None)
     summ = rb.summarize(rows, lat, 'off')
@@ -75,6 +90,8 @@ def build(base, token, order, out, code='', k=5, qset=100):
     st = load_lib_state().lib_state(base, token)
     st['ran_at'] = datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S%z')
     st['write_order'] = order
+    st['alias_gate'] = 'ready' if gate_ok else 'stale_possible'
+    st['alias_ttl_s'] = gate_pol.get('alias.ttl_s')
     if code:
         st['code'] = code
     env['state'] = st
