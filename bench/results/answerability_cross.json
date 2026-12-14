@@ -1,0 +1,19 @@
+{
+ "run": "v52_114.json",
+ "cross": {
+  "直接": {
+   "hit": 45,
+   "total": 63
+  },
+  "聚合": {
+   "hit": 22,
+   "total": 32
+  },
+  "缺": {
+   "hit": 4,
+   "total": 5
+  }
+ },
+ "hit_total": 71,
+ "hit_single": 45
+}
