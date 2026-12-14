@@ -24,7 +24,7 @@
 | `mbench dump questions\|absent\|corpus --out 文件` | 从内嵌数据重建 JSONL（重建副本、打包都走它） |
 | `mbench score --answers 结果.json --set 100 [--out 成绩.json] [--json]` | 判分，规则与旧 `判分.py` 逐条对齐 |
 | `mbench whatif --answers 结果.json --edits 改动.json` | 改题预演：拿着一份跑分结果离线算「把金标改成这样，@1 / @3 / @5 变成多少」，逐题给出名次前后；只认金标改动，改题面（带 `q`）直接拒绝，MRR／耗时算不出来 |
-| `mbench unique [--answers 结果.json] [--min 3] [--max 6]` | 字面唯一性体检：问句里有没有「全库只在一个条目出现」的片段；加 `--answers` 还会给出**严口径**——独占 ≥4 字的有几道、剔掉后剩几道、@1 掉到多少（对外报 65% 必须带的那一句就由它算） |
+| `mbench unique [--answers 结果.json] [--min 3] [--max 6]` | 字面唯一性体检：问句里有没有「全库只在一个条目出现」的片段；加 `--answers` 还会给出**严口径**三档（≥3 / ≥4 / ≥5 字各剔掉几道、剩几道、@1 掉到多少）——对外报 65% 必须带「剔掉后」那一句，就由它算 |
 | `mbench misses --answers 结果.json [--band 档位] [--top N] [--gold]` | 失手台账：第一名没中的题逐条列出，第一条返回谁、金标排第几；加 `--gold` 把两边正文摊开并打五种机械标签（旧条抢新条／归属抢位／过程条抢位／多答案题／比较题） |
 | `mbench spec [--doc 文档] [--results 结果.json] [--gaps 分差.json]` | 施工单对账：`docs/失手规格.md` 那 33 行逐列对 `v51_100.json` 和 `v51_100_gaps.json`——题号/档位/名次/题面/分差/第一名/金标标题，对不上逐条报。**不进包**（`docs/` 不随包发），挂在 CI 上 |
 | `mbench diff --a 旧结果.json --b 新结果.json [--show N]` | 两次跑分对比：第一名救回几道、丢掉几道、净变化，逐题名次怎么挪；两份题集不一致会单独告警。改完检索先用它出账 |

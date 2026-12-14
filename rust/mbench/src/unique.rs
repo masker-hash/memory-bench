@@ -290,19 +290,23 @@ fn main_run(args: &[String], min: usize, max: usize) -> Result<i32, String> {
         }
         println!();
 
-        // 五、严口径：对外报数必须拆开的那一段，这轮开始由这里算，不再手算
-        let d4 = split_drop(&rows, hit, 4);
-        println!("五、严口径（独占 ≥4 字，命中算「字面送的」）");
+        // 五、严口径：对外报数必须拆开的那一段，这轮开始由这里算，不再手算。
+        // 三档一起打（≥3 / ≥4 / ≥5），因为 `docs/字面唯一.md` 那张表就是这三行——
+        // 文档上的每个数都得能从一条命令里复算出来。
+        println!("五、严口径（独占 ≥N 字，命中的算「字面送的」）");
+        for minlen in [3usize, 4, 5] {
+            let d = split_drop(&rows, hit, minlen);
+            println!(
+                "  ≥{} 字：{:>2} 道有独占，其中命中 {:>2} 道；剔掉后剩 {:>3} 道，@1 = {:.1}%",
+                minlen,
+                d.n,
+                d.hit,
+                d.kept,
+                d.rate()
+            );
+        }
         println!(
-            "  {} 道题有 ≥4 字独占，其中命中 {} 道（{:.0}%）",
-            d4.n,
-            d4.hit,
-            if d4.n == 0 { 0.0 } else { 100.0 * d4.hit as f64 / d4.n as f64 }
-        );
-        println!(
-            "  剔掉这些题：剩 {} 道，@1 = {:.1}%（全卷 {:.1}%）——对外报 65% 时必须带上这一句",
-            d4.kept,
-            d4.rate(),
+            "  全卷 @1 = {:.1}%——对外报这个数时必须带「剔掉后」那一行",
             if rows.is_empty() { 0.0 } else { 100.0 * hit.len() as f64 / rows.len() as f64 }
         );
         println!();
