@@ -883,6 +883,27 @@
    },
    "scope": "服务端 mnemo:20261130-dry（0.6.87）、默认 policy、就绪闸 alias.ttl_s=1；换版本或改题后这三个数不该再一样",
    "status": "active"
+  },
+  {
+   "id": "C-067",
+   "say": "默认 floor 0.12 下 14 道假题一道都没被拒（14 道全返回条目）、100 道真题也一道没误拒；要拒 7 道假题得把 floor 提到 0.30，代价是 18 道真题被误拒、inject 命中@3 从 95 掉到 69；提到 0.50 也只拒到 11 道，真题已误拒 77 道。即使 0.50 仍有 3 道假题过关（N02 Mesh 子节点、N04 弟弟家、N05 扫地机牌子），都是真实体名加一个库里没有的限定词",
+   "kind": "manual",
+   "source": "docs/拒答阈值-20261215.md",
+   "verify": "python tools\\拒答阈值.py --base <已灌 118 条的空库> --floors 0.08,0.12,0.16,0.20,0.30,0.35,0.40,0.50，看八行数与 refs 一致；fake_pass_ids 在 0.30 与 0.50 两档应包含 N02/N04/N05",
+   "metrics": {
+    "floors": 8,
+    "at12_refused": 0,
+    "at12_missed": 0,
+    "at30_refused": 7,
+    "at30_missed": 18,
+    "at30_hit3": 69,
+    "at50_refused": 11,
+    "at50_missed": 77,
+    "at50_hit3": 20,
+    "stubborn": 3
+   },
+   "scope": "服务端 0.6.87、默认 policy、就绪口径、inject 路径（n=3 chars=900 scope=bench）；假题只有 14 道，相两点之间不是真差别，看曲线形状",
+   "status": "active"
   }
  ]
 }
