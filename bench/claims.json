@@ -949,6 +949,21 @@
    },
    "scope": "两个库都在同一台 NAS、同一镜像 mnemo:20261130-dry、同一 118 条语料与就绪口径；不同台机器或换版本没验",
    "status": "active"
+  },
+  {
+   "id": "C-071",
+   "say": "发版前的十二项检查已收成一条命令（tools\\验收.py），按 CI 顺序跑完给「可以发 / 不能发」；它附带的三方清单对齐第一次运行就抓到 库状态.py 有 --selftest 却从未进 CI 冒烟列表",
+   "kind": "manual",
+   "source": "docs/验收-20261216.md",
+   "verify": "python tools\\验收.py 十四项全通过；python tools\\验收.py --check-lists 报「工具清单三方对齐」",
+   "metrics": {
+    "steps": 14,
+    "tools": 28,
+    "ci_list": 29,
+    "selftest_cases": 9
+   },
+   "scope": "只管「该跑的跑了、都过了」，不连服务不碰库，看不出分数变化；编译层面的问题仍只有 CI 能发现",
+   "status": "active"
   }
  ]
 }
