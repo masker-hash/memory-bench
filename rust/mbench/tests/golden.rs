@@ -55,8 +55,8 @@ fn 分档分布就是文档里那组数() {
 fn 一百题真跑的成绩能复现() {
     use mbench::bank;
     use mbench::score;
-    // 0.51 定稿那次 100 题真跑的结果（bench/results/v51_draft_100.json）
-    let p = exe().join("../../bench/results/v51_draft_100.json");
+    // 0.52 那版 100 题真跑的结果（bench/results/v51_draft_100.json）
+    let p = exe().join("../../bench/results/v52_100.json");
     let Ok(txt) = std::fs::read_to_string(&p) else {
         eprintln!("跳过：本机没有 {}（结果文件不进包，属正常）", p.display());
         return;
@@ -66,12 +66,12 @@ fn 一百题真跑的成绩能复现() {
     let ng = bank::absents();
     let r = score::grade(&qs, &ng, &answers, 100).unwrap();
     assert_eq!(r["n"].as_u64(), Some(100));
-    assert_eq!(r["hit"].as_u64(), Some(65), "@1 应命中 65 道");
-    assert_eq!(r["at1"].as_f64(), Some(65.0));
-    assert_eq!(r["at3"].as_f64(), Some(92.0));
+    assert_eq!(r["hit"].as_u64(), Some(70), "@1 应命中 70 道");
+    assert_eq!(r["at1"].as_f64(), Some(70.0));
+    assert_eq!(r["at3"].as_f64(), Some(94.0));
     assert_eq!(r["at5"].as_f64(), Some(99.0));
-    assert_eq!(r["multi_n"].as_u64(), Some(33));
-    assert_eq!(r["multi_rate"].as_f64(), Some(72.7));
+    assert_eq!(r["multi_n"].as_u64(), Some(36));
+    assert_eq!(r["multi_rate"].as_f64(), Some(75.0));
 }
 
 #[test]
@@ -287,13 +287,13 @@ fn 用法行要把每个子命令都列上() {
     );
 }
 
-/// docs/字面唯一.md 那张三档表是对外说法的一部分（65% 要拆成 56.6/60.2/63.5 说）。
-/// 以前那三行只能靠「当时手跑过」撑着；这条把它们钉在 0.51 那份结果文件上。
+/// docs/字面唯一.md 那张三档表是对外说法的一部分（70% 要拆成 63.2/65.9/68.8 说）。
+/// 以前那三行只能靠「当时手跑过」撑着；这条把它们钉在 0.52 那份结果文件上。
 #[test]
 fn 严口径三档就是文档里那三个数() {
     use mbench::unique;
     let root = exe().join("../..");
-    let res = root.join("bench/results/v51_100.json");
+    let res = root.join("bench/results/v52_100.json");
     if !res.exists() {
         eprintln!("跳过：本机没有 {}", res.display());
         return;
@@ -302,7 +302,7 @@ fn 严口径三档就是文档里那三个数() {
     let hit = unique::hit_ids(path).expect("结果文件里读不出命中题号");
     let rows = unique::analyse(3, 6, &hit);
     // (剔题线, 有独占的题数, 其中命中, 剔掉后剩几道, 剔掉后的 @1)
-    let want = [(3usize, 24, 22, 76, 56.6f64), (4, 12, 12, 88, 60.2), (5, 4, 4, 96, 63.5)];
+    let want = [(3usize, 24, 22, 76, 63.2f64), (4, 12, 12, 88, 65.9), (5, 4, 4, 96, 68.8)];
     for (min, n, nhit, kept, rate) in want {
         let d = unique::split_drop(&rows, &hit, min);
         assert_eq!((d.n, d.hit, d.kept), (n, nhit, kept), "≥{} 字那档的道数对不上", min);

@@ -70,9 +70,9 @@ for name, want in BAND10:
 
 multi_gold = sum(1 for q in qs if len(q.get("gold") or []) >= 2)
 has_needs  = sum(1 for q in qs if q.get("needs"))
-line("多答案题 26 道", multi_gold == 26, "实际 %d" % multi_gold)
+line("多答案题 30 道", multi_gold == 30, "实际 %d" % multi_gold)
 line("带 needs 的题 7 道", has_needs == 7, "实际 %d" % has_needs)
-line("多跳合计 33 道", multi_gold + has_needs == 33, "实际 %d" % (multi_gold + has_needs))
+line("多跳合计 37 道", multi_gold + has_needs == 37, "实际 %d" % (multi_gold + has_needs))
 ids = [q["id"] for q in qs]
 line("id 不重复", len(ids) == len(set(ids)), "共 %d 个" % len(ids))
 
@@ -216,13 +216,17 @@ else:
 print("\n[6] 文档里的指纹")
 import re
 ALLOWED = {"06577d22d916335a", "9283479580288d26", "188e519c1c2f2a31", "1480203349817748",
+           # 0.52 现役
+           "060076cc38923a76", "0320ce1e5755fe4f", "e6df1d3377f65240",
+           "0d614e81b42dc83f", "c3c68305a8ee60b2", "43b0e532e0c1f3e7",
+           # 0.51 及更早（CHANGELOG 是历史）
            "8c08203e993abf29", "08848daf322c07a6", "f432fa08196fdd3e",
            "819071c92cf38232", "cb5df8a890534926", "458459dff9cf0e50",
            "cdd083fe191bca7f",
            "f408025d51db95a3", "9fd8c72cb542dd2b", "c3ab0eb736e9d709",
            "fa32bb1c8a2cd3a3", "89fe45917be28247",
            "1a1074834a8b87e2", "4a99dcde35991b42",
-                         "6d0223bcbb976c93", "1e396f9ed8b4aa7c", "3013026d453ff212"}
+           "6d0223bcbb976c93", "1e396f9ed8b4aa7c", "3013026d453ff212"}
 for fn in ["AGENT.md", "README.md", "收分.py", "提交.py", "LICENSE", "LICENSE-CONTENT", "NOTICE", "CITATION.cff", "发布说明.md"]:
     p = os.path.join(BASE, fn)
     if not os.path.exists(p):
@@ -265,8 +269,8 @@ else:
 print("\n[8.1] 横评页 100 道块")
 tx = rd(os.path.join(BASE, "web", "别人跑出来多少.html"))
 line("横评页有 100 道那一块（我们 70.0% + 三条离线基线）",
-     ("65 / 100" in tx) and ("55.0%" in tx) and ("52.0%" in tx) and ("48.0%" in tx),
-     "100 道那一块缺数：应为 65 / 100、55.0%、52.0%、48.0")
+     ("70 / 100" in tx) and ("57.0%" in tx) and ("54.0%" in tx) and ("50.0%" in tx),
+     "100 道那一块缺数：应为 70 / 100、57.0%、54.0%、50.0")
 
 # ---------- 8.2 体检页的档位顺序必须覆盖 13 档 ----------
 # 0.51 之前这张表只列了十档，scope / count / expire 的条形根本不画，

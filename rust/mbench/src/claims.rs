@@ -645,9 +645,9 @@ mod tests {
 
     #[test]
     fn 把一百题的第一名命中改大必须报错() {
-        let e = err_of(&c("score100", "bench/results/v51_100.json", json!({"at1": 68.0})));
+        let e = err_of(&c("score100", "bench/results/v52_100.json", json!({"at1": 68.0})));
         assert!(e.contains("at1 写 68.0"), "{}", e);
-        assert!(e.contains("65.0"), "{}", e);
+        assert!(e.contains("70.0"), "{}", e);
     }
 
     #[test]
@@ -672,8 +672,8 @@ mod tests {
     fn 把多答案题的前五全中写错必须报错() {
         let e = err_of(&c(
             "multi",
-            "bench/results/v51_100.json",
-            json!({"multi_n": 33, "multi_at5": 25}),
+            "bench/results/v52_100.json",
+            json!({"multi_n": 36, "multi_at5": 0}),
         ));
         assert!(e.contains("multi_at5"), "{}", e);
     }

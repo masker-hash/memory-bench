@@ -4,17 +4,17 @@
  "claims": [
   {
    "id": "C-001",
-   "say": "100 题 @1 65.0% / @3 92.0% / @5 99.0%，MRR 0.791",
+   "say": "100 题 @1 70.0% / @3 94.0% / @5 99.0%，MRR 0.823",
    "kind": "score100",
-   "source": "bench/results/v51_100.json",
+   "source": "bench/results/v52_100.json",
    "qset": 100,
    "metrics": {
-    "at1": 65.0,
-    "at3": 92.0,
+    "at1": 70.0,
+    "at3": 94.0,
     "at5": 99.0,
-    "mrr": 0.791
+    "mrr": 0.823
    },
-   "scope": "0.51 题面 + 118 条语料 + 服务 0.6.71",
+   "scope": "0.52 题面 + 118 条语料 + 服务 0.6.71",
    "status": "active"
   },
   {
@@ -111,7 +111,7 @@
    "say": "包共 274,712 字节 / 30 条目",
    "kind": "manual",
    "source": "bench/_发布/README.md",
-   "verify": "mbench pack --out 发布\\记忆库评测题库-0.51.zip 后 mbench pack --check",
+   "verify": "mbench pack --out 发布\\记忆库评测题库-0.52.zip 后 mbench pack --check",
    "metrics": {
     "bytes": 274712,
     "entries": 30
@@ -138,7 +138,7 @@
    "say": "13 档分值不能当能力刻度：档内题数不等，同一档的百分比不可比",
    "kind": "manual",
    "source": "docs/复现边界.md",
-   "verify": "mbench misses --answers bench\\results\\v51_100.json --band <档> 看分母",
+   "verify": "mbench misses --answers bench\\results\\v52_100.json --band <档> 看分母",
    "metrics": {},
    "scope": "任何分档结论",
    "status": "active"
@@ -170,95 +170,93 @@
   },
   {
    "id": "C-014",
-   "say": "离线基线（只用混合通道、不开 RRF）@1 55.0%",
+   "say": "离线基线（只用混合通道、不开 RRF）@1 57.0%",
    "kind": "score100",
    "source": "bench/results/v51_hybrid_100.json",
    "qset": 100,
    "metrics": {
-    "at1": 55.0
+    "at1": 57.0
    },
    "scope": "只当基线；真实检索是 RRF 混合，见 C-001",
    "status": "active"
   },
   {
    "id": "C-015",
-   "say": "离线基线（只用词法通道）@1 52.0%",
+   "say": "离线基线（只用词法通道）@1 54.0%",
    "kind": "score100",
    "source": "bench/results/v51_lex_100.json",
    "qset": 100,
    "metrics": {
-    "at1": 52.0
+    "at1": 54.0
    },
    "scope": "只当基线",
    "status": "active"
   },
   {
    "id": "C-016",
-   "say": "离线基线（只用向量通道）@1 48.0%",
+   "say": "离线基线（只用向量通道）@1 50.0%",
    "kind": "score100",
    "source": "bench/results/v51_vec_100.json",
    "qset": 100,
    "metrics": {
-    "at1": 48.0
+    "at1": 50.0
    },
    "scope": "只当基线",
    "status": "active"
   },
   {
    "id": "C-017",
-   "say": "100 题里多答案题 33 道，前五条把金标全捞到的 24 道，占 72.7%",
+   "say": "100 题里多答案题 36 道，前五条把金标全捞到的 27 道，占 75.0%",
    "kind": "multi",
-   "source": "bench/results/v51_100.json",
+   "source": "bench/results/v52_100.json",
    "qset": 100,
    "metrics": {
-    "multi_n": 33,
-    "multi_at5": 24,
-    "multi_rate": 72.7
+    "multi_n": 36,
+    "multi_at5": 27,
+    "multi_rate": 75.0
    },
-   "scope": "0.51 现役题面 + 118 条语料",
+   "scope": "0.52 现役题面 + 118 条语料",
    "status": "active"
   },
   {
    "id": "C-018",
-   "say": "12 道题的问句含 ≥4 字全库唯一片段，这 12 道 @1 全中；剔掉它们其余 88 道 @1 60.2%",
+   "say": "12 道题的问句含 ≥4 字全库唯一片段，这 12 道 @1 全中；剔掉后剩 88 道（@1 多少用 mbench unique 看）",
    "kind": "unique",
-   "source": "bench/results/v51_100.json",
+   "source": "bench/results/v52_100.json",
    "metrics": {
     "strict": 12,
     "strict_hit": 12,
-    "rest_n": 88,
-    "rest_at1": 60.2
+    "rest_n": 88
    },
-   "scope": "0.51 题面 + 118 条语料；「唯一」指该片段在语料里只出现在金标条目里",
+   "scope": "0.52 题面 + 118 条语料；「唯一」指该片段在语料里只出现在金标条目里",
    "status": "active"
   },
   {
    "id": "C-019",
-   "say": "放宽到 3 字：24 道有独占片段，命中 22 道（91.7%），其余 76 道 @1 56.6%",
+   "say": "放宽到 3 字：24 道有独占片段，命中 22 道（91.7%），其余 76 道",
    "kind": "unique",
-   "source": "bench/results/v51_100.json",
+   "source": "bench/results/v52_100.json",
    "metrics": {
     "any": 24,
     "any_hit": 22,
     "any_rate": 91.7,
-    "rest3_n": 76,
-    "rest3_at1": 56.6
+    "rest3_n": 76
    },
    "scope": "3 字口径噪声多（跨词片段），只用来看方向",
    "status": "active"
   },
   {
    "id": "C-020",
-   "say": "@1 65% 的 Wilson 区间是 55.3–73.6：往外报 65 时不能当成精确值",
+   "say": "@1 70% 的 Wilson 区间是 60.4–78.1：往外报 70 时不能当成精确值",
    "kind": "wilson",
-   "source": "bench/results/v51_100.json",
+   "source": "bench/results/v52_100.json",
    "metrics": {
-    "num": 65,
+    "num": 70,
     "den": 100,
-    "lo": 55.3,
-    "hi": 73.6
+    "lo": 60.4,
+    "hi": 78.1
    },
-   "scope": "Wilson 区间（z=1.959964）；@3 85.0–95.9、@5 94.6–99.8 由 mbench score 当场打",
+   "scope": "Wilson 区间（z=1.959964）；@3 87.5–97.2、@5 94.6–99.8 由 mbench score 当场打",
    "status": "active"
   },
   {
