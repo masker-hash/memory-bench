@@ -494,3 +494,40 @@ pub fn sha256_hex(data: &[u8]) -> String {
     h.update(data);
     format!("{:x}", h.finalize())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn e(name: &str, data: &str) -> Entry {
+        Entry {
+            name: name.to_string(),
+            data: data.as_bytes().to_vec(),
+            date_time: (2026, 12, 14, 12, 0, 0),
+            external_attr: 0,
+        }
+    }
+
+    #[test]
+    fn 打包_条目内容被改必须点出是哪一条() {
+        let a = vec![e("README.md", "65.0%"), e("LICENSE", "CC BY 4.0")];
+        let b = vec![e("README.md", "66.0%"), e("LICENSE", "CC BY 4.0")];
+        let bad = diff(&build_bytes(&a).unwrap(), &build_bytes(&b).unwrap()).unwrap();
+        assert_eq!(bad.len(), 1, "{:?}", bad);
+        assert!(bad[0].contains("README.md"), "{}", bad[0]);
+        // 同一份比同一份，必须零条（否则发版前总检会天天假红）
+        assert!(diff(&build_bytes(&a).unwrap(), &build_bytes(&a).unwrap())
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
+    fn 打包_条目数对不上必须报出来() {
+        let a = vec![e("README.md", "x"), e("LICENSE", "y")];
+        let b = vec![e("README.md", "x")];
+        let all = diff(&build_bytes(&a).unwrap(), &build_bytes(&b).unwrap())
+            .unwrap()
+            .join(" | ");
+        assert!(all.contains("条目数"), "{}", all);
+    }
+}
