@@ -693,6 +693,22 @@
    },
    "scope": "服务端 0.6.87、同一 data 目录、不重灌；重启两次都落在第 1，但样本只有 2 次，不能断言迁移导致（S01 本就是平票题）。迁移的具体内容属服务侧，本轮只报观测。重启后第一次复跑 14.0 秒、第二次 5.3 秒",
    "status": "active"
+  },
+  {
+   "id": "C-056",
+   "say": "100 道题里 51 道连词面向量融合的基线都答得对（送分），真正只有系统答对的 20 道，另有 6 道被基线反超；能区分系统的只有 26 道，系统 20 比基线 6，McNemar 精确 p = 0.0094；换三种基线、换前 5 名判定线，真增益都在 10 到 26 道之间、前 5 名这一层退步 0 道",
+   "kind": "manual",
+   "source": "bench/results/discrim.json",
+   "verify": "python bench\\run_bench.py --backend all --set 100 --out bench\\results\\baselines_100.json；再跑 python tools\\判别力.py --system bench\\results\\rebuild_orig.json --base bench\\results\\baselines_100.json --k 1 --out bench\\results\\discrim.json（grid.both 应为 51、only_sys 20、only_base 6；--baseline lex|vec、--k 5 各跑一次）",
+   "metrics": {
+    "both": 51,
+    "only_sys": 20,
+    "only_base": 6,
+    "neither": 23,
+    "mcnemar_p": 0.0094
+   },
+   "scope": "系统成绩单 rebuild_orig（0.6.87 / 118 条 / 默认 policy，@1 71），基线是离线 BM25 与本地哈希向量（不代表任何具体竞品）。零分三档：scope 5 道 0 命中且 2 道被基线反超、count 3 道 0 命中、expire 6 道 2 命中。换 S01 排第 1 的成绩单（rebuild_s1）则送分 52、退步 5、真增益 20 不变",
+   "status": "active"
   }
  ]
 }
