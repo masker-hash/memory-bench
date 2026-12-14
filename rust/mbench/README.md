@@ -55,6 +55,17 @@ python tools\跑分.py --base http://127.0.0.1:7817 --out F:\Temp\r.json --code 
 # --warm 1 先灌一遍丢掉的库再算；--repeat 3 同库问三遍看轮内抖不抖
 ```
 
+改完检索要再量一次，**别重灌库**——用 `tools\复跑.py`：只问不写，借库里的 `bench-<语料id>` tag
+认金标，2 秒出成绩（正式跑分要 100 秒，因为那 100 秒里 95 秒在灌库）。它出的成绩单
+`mbench diff` 直接能吃：
+
+```powershell
+# 第一次（建库）：工具\跑分.py → a.json
+# 改检索 / 改配置 → 重启服务（同一个 --data）→ 只问不写再量
+python tools\复跑.py --base http://127.0.0.1:7819 --out F:\Temp\b.json --code "repo@e6603ea"
+mbench diff --a F:\Temp\a.json --b F:\Temp\b.json --strict
+```
+
 **底噪是 ±1 道**：2026-12-14 实测同代码同库重灌，S01（「我家现在的路由器是什么型号」）
 从失手变命中，@1 65 → 66；连跑三遍都稳在这一档。
 
