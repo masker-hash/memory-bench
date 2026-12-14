@@ -1,0 +1,288 @@
+{
+ "probe": "paraphrase.jsonl",
+ "base_run": "v52_114.json",
+ "summary": {
+  "n": 28,
+  "orig_at1": 13,
+  "new_at1": 9,
+  "same": 18,
+  "lost": [
+   "A07p",
+   "H02p",
+   "HO11p",
+   "HO14p",
+   "HO17p",
+   "LD06p",
+   "M05p"
+  ],
+  "won": [
+   "A05p",
+   "F04p",
+   "C13p"
+  ],
+  "weak": {
+   "n": 10,
+   "orig_at1": 2,
+   "new_at1": 3
+  },
+  "strong": {
+   "n": 18,
+   "orig_at1": 11,
+   "new_at1": 6
+  }
+ },
+ "detail": [
+  {
+   "of": "A01",
+   "id": "A01p",
+   "strength": "strong",
+   "rank_orig": 4,
+   "rank_new": 2,
+   "top1": "m132",
+   "top1_title": "备用机"
+  },
+  {
+   "of": "A05",
+   "id": "A05p",
+   "strength": "strong",
+   "rank_orig": 4,
+   "rank_new": 1,
+   "top1": "m041",
+   "top1_title": "记账表位置"
+  },
+  {
+   "of": "A07",
+   "id": "A07p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 4,
+   "top1": "m114",
+   "top1_title": "爸妈家的路由器"
+  },
+  {
+   "of": "E04",
+   "id": "E04p",
+   "strength": "weak",
+   "rank_orig": 1,
+   "rank_new": 1,
+   "top1": "m067",
+   "top1_title": "搬家"
+  },
+  {
+   "of": "E07",
+   "id": "E07p",
+   "strength": "weak",
+   "rank_orig": 2,
+   "rank_new": 2,
+   "top1": "m108",
+   "top1_title": "爱人生日"
+  },
+  {
+   "of": "EX01",
+   "id": "EX01p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 1,
+   "top1": "m074",
+   "top1_title": "装修预算那次的记录"
+  },
+  {
+   "of": "F04",
+   "id": "F04p",
+   "strength": "weak",
+   "rank_orig": 2,
+   "rank_new": 1,
+   "top1": "m057",
+   "top1_title": "显示器"
+  },
+  {
+   "of": "F07",
+   "id": "F07p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 1,
+   "top1": "m018",
+   "top1_title": "物业费与水电"
+  },
+  {
+   "of": "H01",
+   "id": "H01p",
+   "strength": "weak",
+   "rank_orig": 2,
+   "rank_new": 3,
+   "top1": "m001",
+   "top1_title": "NAS 硬件规格"
+  },
+  {
+   "of": "H02",
+   "id": "H02p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 2,
+   "top1": "m042",
+   "top1_title": "空调这事讨论过好几轮"
+  },
+  {
+   "of": "H03",
+   "id": "H03p",
+   "strength": "strong",
+   "rank_orig": 2,
+   "rank_new": 2,
+   "top1": "m043",
+   "top1_title": "咖啡习惯是怎么养成的"
+  },
+  {
+   "of": "HO06",
+   "id": "HO06p",
+   "strength": "weak",
+   "rank_orig": 1,
+   "rank_new": 1,
+   "top1": "m014",
+   "top1_title": "市内出行选择"
+  },
+  {
+   "of": "HO11",
+   "id": "HO11p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 2,
+   "top1": "m013",
+   "top1_title": "文件整理习惯"
+  },
+  {
+   "of": "HO14",
+   "id": "HO14p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 2,
+   "top1": "m067",
+   "top1_title": "搬家"
+  },
+  {
+   "of": "HO17",
+   "id": "HO17p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 2,
+   "top1": "m102",
+   "top1_title": "爱人的驾照"
+  },
+  {
+   "of": "HO24",
+   "id": "HO24p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 1,
+   "top1": "m110",
+   "top1_title": "工时表"
+  },
+  {
+   "of": "LD06",
+   "id": "LD06p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 5,
+   "top1": "m010",
+   "top1_title": "给设备加内存踩过的坑"
+  },
+  {
+   "of": "M01",
+   "id": "M01p",
+   "strength": "weak",
+   "rank_orig": 3,
+   "rank_new": 3,
+   "top1": "m001",
+   "top1_title": "NAS 硬件规格"
+  },
+  {
+   "of": "M05",
+   "id": "M05p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 2,
+   "top1": "m102",
+   "top1_title": "爱人的驾照"
+  },
+  {
+   "of": "P03",
+   "id": "P03p",
+   "strength": "strong",
+   "rank_orig": 1,
+   "rank_new": 1,
+   "top1": "m015",
+   "top1_title": "记账方式"
+  },
+  {
+   "of": "S01",
+   "id": "S01p",
+   "strength": "weak",
+   "rank_orig": 2,
+   "rank_new": 3,
+   "top1": "m114",
+   "top1_title": "爸妈家的路由器"
+  },
+  {
+   "of": "S02",
+   "id": "S02p",
+   "strength": "strong",
+   "rank_orig": 3,
+   "rank_new": 2,
+   "top1": "m128",
+   "top1_title": "爸妈家的扫地机"
+  },
+  {
+   "of": "S04",
+   "id": "S04p",
+   "strength": "strong",
+   "rank_orig": 2,
+   "rank_new": 2,
+   "top1": "m130",
+   "top1_title": "公司体检"
+  },
+  {
+   "of": "S06",
+   "id": "S06p",
+   "strength": "weak",
+   "rank_orig": 2,
+   "rank_new": 2,
+   "top1": "m004",
+   "top1_title": "旧手机配置"
+  },
+  {
+   "of": "S07",
+   "id": "S07p",
+   "strength": "weak",
+   "rank_orig": 2,
+   "rank_new": 2,
+   "top1": "m031",
+   "top1_title": "旧仓库盘"
+  },
+  {
+   "of": "T01",
+   "id": "T01p",
+   "strength": "strong",
+   "rank_orig": 2,
+   "rank_new": 2,
+   "top1": "m104",
+   "top1_title": "威海那趟"
+  },
+  {
+   "of": "T03",
+   "id": "T03p",
+   "strength": "weak",
+   "rank_orig": 5,
+   "rank_new": 99,
+   "top1": "m130",
+   "top1_title": "公司体检"
+  },
+  {
+   "of": "C13",
+   "id": "C13p",
+   "strength": "strong",
+   "rank_orig": 3,
+   "rank_new": 1,
+   "top1": "m047",
+   "top1_title": "缴费这件事列过清单"
+  }
+ ]
+}
