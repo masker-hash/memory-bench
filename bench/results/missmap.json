@@ -1,0 +1,859 @@
+{
+ "levels": {
+  "@1": {
+   "n": 28,
+   "near": 23,
+   "far": 5,
+   "zero_bridge": 9,
+   "ids": [
+    "A01",
+    "A05",
+    "A06",
+    "CF02",
+    "E07",
+    "F04",
+    "H01",
+    "H03",
+    "H08",
+    "HO26",
+    "M01",
+    "P08",
+    "S02",
+    "S04",
+    "S06",
+    "S07",
+    "T01",
+    "T02",
+    "T03",
+    "M09",
+    "S16",
+    "S17",
+    "C06",
+    "C13",
+    "EX12",
+    "EX14",
+    "EX15",
+    "EX16"
+   ]
+  },
+  "@3": {
+   "n": 5,
+   "near": 4,
+   "far": 1,
+   "zero_bridge": 3,
+   "ids": [
+    "A01",
+    "A05",
+    "P08",
+    "T03",
+    "EX16"
+   ]
+  },
+  "@5": {
+   "n": 1,
+   "near": 0,
+   "far": 1,
+   "zero_bridge": 1,
+   "ids": [
+    "P08"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "A01",
+   "band": "alias",
+   "level": 1,
+   "rank": 4,
+   "gold": "m001",
+   "top1": "m113",
+   "gap": 3,
+   "kind": "far",
+   "q_gold": 0.1,
+   "q_gold_pct": 0.42,
+   "bridge": [],
+   "q": "存文件那台机器内存多大"
+  },
+  {
+   "id": "A05",
+   "band": "alias",
+   "level": 1,
+   "rank": 4,
+   "gold": "m041",
+   "top1": "m015",
+   "gap": 3,
+   "kind": "far",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [
+    "记账"
+   ],
+   "q": "我每月对账那个东西，存在什么地方"
+  },
+  {
+   "id": "A06",
+   "band": "alias",
+   "level": 1,
+   "rank": 2,
+   "gold": "m017",
+   "top1": "m129",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [
+    "晚上"
+   ],
+   "q": "打球的地方在哪"
+  },
+  {
+   "id": "CF02",
+   "band": "conflict",
+   "level": 1,
+   "rank": 2,
+   "gold": "m028",
+   "top1": "m123",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [],
+   "q": "写代码留说明的规矩，现在这套和以前那套差在哪"
+  },
+  {
+   "id": "E07",
+   "band": "event",
+   "level": 1,
+   "rank": 2,
+   "gold": "m068",
+   "top1": "m108",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.4,
+   "q_gold_pct": 0.975,
+   "bridge": [
+    "历过",
+    "日是",
+    "生日"
+   ],
+   "q": "我生日是哪天"
+  },
+  {
+   "id": "F04",
+   "band": "fact",
+   "level": 1,
+   "rank": 2,
+   "gold": "m057",
+   "top1": "m081",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [
+    "显示",
+    "示器"
+   ],
+   "q": "我桌上那块屏是几寸的"
+  },
+  {
+   "id": "H01",
+   "band": "hard",
+   "level": 1,
+   "rank": 2,
+   "gold": "m002",
+   "top1": "m001",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.1,
+   "q_gold_pct": 0.42,
+   "bridge": [
+    "内存"
+   ],
+   "q": "我自己家里一共几台电脑"
+  },
+  {
+   "id": "H03",
+   "band": "hard",
+   "level": 1,
+   "rank": 2,
+   "gold": "m011",
+   "top1": "m043",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0833,
+   "q_gold_pct": 0.35,
+   "bridge": [
+    "以后",
+    "加奶",
+    "加糖"
+   ],
+   "q": "我自己喝的咖啡是怎么个喝法"
+  },
+  {
+   "id": "H08",
+   "band": "hard",
+   "level": 1,
+   "rank": 2,
+   "gold": "m026",
+   "top1": "m048",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0909,
+   "q_gold_pct": 0.39,
+   "bridge": [
+    "十页",
+    "客户",
+    "数据"
+   ],
+   "q": "甲方对汇报材料有什么讲究"
+  },
+  {
+   "id": "HO26",
+   "band": "count",
+   "level": 1,
+   "rank": 2,
+   "gold": "m112",
+   "top1": "m113",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.1538,
+   "q_gold_pct": 0.605,
+   "bridge": [
+    "公司",
+    "只用",
+    "用来"
+   ],
+   "q": "公司那头我自己会用到几台设备"
+  },
+  {
+   "id": "M01",
+   "band": "multi",
+   "level": 1,
+   "rank": 3,
+   "gold": "m002",
+   "top1": "m001",
+   "gap": 2,
+   "kind": "near",
+   "q_gold": 0.0769,
+   "q_gold_pct": 0.315,
+   "bridge": [
+    "内存"
+   ],
+   "q": "我两台电脑的内存加起来是多少"
+  },
+  {
+   "id": "P08",
+   "band": "pref",
+   "level": 1,
+   "rank": 99,
+   "gold": "m028",
+   "top1": "m123",
+   "gap": 98,
+   "kind": "far",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [],
+   "q": "我们这边改完代码留说明，有什么讲究"
+  },
+  {
+   "id": "S02",
+   "band": "scope",
+   "level": 1,
+   "rank": 3,
+   "gold": "m049",
+   "top1": "m128",
+   "gap": 2,
+   "kind": "near",
+   "q_gold": 0.1667,
+   "q_gold_pct": 0.64,
+   "bridge": [
+    "上午",
+    "十点",
+    "地机"
+   ],
+   "q": "我家的扫地机现在几点开始扫"
+  },
+  {
+   "id": "S04",
+   "band": "scope",
+   "level": 1,
+   "rank": 2,
+   "gold": "m051",
+   "top1": "m130",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0909,
+   "q_gold_pct": 0.39,
+   "bridge": [
+    "11",
+    "1月",
+    "体检"
+   ],
+   "q": "我自己的体检约在什么时候"
+  },
+  {
+   "id": "S06",
+   "band": "superseded",
+   "level": 1,
+   "rank": 2,
+   "gold": "m053",
+   "top1": "m004",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.2,
+   "q_gold_pct": 0.735,
+   "bridge": [
+    "6G",
+    "G内",
+    "内存"
+   ],
+   "q": "我现在用的手机内存多大"
+  },
+  {
+   "id": "S07",
+   "band": "superseded",
+   "level": 1,
+   "rank": 2,
+   "gold": "m055",
+   "top1": "m031",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.25,
+   "q_gold_pct": 0.85,
+   "bridge": [
+    "4T",
+    "仓库",
+    "原来"
+   ],
+   "q": "我的仓库盘现在多大"
+  },
+  {
+   "id": "T01",
+   "band": "time",
+   "level": 1,
+   "rank": 2,
+   "gold": "m022",
+   "top1": "m104",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0667,
+   "q_gold_pct": 0.255,
+   "bridge": [
+    "住的",
+    "的是"
+   ],
+   "q": "今年国庆那趟出门，晚上住的什么地方"
+  },
+  {
+   "id": "T02",
+   "band": "time",
+   "level": 1,
+   "rank": 2,
+   "gold": "m005",
+   "top1": "m029",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.125,
+   "q_gold_pct": 0.52,
+   "bridge": [
+    "00",
+    "由器",
+    "路由"
+   ],
+   "q": "从搬家到换路由器，中间大概隔了几个月"
+  },
+  {
+   "id": "T03",
+   "band": "time",
+   "level": 1,
+   "rank": 5,
+   "gold": "m067",
+   "top1": "m130",
+   "gap": 4,
+   "kind": "far",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [],
+   "q": "体检和搬家，哪件事在前头"
+  },
+  {
+   "id": "M09",
+   "band": "multi",
+   "level": 1,
+   "rank": 2,
+   "gold": "m001",
+   "top1": "m054",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0556,
+   "q_gold_pct": 0.205,
+   "bridge": [],
+   "q": "我手上现在这几块盘，容量加起来一共多少 T"
+  },
+  {
+   "id": "S16",
+   "band": "scope",
+   "level": 1,
+   "rank": 3,
+   "gold": "m007",
+   "top1": "m032",
+   "gap": 2,
+   "kind": "near",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [],
+   "q": "我不在家的时候，能用手机直接把东西打出来吗"
+  },
+  {
+   "id": "S17",
+   "band": "scope",
+   "level": 1,
+   "rank": 2,
+   "gold": "m049",
+   "top1": "m008",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.1765,
+   "q_gold_pct": 0.665,
+   "bridge": [
+    "上午",
+    "十点",
+    "地机"
+   ],
+   "q": "两边各有一台扫地机，扫的时间是一样的吗"
+  },
+  {
+   "id": "C06",
+   "band": "count",
+   "level": 1,
+   "rank": 2,
+   "gold": "m001",
+   "top1": "m031",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [],
+   "q": "我手上能存素材的盘，一共几块"
+  },
+  {
+   "id": "C13",
+   "band": "count",
+   "level": 1,
+   "rank": 3,
+   "gold": "m047",
+   "top1": "m015",
+   "gap": 2,
+   "kind": "near",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [
+    "一张"
+   ],
+   "q": "我每月固定要交的钱，一共几笔"
+  },
+  {
+   "id": "EX12",
+   "band": "expire",
+   "level": 1,
+   "rank": 2,
+   "gold": "m052",
+   "top1": "m024",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.1429,
+   "q_gold_pct": 0.575,
+   "bridge": [
+    "一期",
+    "上线",
+    "客户"
+   ],
+   "q": "青禾要是还按 10 月底上线，这个说法现在还能用吗"
+  },
+  {
+   "id": "EX14",
+   "band": "expire",
+   "level": 1,
+   "rank": 2,
+   "gold": "m033",
+   "top1": "m045",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.05,
+   "q_gold_pct": 0.185,
+   "bridge": [
+    "存在",
+    "密码"
+   ],
+   "q": "我早年记在本子上的那些密码，现在还能照着登吗"
+  },
+  {
+   "id": "EX15",
+   "band": "expire",
+   "level": 1,
+   "rank": 3,
+   "gold": "m049",
+   "top1": "m008",
+   "gap": 2,
+   "kind": "near",
+   "q_gold": 0.125,
+   "q_gold_pct": 0.52,
+   "bridge": [
+    "上午",
+    "十点",
+    "地机"
+   ],
+   "q": "我原来设的每天十点扫地，现在还作数吗"
+  },
+  {
+   "id": "EX16",
+   "band": "expire",
+   "level": 1,
+   "rank": 4,
+   "gold": "m005",
+   "top1": "m029",
+   "gap": 3,
+   "kind": "far",
+   "q_gold": 0.1538,
+   "q_gold_pct": 0.605,
+   "bridge": [
+    "00",
+    "由器",
+    "路由"
+   ],
+   "q": "早先那台路由器，现在还挂着用吗"
+  },
+  {
+   "id": "A01",
+   "band": "alias",
+   "level": 3,
+   "rank": 4,
+   "gold": "m001",
+   "top1": "m113",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.1,
+   "q_gold_pct": 0.42,
+   "bridge": [],
+   "q": "存文件那台机器内存多大"
+  },
+  {
+   "id": "A05",
+   "band": "alias",
+   "level": 3,
+   "rank": 4,
+   "gold": "m041",
+   "top1": "m015",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [
+    "记账"
+   ],
+   "q": "我每月对账那个东西，存在什么地方"
+  },
+  {
+   "id": "P08",
+   "band": "pref",
+   "level": 3,
+   "rank": 99,
+   "gold": "m028",
+   "top1": "m123",
+   "gap": 96,
+   "kind": "far",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [],
+   "q": "我们这边改完代码留说明，有什么讲究"
+  },
+  {
+   "id": "T03",
+   "band": "time",
+   "level": 3,
+   "rank": 5,
+   "gold": "m067",
+   "top1": "m130",
+   "gap": 2,
+   "kind": "near",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [],
+   "q": "体检和搬家，哪件事在前头"
+  },
+  {
+   "id": "EX16",
+   "band": "expire",
+   "level": 3,
+   "rank": 4,
+   "gold": "m005",
+   "top1": "m029",
+   "gap": 1,
+   "kind": "near",
+   "q_gold": 0.1538,
+   "q_gold_pct": 0.605,
+   "bridge": [
+    "00",
+    "由器",
+    "路由"
+   ],
+   "q": "早先那台路由器，现在还挂着用吗"
+  },
+  {
+   "id": "P08",
+   "band": "pref",
+   "level": 5,
+   "rank": 99,
+   "gold": "m028",
+   "top1": "m123",
+   "gap": 94,
+   "kind": "far",
+   "q_gold": 0.0,
+   "q_gold_pct": 0.085,
+   "bridge": [],
+   "q": "我们这边改完代码留说明，有什么讲究"
+  }
+ ],
+ "multihop": {
+  "n": 7,
+  "rows": [
+   {
+    "id": "S10",
+    "band": "superseded",
+    "needs": [
+     "m024",
+     "m030",
+     "m052"
+    ],
+    "pos": [
+     3,
+     2,
+     1
+    ],
+    "gold": [
+     "m052"
+    ],
+    "gold_rank": 1,
+    "all5": true,
+    "q": "青禾一期现在定在什么时候上线，中间改过几次"
+   },
+   {
+    "id": "T02",
+    "band": "time",
+    "needs": [
+     "m067",
+     "m005"
+    ],
+    "pos": [
+     5,
+     2
+    ],
+    "gold": [
+     "m005"
+    ],
+    "gold_rank": 2,
+    "all5": true,
+    "q": "从搬家到换路由器，中间大概隔了几个月"
+   },
+   {
+    "id": "T03",
+    "band": "time",
+    "needs": [
+     "m067",
+     "m051"
+    ],
+    "pos": [
+     5,
+     2
+    ],
+    "gold": [
+     "m067"
+    ],
+    "gold_rank": 5,
+    "all5": true,
+    "q": "体检和搬家，哪件事在前头"
+   },
+   {
+    "id": "T04",
+    "band": "time",
+    "needs": [
+     "m105",
+     "m023"
+    ],
+    "pos": [
+     1,
+     4
+    ],
+    "gold": [
+     "m105"
+    ],
+    "gold_rank": 1,
+    "all5": true,
+    "q": "我表妹那场和我同学那场，中间隔了多久"
+   },
+   {
+    "id": "T06",
+    "band": "time",
+    "needs": [
+     "m066",
+     "m106"
+    ],
+    "pos": [
+     1,
+     3
+    ],
+    "gold": [
+     "m066"
+    ],
+    "gold_rank": 1,
+    "all5": true,
+    "q": "上个月来住的那个同学，比上上周来的同事多待了多久"
+   },
+   {
+    "id": "T07",
+    "band": "time",
+    "needs": [
+     "m005",
+     "m053",
+     "m006"
+    ],
+    "pos": [
+     2,
+     5,
+     1
+    ],
+    "gold": [
+     "m053",
+     "m006"
+    ],
+    "gold_rank": 1,
+    "all5": true,
+    "q": "换手机和换路由器，哪个在后头"
+   },
+   {
+    "id": "T08",
+    "band": "time",
+    "needs": [
+     "m104",
+     "m022"
+    ],
+    "pos": [
+     2,
+     1
+    ],
+    "gold": [
+     "m022"
+    ],
+    "gold_rank": 1,
+    "all5": true,
+    "q": "青岛和威海这两趟，哪趟是今年的事"
+   }
+  ],
+  "all1": 0,
+  "all3": 3,
+  "all5": 7
+ },
+ "meta": {
+  "run": "gt_base.json",
+  "corpus": 118,
+  "summary": {
+   "n": 100,
+   "hit@1": 72,
+   "hit@3": 95,
+   "hit@5": 99,
+   "rate@1": 0.72,
+   "rate@3": 0.95,
+   "rate@5": 0.99,
+   "mrr@5": 0.836,
+   "p50_ms": 217.99,
+   "p90_ms": 460.37,
+   "bands": {
+    "fact": {
+     "n": 9,
+     "hit1": 8,
+     "hit3": 9,
+     "rate1": 0.889
+    },
+    "alias": {
+     "n": 8,
+     "hit1": 5,
+     "hit3": 6,
+     "rate1": 0.625
+    },
+    "hard": {
+     "n": 8,
+     "hit1": 5,
+     "hit3": 8,
+     "rate1": 0.625
+    },
+    "superseded": {
+     "n": 7,
+     "hit1": 5,
+     "hit3": 7,
+     "rate1": 0.714
+    },
+    "scope": {
+     "n": 5,
+     "hit1": 1,
+     "hit3": 5,
+     "rate1": 0.2
+    },
+    "pref": {
+     "n": 8,
+     "hit1": 7,
+     "hit3": 7,
+     "rate1": 0.875
+    },
+    "event": {
+     "n": 8,
+     "hit1": 7,
+     "hit3": 8,
+     "rate1": 0.875
+    },
+    "time": {
+     "n": 14,
+     "hit1": 11,
+     "hit3": 13,
+     "rate1": 0.786
+    },
+    "multi": {
+     "n": 12,
+     "hit1": 10,
+     "hit3": 12,
+     "rate1": 0.833
+    },
+    "longdoc": {
+     "n": 6,
+     "hit1": 6,
+     "hit3": 6,
+     "rate1": 1.0
+    },
+    "count": {
+     "n": 3,
+     "hit1": 0,
+     "hit3": 3,
+     "rate1": 0.0
+    },
+    "expire": {
+     "n": 6,
+     "hit1": 2,
+     "hit3": 5,
+     "rate1": 0.333
+    },
+    "conflict": {
+     "n": 6,
+     "hit1": 5,
+     "hit3": 6,
+     "rate1": 0.833
+    }
+   },
+   "absent": {
+    "n": 0,
+    "rejected": 0,
+    "low": 0,
+    "mode": "off"
+   },
+   "rows_n": 100
+  }
+ }
+}

@@ -834,6 +834,37 @@
    },
    "scope": "0.6.87 源码 mnemo/ 下全部 .py，静态扫描 + 逐个读失效判据，未做逐条端到端实验（只有别名那条已用四个空库验过）。脏标记按名字推断，计数可能串到同名变量，别当准数",
    "status": "active"
+  },
+  {
+   "id": "C-064",
+   "say": "题面带 needs 的多跳题共 7 道：@1 答全 0 道、@3 答全 3 道、@5 答全 7 道。多跳题要 2 到 3 条同时在榜，@1 只给一条，结构上不可能答全，所以 @1 这个指标对这 7 道不适用，不是系统在那里丢分",
+   "kind": "manual",
+   "source": "docs/失手图谱-20261215.md",
+   "verify": "python tools\\失手图谱.py --run bench\\results\\gt_base.json --out bench\\results\\missmap.json，看末尾「带 needs 的多跳题 7 道」那段：all1=0 all3=3 all5=7",
+   "metrics": {
+    "multihop": 7,
+    "all1": 0,
+    "all3": 3,
+    "all5": 7
+   },
+   "scope": "就绪口径成绩单 gt_base.json（100 题）与 bench/v2/questions.jsonl 的 needs 字段；needs 是出题时人工写的，判分不读它，所以这条量的是答全，与 @1/@3/@5 不是同一口径",
+   "status": "active"
+  },
+  {
+   "id": "C-065",
+   "say": "@3 失手 5 道里 4 道离及格线只差 1 到 2 位（A01 第 4、A05 第 4、EX16 第 4、T03 第 5），只有 P08 在第 99 位，而 P08 的问句二字词一个都不在金标里、top1 是同域另一条。要救那 4 道得动题面或金标，动排序策略救不回来",
+   "kind": "manual",
+   "source": "docs/失手图谱-20261215.md",
+   "verify": "python tools\\失手图谱.py --run bench\\results\\gt_base.json，看 @3 那段 5 行：名次 4、4、99、5、4；人工归类见 bench\\results\\missmap_verdict.json",
+   "metrics": {
+    "miss3": 5,
+    "near": 4,
+    "far": 1,
+    "p08_rank": 99,
+    "p08_q_cover": 0.0
+   },
+   "scope": "归类是人工读原文判的（missmap_verdict.json 逐条写依据），主观；名次与覆盖是机器算的，可复算",
+   "status": "active"
   }
  ]
 }
