@@ -642,6 +642,24 @@
    "verify": "python tools\\写入压测.py --base <库> --token <t> --writes 200 --readers 8 --out bench\\results\\write_load.json（看 write_pure）；476 条那档见 write_load_r1.json",
    "scope": "写入语料由 tools\\规模压力.py 的 gen() 生成、正文补发生日期（不补日期时 200 条里 31 条被判完全重复，那是字面重复不是近似去重）。写入耗时混了向量计算与判重，未拆分",
    "status": "active"
+  },
+  {
+   "id": "C-052",
+   "say": "产品走的 /v1/inject（n=3、floor=0.12）与报分用的 /v1/search（k=5）在这套题上等价：@1 72 对 71、@3 与 @5 都是 95 与 99、MRR 0.836 对 0.831，100 道里只有 S01 一道名次不同（第 2 升第 1，已知脆弱题）",
+   "kind": "manual",
+   "source": "bench/results/inject_n3.json",
+   "verify": "python tools\\注入口径.py --base <库> --token <t> --n 3 --floor 0.12 --out bench\\results\\inject_n3.json --base-run bench\\results\\v52_114.json（compare.diff 只有 S01）",
+   "scope": "服务端 0.6.87 / 118 条语料 / 默认 policy。inject 的 n 是提示（refill 到最多 7 条、中位 3）；chars 200 与 900 名次一道不变",
+   "status": "active"
+  },
+  {
+   "id": "C-053",
+   "say": "inject 的 floor 是唯一能改分的旋钮：0.12 时 @1 72、@3 95、零道判无相关；0.20 时 @1 仍 72 但 @3 掉到 92、@5 掉到 94；0.30 时 @1 掉到 59、18 道判无相关；0.50 时 @1 只剩 20、77 道判无相关——抬门槛换拒答，先杀掉的是真题",
+   "kind": "manual",
+   "source": "bench/results/inject_n3_f0.3.json",
+   "verify": "python tools\\注入口径.py --base <库> --token <t> --floor 0.3 --out bench\\results\\inject_n3_f0.3.json（另见 inject_n3.json / _f0.2 / _f0.5）",
+   "scope": "同一批 100 题、同一份库，只改 floor。假题侧硬拒答此前量得 0/14（docs\\假题重测-0.52.md），与本节的真题拒答曲线合起来看：没有哪个 floor 能既答真题又拒假题",
+   "status": "active"
   }
  ]
 }

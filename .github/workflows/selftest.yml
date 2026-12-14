@@ -29,13 +29,13 @@ jobs:
             echo "--- $f"
             python "$f" --help > /dev/null
           done
-      - name: 产数工具自测（13 个：统计 / 库状态 / 漂移 / 评分卡 / 分档 / 规模压力 / 失手归因 / 可答性 / 实体簇 / 改写稳定 / 设定对比 / 条件敏感 / 报分口径 / 并发压测 / 写入压测，各自造假数据跑真 CLI）
+      - name: 产数工具自测（13 个：统计 / 库状态 / 漂移 / 评分卡 / 分档 / 规模压力 / 失手归因 / 可答性 / 实体簇 / 改写稳定 / 设定对比 / 条件敏感 / 报分口径 / 并发压测 / 写入压测 / 注入口径，各自造假数据跑真 CLI）
         run: python tools/自测.py
       - name: 报分口径（README/docs/交接/台账里说 @1 必须带分母、讲差异必须带检验）
         run: python tools/报分口径.py
       - name: 其它工具能起来（只验 --help，不连服务）
         run: |
-          for f in 假题重测.py 临界筛查.py 漂移.py 评分卡.py 分档.py 规模压力.py 失手归因.py 可答性.py 实体簇.py 改写稳定.py 设定对比.py 条件敏感.py 报分口径.py 并发压测.py 写入压测.py; do
+          for f in 假题重测.py 临界筛查.py 漂移.py 评分卡.py 分档.py 规模压力.py 失手归因.py 可答性.py 实体簇.py 改写稳定.py 设定对比.py 条件敏感.py 报分口径.py 并发压测.py 写入压测.py 注入口径.py; do
             echo "--- $f"
             python "tools/$f" --help > /dev/null
           done
