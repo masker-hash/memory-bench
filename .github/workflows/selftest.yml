@@ -39,6 +39,8 @@ jobs:
         run: python tools/复跑.py --help > /dev/null
       - name: 名次画像脚本能起来（只验 --help，不连服务）
         run: python tools/画像.py --help > /dev/null
+      - name: 日期回填脚本能起来（只验 --help，不碰库）
+        run: python tools/日期回填.py --help > /dev/null
       - name: 老口径开关还在（--set 62 / 82 / 96）
         working-directory: bench/_发布
         run: |

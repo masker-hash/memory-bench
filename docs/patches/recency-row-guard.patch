@@ -1,0 +1,17 @@
+--- a/mnemo/decay.py
++++ b/mnemo/decay.py
+@@ _recency_base
+     if not (policy.get("recency_enabled", True)):
+         return 1.0
+     if not isinstance(row, dict):
+-        return 1.0
++        # 2026-12-14（题库侧发现）：检索传进来的是 sqlite3.Row，不是 dict。
++        # 这里原来直接 return 1.0 —— 等于时近折价在真实检索路径上一律不生效，
++        # 所有分档/开关（recency_discount / recency_unseen_factor / recency_raw_floor）
++        # 全部静默空转。改成把行转成 dict 再走下面的档位。
++        try:
++            row = {k: row[k] for k in row.keys()}
++        except Exception:
++            return 1.0
+     if row.get("pinned"):
+         return 1.0
