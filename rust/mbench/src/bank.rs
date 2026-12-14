@@ -143,6 +143,32 @@ pub fn content_fingerprint(qs: &[Question], ng: &[Question]) -> String {
 }
 
 /// 语料指纹：id|t|content 逐行
+/// 七条指纹的 Rust 常量块，直接从当前题库算出来。
+///
+/// 为什么要有它：0.52 那种「改 gold / 改题面」的版本，一落地指纹全变，`CONTENT_FP` 这些
+/// 常量得手抄回 `bank.rs`——七个十六进制串手抄就是七个出错点。这里打印成能直接贴回源码的块。
+pub fn fp_block() -> String {
+    let qs = questions();
+    let ng = absents();
+    let q92 = pick_qset(&qs, 92).expect("92 题集挑不出来");
+    let q62 = pick_qset(&qs, 62).expect("62 题集挑不出来");
+    let items: [(&str, String); 7] = [
+        ("CONTENT_FP", content_fingerprint(&qs, &ng)),
+        ("FP_114", fingerprint(&qs, &ng)),
+        ("FP_100", fingerprint(&qs, &[])),
+        ("FP_92", fingerprint(&q92, &[])),
+        ("FP_106", fingerprint(&q92, &ng)),
+        ("FP_62", fingerprint(&q62, &[])),
+        ("FP_CORPUS", corpus_fingerprint()),
+    ];
+    let mut out = String::new();
+    out.push_str("// 由 `mbench fp --rust` 生成，原样贴回 bank.rs 的常量区\n");
+    for (name, v) in items {
+        out.push_str(&format!("pub const {}: &str = \"{}\";\n", name, v));
+    }
+    out
+}
+
 pub fn corpus_fingerprint() -> String {
     let mut lines = Vec::new();
     for l in CORPUS_RAW.lines().filter(|l| !l.trim().is_empty()) {

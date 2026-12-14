@@ -70,7 +70,7 @@ fn run(args: &[String]) -> Result<i32, String> {
             Ok(r)
         }
         Some("unique") => mbench::unique::run(args),
-        Some("fp") => cmd_fp(),
+        Some("fp") => cmd_fp(args),
         _ => {
             println!("mbench {} —— 记忆库评测题库", bank::BUILD);
             // 每个子命令都要在这里有一条，少一个就等于没人知道它存在
@@ -175,7 +175,11 @@ fn cmd_pack(args: &[String]) -> Result<i32, String> {
     }
 }
 
-fn cmd_fp() -> Result<i32, String> {    let qs = bank::questions();
+fn cmd_fp(args: &[String]) -> Result<i32, String> {
+    if args.iter().any(|a| a == "--rust") {
+        print!("{}", bank::fp_block());
+        return Ok(0);
+    }    let qs = bank::questions();
     let ng = bank::absents();
     let q92 = bank::pick_qset(&qs, 92)?;
     let q62 = bank::pick_qset(&qs, 62)?;

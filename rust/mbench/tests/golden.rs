@@ -286,3 +286,21 @@ fn 用法行要把每个子命令都列上() {
         listed
     );
 }
+
+/// `fp --rust` 打印的块必须能原样贴回 bank.rs：每行都要在源码里找得到。
+/// 反过来也说明「源码里的常量就是现算出来的」，手抄抄错的串会在这里暴露。
+#[test]
+fn 指纹块打印出来能原样贴回源码() {
+    use mbench::bank;
+    let src = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/bank.rs")).unwrap();
+    let block = bank::fp_block();
+    let mut n = 0;
+    for line in block.lines() {
+        if !line.starts_with("pub const") {
+            continue;
+        }
+        n += 1;
+        assert!(src.contains(line), "源码里找不到这行，说明常量与题库不一致：{}", line);
+    }
+    assert_eq!(n, 7, "七条指纹一条都不能少");
+}
