@@ -606,6 +606,24 @@
    "verify": "python tools\\报分口径.py --out bench\\results\\score_style.json（violations_count 应为 0；--stats 出 34 份 / 54 段 / 12 段 / 47 条台账）",
    "scope": "README + 交接.md + docs 下 32 份 md、台账 47 条 say。四条规矩：R1 裸分母（按小节判）、R2 把差异写成提升（数字与提升词 6 字内相邻且无 p/区间/否定句/引号提及）、R3 docs 死链、R4 tools 脚本引用不存在（交接.md 跳过）。只查写法不查数对不对，p 值算得对不对仍归 claims 复算",
    "status": "active"
+  },
+  {
+   "id": "C-048",
+   "say": "并发 1 / 4 / 8 / 16 / 32 五档各 300 次请求，@1 每档都是 216/300、逐轮 72 / 72 / 72，零超时零失败——并发不影响名次",
+   "kind": "manual",
+   "source": "bench/results/concurrency.json",
+   "verify": "python tools\\并发压测.py --base <已灌 118 条语料的库> --token <t> --workers 1,4,8,16 --rounds 3 --out bench\\results\\concurrency.json（tiers 每档 requests 300、hit@1 216；32 档另存 concurrency32.json）",
+   "scope": "服务端 0.6.87 / 118 条语料 / 默认 policy（policy_fp a2e088b47e2512ff）／NAS 本机同一交换机内 HTTP。检索只读、不共享可变状态，所以并发不改变名次；这一条不覆盖写入路径",
+   "status": "active"
+  },
+  {
+   "id": "C-049",
+   "say": "检索是串行的：并发从 1 加到 32，吞吐一直 16–20 qps 不动，p50 从 47.8 毫秒按人头排到 1950 毫秒（排队，不是检索变慢）；1236 条语料时天花板降到 13 qps、8 并发 p50 692 毫秒",
+   "kind": "manual",
+   "source": "bench/results/concurrency.json",
+   "verify": "python tools\\并发压测.py --base <库> --token <t> --workers 1,4,8,16,32 --rounds 3 --out bench\\results\\concurrency.json；大库那一档见 concurrency_big.json 与 concurrency_big_warm1.json",
+   "scope": "同一台 NAS 容器（CPU 共享，绝对值只在本次会话内可比）。服务端 /health 的 p95 只计检索执行时间（同批 max 1102 毫秒），不含排队；客户端 p99 2736 毫秒，两者差的就是排队。冷启动会压低第一档（1 并发冷 19 qps、热 20 qps；大库冷 7、热 13），档间只比热态",
+   "status": "active"
   }
  ]
 }

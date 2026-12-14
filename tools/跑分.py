@@ -42,9 +42,9 @@ def load_lib_state():
     return m
 
 
-def run_bench(base, set_n, out, repeat=1, extra=None):
+def run_bench(base, set_n, out, repeat=1, extra=None, token=''):
     cmd = [sys.executable, os.path.join(ROOT, 'bench', 'run_bench.py'),
-           '--backend', 'http', '--base-url', base,
+           '--backend', 'http', '--base-url', base, '--token', token,
            '--set', str(set_n), '--k', '5', '--absent-mode', 'off',
            '--quiet', '--out', out, '--repeat', str(repeat)]
     if extra:
@@ -64,6 +64,7 @@ def main():
     ap.add_argument('--code', default='', help='代码来源：包路径或 commit，别留空')
     ap.add_argument('--warm', type=int, default=0, help='先灌几遍库（结果丢掉），让库进热态')
     ap.add_argument('--repeat', type=int, default=1)
+    ap.add_argument('--token', default='', help='带 token 的库必须给，否则写入 401（NAS 上都是这种）')
     a = ap.parse_args()
 
     if a.warm:
@@ -72,13 +73,13 @@ def main():
         try:
             for i in range(a.warm):
                 print('  预热第 %d/%d 遍（结果丢掉）' % (i + 1, a.warm))
-                run_bench(a.base, a.set, tmp.name, 1)
+                run_bench(a.base, a.set, tmp.name, 1, token=a.token)
         finally:
             os.unlink(tmp.name)
 
-    res = run_bench(a.base, a.set, a.out, a.repeat)
+    res = run_bench(a.base, a.set, a.out, a.repeat, token=a.token)
     zt = load_lib_state()
-    st = zt.lib_state(a.base)
+    st = zt.lib_state(a.base, a.token)
     st['ran_at'] = datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S%z')
     if a.code:
         st['code'] = a.code

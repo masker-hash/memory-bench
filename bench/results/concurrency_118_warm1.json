@@ -1,0 +1,1433 @@
+{
+ "at": "2026-12-15T01:36:39",
+ "base": "http://192.168.1.5:7826",
+ "set": 100,
+ "k": 5,
+ "corpus_n": 118,
+ "questions": 100,
+ "corpus_fp": "638611d6",
+ "tiers": [
+  {
+   "workers": 1,
+   "rounds": 2,
+   "requests": 200,
+   "hit@1": 144,
+   "pct@1": 72.0,
+   "per_round@1": [
+    72,
+    72
+   ],
+   "errors": 0,
+   "error_detail": [],
+   "p50": 47.8,
+   "p90": 58.1,
+   "p99": 79.4,
+   "max": 145.9,
+   "wall_s": 10.1,
+   "qps": 19.8,
+   "unstable_ids": [],
+   "rows": [
+    {
+     "round": 0,
+     "id": "A01",
+     "band": "alias",
+     "rank": 4,
+     "ms": 47.25310000139871
+    },
+    {
+     "round": 0,
+     "id": "A02",
+     "band": "alias",
+     "rank": 1,
+     "ms": 54.97090000062599
+    },
+    {
+     "round": 0,
+     "id": "A03",
+     "band": "alias",
+     "rank": 1,
+     "ms": 45.82010000012815
+    },
+    {
+     "round": 0,
+     "id": "A04",
+     "band": "alias",
+     "rank": 1,
+     "ms": 42.74710000026971
+    },
+    {
+     "round": 0,
+     "id": "A05",
+     "band": "alias",
+     "rank": 4,
+     "ms": 54.098500000691274
+    },
+    {
+     "round": 0,
+     "id": "A06",
+     "band": "alias",
+     "rank": 2,
+     "ms": 41.945500001020264
+    },
+    {
+     "round": 0,
+     "id": "A07",
+     "band": "alias",
+     "rank": 1,
+     "ms": 46.25640000085696
+    },
+    {
+     "round": 0,
+     "id": "A08",
+     "band": "alias",
+     "rank": 1,
+     "ms": 43.78989999895566
+    },
+    {
+     "round": 0,
+     "id": "C02",
+     "band": "fact",
+     "rank": 1,
+     "ms": 57.64869999984512
+    },
+    {
+     "round": 0,
+     "id": "CF01",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 55.79279999983555
+    },
+    {
+     "round": 0,
+     "id": "CF02",
+     "band": "conflict",
+     "rank": 2,
+     "ms": 44.2934000002424
+    },
+    {
+     "round": 0,
+     "id": "CF03",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 44.093699998484226
+    },
+    {
+     "round": 0,
+     "id": "CF04",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 56.94010000115668
+    },
+    {
+     "round": 0,
+     "id": "E01",
+     "band": "event",
+     "rank": 1,
+     "ms": 54.22799999905692
+    },
+    {
+     "round": 0,
+     "id": "E03",
+     "band": "event",
+     "rank": 1,
+     "ms": 42.67230000004929
+    },
+    {
+     "round": 0,
+     "id": "E04",
+     "band": "event",
+     "rank": 1,
+     "ms": 42.647099999157945
+    },
+    {
+     "round": 0,
+     "id": "E06",
+     "band": "event",
+     "rank": 1,
+     "ms": 43.92790000019886
+    },
+    {
+     "round": 0,
+     "id": "E07",
+     "band": "event",
+     "rank": 2,
+     "ms": 43.844600000738865
+    },
+    {
+     "round": 0,
+     "id": "EX01",
+     "band": "expire",
+     "rank": 1,
+     "ms": 57.069499998760875
+    },
+    {
+     "round": 0,
+     "id": "EX02",
+     "band": "expire",
+     "rank": 1,
+     "ms": 43.950800001766765
+    },
+    {
+     "round": 0,
+     "id": "F02",
+     "band": "fact",
+     "rank": 1,
+     "ms": 47.84540000036941
+    },
+    {
+     "round": 0,
+     "id": "F04",
+     "band": "fact",
+     "rank": 2,
+     "ms": 52.53149999953166
+    },
+    {
+     "round": 0,
+     "id": "F05",
+     "band": "fact",
+     "rank": 1,
+     "ms": 41.901799999322975
+    },
+    {
+     "round": 0,
+     "id": "F07",
+     "band": "fact",
+     "rank": 1,
+     "ms": 43.56449999977485
+    },
+    {
+     "round": 0,
+     "id": "H01",
+     "band": "hard",
+     "rank": 2,
+     "ms": 42.29769999983546
+    },
+    {
+     "round": 0,
+     "id": "H02",
+     "band": "hard",
+     "rank": 1,
+     "ms": 43.93039999922621
+    },
+    {
+     "round": 0,
+     "id": "H03",
+     "band": "hard",
+     "rank": 2,
+     "ms": 47.972099999242346
+    },
+    {
+     "round": 0,
+     "id": "H04",
+     "band": "hard",
+     "rank": 1,
+     "ms": 43.16060000019206
+    },
+    {
+     "round": 0,
+     "id": "H07",
+     "band": "hard",
+     "rank": 1,
+     "ms": 46.779399999650195
+    },
+    {
+     "round": 0,
+     "id": "H08",
+     "band": "hard",
+     "rank": 2,
+     "ms": 43.2290999997349
+    },
+    {
+     "round": 0,
+     "id": "HO03",
+     "band": "fact",
+     "rank": 1,
+     "ms": 44.22630000044592
+    },
+    {
+     "round": 0,
+     "id": "HO04",
+     "band": "fact",
+     "rank": 1,
+     "ms": 54.56410000078904
+    },
+    {
+     "round": 0,
+     "id": "HO06",
+     "band": "pref",
+     "rank": 1,
+     "ms": 42.685600001277635
+    },
+    {
+     "round": 0,
+     "id": "HO07",
+     "band": "pref",
+     "rank": 1,
+     "ms": 40.706399999180576
+    },
+    {
+     "round": 0,
+     "id": "HO08",
+     "band": "event",
+     "rank": 1,
+     "ms": 41.069599999900674
+    },
+    {
+     "round": 0,
+     "id": "HO10",
+     "band": "fact",
+     "rank": 1,
+     "ms": 42.922899998302455
+    },
+    {
+     "round": 0,
+     "id": "HO11",
+     "band": "hard",
+     "rank": 1,
+     "ms": 46.840099999826634
+    },
+    {
+     "round": 0,
+     "id": "HO12",
+     "band": "hard",
+     "rank": 1,
+     "ms": 43.52889999972831
+    },
+    {
+     "round": 0,
+     "id": "HO14",
+     "band": "pref",
+     "rank": 1,
+     "ms": 44.69539999990957
+    },
+    {
+     "round": 0,
+     "id": "HO15",
+     "band": "event",
+     "rank": 1,
+     "ms": 42.62940000080562
+    },
+    {
+     "round": 0,
+     "id": "HO17",
+     "band": "event",
+     "rank": 1,
+     "ms": 47.79120000057446
+    },
+    {
+     "round": 0,
+     "id": "HO18",
+     "band": "fact",
+     "rank": 1,
+     "ms": 55.57629999930214
+    },
+    {
+     "round": 0,
+     "id": "HO19",
+     "band": "pref",
+     "rank": 1,
+     "ms": 42.6220999997895
+    },
+    {
+     "round": 0,
+     "id": "HO23",
+     "band": "multi",
+     "rank": 1,
+     "ms": 42.320599999584374
+    },
+    {
+     "round": 0,
+     "id": "HO24",
+     "band": "multi",
+     "rank": 1,
+     "ms": 48.72819999945932
+    },
+    {
+     "round": 0,
+     "id": "HO26",
+     "band": "count",
+     "rank": 2,
+     "ms": 48.08539999976347
+    },
+    {
+     "round": 0,
+     "id": "LD01",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 60.75280000004568
+    },
+    {
+     "round": 0,
+     "id": "LD02",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 46.04210000070452
+    },
+    {
+     "round": 0,
+     "id": "LD03",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 48.06309999912628
+    },
+    {
+     "round": 0,
+     "id": "LD04",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 44.352400000207126
+    },
+    {
+     "round": 0,
+     "id": "LD05",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 43.58630000024277
+    },
+    {
+     "round": 0,
+     "id": "LD06",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 55.18510000001697
+    },
+    {
+     "round": 0,
+     "id": "M01",
+     "band": "multi",
+     "rank": 3,
+     "ms": 58.170000000245636
+    },
+    {
+     "round": 0,
+     "id": "M02",
+     "band": "multi",
+     "rank": 1,
+     "ms": 44.986599999901955
+    },
+    {
+     "round": 0,
+     "id": "M03",
+     "band": "multi",
+     "rank": 1,
+     "ms": 44.59309999947436
+    },
+    {
+     "round": 0,
+     "id": "M05",
+     "band": "multi",
+     "rank": 1,
+     "ms": 55.12300000009418
+    },
+    {
+     "round": 0,
+     "id": "M06",
+     "band": "multi",
+     "rank": 1,
+     "ms": 59.98429999999644
+    },
+    {
+     "round": 0,
+     "id": "M08",
+     "band": "multi",
+     "rank": 1,
+     "ms": 55.920400000104564
+    },
+    {
+     "round": 0,
+     "id": "P01",
+     "band": "pref",
+     "rank": 1,
+     "ms": 145.87589999973716
+    },
+    {
+     "round": 0,
+     "id": "P03",
+     "band": "pref",
+     "rank": 1,
+     "ms": 49.2247000001953
+    },
+    {
+     "round": 0,
+     "id": "P05",
+     "band": "pref",
+     "rank": 1,
+     "ms": 55.39610000050743
+    },
+    {
+     "round": 0,
+     "id": "P08",
+     "band": "pref",
+     "rank": 99,
+     "ms": 55.801599999540485
+    },
+    {
+     "round": 0,
+     "id": "S01",
+     "band": "scope",
+     "rank": 1,
+     "ms": 53.33559999962745
+    },
+    {
+     "round": 0,
+     "id": "S02",
+     "band": "scope",
+     "rank": 3,
+     "ms": 42.64340000008815
+    },
+    {
+     "round": 0,
+     "id": "S03",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 43.612199999188306
+    },
+    {
+     "round": 0,
+     "id": "S04",
+     "band": "scope",
+     "rank": 2,
+     "ms": 44.50360000009823
+    },
+    {
+     "round": 0,
+     "id": "S05",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 44.229200000700075
+    },
+    {
+     "round": 0,
+     "id": "S06",
+     "band": "superseded",
+     "rank": 2,
+     "ms": 53.410900000017136
+    },
+    {
+     "round": 0,
+     "id": "S07",
+     "band": "superseded",
+     "rank": 2,
+     "ms": 53.539499998805695
+    },
+    {
+     "round": 0,
+     "id": "S08",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 53.0694000008225
+    },
+    {
+     "round": 0,
+     "id": "S09",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 53.71779999950377
+    },
+    {
+     "round": 0,
+     "id": "S10",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 44.710800000757445
+    },
+    {
+     "round": 0,
+     "id": "T01",
+     "band": "time",
+     "rank": 2,
+     "ms": 53.147599999647355
+    },
+    {
+     "round": 0,
+     "id": "T02",
+     "band": "time",
+     "rank": 2,
+     "ms": 44.286700000157
+    },
+    {
+     "round": 0,
+     "id": "T03",
+     "band": "time",
+     "rank": 5,
+     "ms": 43.25869999956922
+    },
+    {
+     "round": 0,
+     "id": "T04",
+     "band": "time",
+     "rank": 1,
+     "ms": 44.03040000033798
+    },
+    {
+     "round": 0,
+     "id": "T05",
+     "band": "time",
+     "rank": 1,
+     "ms": 42.232900001181406
+    },
+    {
+     "round": 0,
+     "id": "T06",
+     "band": "time",
+     "rank": 1,
+     "ms": 54.55710000023828
+    },
+    {
+     "round": 0,
+     "id": "T07",
+     "band": "time",
+     "rank": 1,
+     "ms": 44.29259999960777
+    },
+    {
+     "round": 0,
+     "id": "T08",
+     "band": "time",
+     "rank": 1,
+     "ms": 55.76149999978952
+    },
+    {
+     "round": 0,
+     "id": "T09",
+     "band": "time",
+     "rank": 1,
+     "ms": 44.205099999089725
+    },
+    {
+     "round": 0,
+     "id": "T10",
+     "band": "time",
+     "rank": 1,
+     "ms": 53.89199999990524
+    },
+    {
+     "round": 0,
+     "id": "M09",
+     "band": "multi",
+     "rank": 2,
+     "ms": 46.411799999987124
+    },
+    {
+     "round": 0,
+     "id": "M10",
+     "band": "multi",
+     "rank": 1,
+     "ms": 57.85629999991215
+    },
+    {
+     "round": 0,
+     "id": "M11",
+     "band": "multi",
+     "rank": 1,
+     "ms": 59.83449999985169
+    },
+    {
+     "round": 0,
+     "id": "M12",
+     "band": "multi",
+     "rank": 1,
+     "ms": 53.31409999962489
+    },
+    {
+     "round": 0,
+     "id": "T11",
+     "band": "time",
+     "rank": 1,
+     "ms": 43.88900000049034
+    },
+    {
+     "round": 0,
+     "id": "T12",
+     "band": "time",
+     "rank": 1,
+     "ms": 54.17409999972733
+    },
+    {
+     "round": 0,
+     "id": "T13",
+     "band": "time",
+     "rank": 1,
+     "ms": 45.495000000300934
+    },
+    {
+     "round": 0,
+     "id": "T14",
+     "band": "time",
+     "rank": 1,
+     "ms": 43.750000000727596
+    },
+    {
+     "round": 0,
+     "id": "S16",
+     "band": "scope",
+     "rank": 3,
+     "ms": 55.17320000035397
+    },
+    {
+     "round": 0,
+     "id": "S17",
+     "band": "scope",
+     "rank": 2,
+     "ms": 54.79689999992843
+    },
+    {
+     "round": 0,
+     "id": "C06",
+     "band": "count",
+     "rank": 2,
+     "ms": 52.98660000153177
+    },
+    {
+     "round": 0,
+     "id": "C13",
+     "band": "count",
+     "rank": 3,
+     "ms": 52.387499999895226
+    },
+    {
+     "round": 0,
+     "id": "EX12",
+     "band": "expire",
+     "rank": 2,
+     "ms": 45.961600000737235
+    },
+    {
+     "round": 0,
+     "id": "EX14",
+     "band": "expire",
+     "rank": 2,
+     "ms": 45.39149999982328
+    },
+    {
+     "round": 0,
+     "id": "EX15",
+     "band": "expire",
+     "rank": 3,
+     "ms": 53.5438000006252
+    },
+    {
+     "round": 0,
+     "id": "EX16",
+     "band": "expire",
+     "rank": 4,
+     "ms": 42.39960000086285
+    },
+    {
+     "round": 0,
+     "id": "CF06",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 45.53289999967092
+    },
+    {
+     "round": 0,
+     "id": "CF09",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 63.03049999951327
+    },
+    {
+     "round": 1,
+     "id": "A01",
+     "band": "alias",
+     "rank": 4,
+     "ms": 56.62149999989197
+    },
+    {
+     "round": 1,
+     "id": "A02",
+     "band": "alias",
+     "rank": 1,
+     "ms": 51.32760000014969
+    },
+    {
+     "round": 1,
+     "id": "A03",
+     "band": "alias",
+     "rank": 1,
+     "ms": 51.499700000931625
+    },
+    {
+     "round": 1,
+     "id": "A04",
+     "band": "alias",
+     "rank": 1,
+     "ms": 46.71020000023418
+    },
+    {
+     "round": 1,
+     "id": "A05",
+     "band": "alias",
+     "rank": 4,
+     "ms": 43.73239999949874
+    },
+    {
+     "round": 1,
+     "id": "A06",
+     "band": "alias",
+     "rank": 2,
+     "ms": 52.17300000003888
+    },
+    {
+     "round": 1,
+     "id": "A07",
+     "band": "alias",
+     "rank": 1,
+     "ms": 45.0885999998718
+    },
+    {
+     "round": 1,
+     "id": "A08",
+     "band": "alias",
+     "rank": 1,
+     "ms": 44.9614000008296
+    },
+    {
+     "round": 1,
+     "id": "C02",
+     "band": "fact",
+     "rank": 1,
+     "ms": 47.401399999216665
+    },
+    {
+     "round": 1,
+     "id": "CF01",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 44.81649999979709
+    },
+    {
+     "round": 1,
+     "id": "CF02",
+     "band": "conflict",
+     "rank": 2,
+     "ms": 44.28390000066429
+    },
+    {
+     "round": 1,
+     "id": "CF03",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 44.969399999899906
+    },
+    {
+     "round": 1,
+     "id": "CF04",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 44.802800000979914
+    },
+    {
+     "round": 1,
+     "id": "E01",
+     "band": "event",
+     "rank": 1,
+     "ms": 54.80100000022503
+    },
+    {
+     "round": 1,
+     "id": "E03",
+     "band": "event",
+     "rank": 1,
+     "ms": 52.97889999928884
+    },
+    {
+     "round": 1,
+     "id": "E04",
+     "band": "event",
+     "rank": 1,
+     "ms": 81.48559999972349
+    },
+    {
+     "round": 1,
+     "id": "E06",
+     "band": "event",
+     "rank": 1,
+     "ms": 79.3852999995579
+    },
+    {
+     "round": 1,
+     "id": "E07",
+     "band": "event",
+     "rank": 2,
+     "ms": 54.49440000120376
+    },
+    {
+     "round": 1,
+     "id": "EX01",
+     "band": "expire",
+     "rank": 1,
+     "ms": 53.40520000027027
+    },
+    {
+     "round": 1,
+     "id": "EX02",
+     "band": "expire",
+     "rank": 1,
+     "ms": 65.20849999833445
+    },
+    {
+     "round": 1,
+     "id": "F02",
+     "band": "fact",
+     "rank": 1,
+     "ms": 46.810700001515215
+    },
+    {
+     "round": 1,
+     "id": "F04",
+     "band": "fact",
+     "rank": 2,
+     "ms": 58.216300001731724
+    },
+    {
+     "round": 1,
+     "id": "F05",
+     "band": "fact",
+     "rank": 1,
+     "ms": 47.316899999714224
+    },
+    {
+     "round": 1,
+     "id": "F07",
+     "band": "fact",
+     "rank": 1,
+     "ms": 57.2505000000092
+    },
+    {
+     "round": 1,
+     "id": "H01",
+     "band": "hard",
+     "rank": 2,
+     "ms": 58.107499999096035
+    },
+    {
+     "round": 1,
+     "id": "H02",
+     "band": "hard",
+     "rank": 1,
+     "ms": 46.3383000005706
+    },
+    {
+     "round": 1,
+     "id": "H03",
+     "band": "hard",
+     "rank": 2,
+     "ms": 68.24690000030387
+    },
+    {
+     "round": 1,
+     "id": "H04",
+     "band": "hard",
+     "rank": 1,
+     "ms": 47.18989999855694
+    },
+    {
+     "round": 1,
+     "id": "H07",
+     "band": "hard",
+     "rank": 1,
+     "ms": 69.1781000004994
+    },
+    {
+     "round": 1,
+     "id": "H08",
+     "band": "hard",
+     "rank": 2,
+     "ms": 53.7309000010282
+    },
+    {
+     "round": 1,
+     "id": "HO03",
+     "band": "fact",
+     "rank": 1,
+     "ms": 51.088500000332715
+    },
+    {
+     "round": 1,
+     "id": "HO04",
+     "band": "fact",
+     "rank": 1,
+     "ms": 59.31620000046678
+    },
+    {
+     "round": 1,
+     "id": "HO06",
+     "band": "pref",
+     "rank": 1,
+     "ms": 59.55290000019886
+    },
+    {
+     "round": 1,
+     "id": "HO07",
+     "band": "pref",
+     "rank": 1,
+     "ms": 44.228299999304
+    },
+    {
+     "round": 1,
+     "id": "HO08",
+     "band": "event",
+     "rank": 1,
+     "ms": 52.80950000087614
+    },
+    {
+     "round": 1,
+     "id": "HO10",
+     "band": "fact",
+     "rank": 1,
+     "ms": 61.95479999951203
+    },
+    {
+     "round": 1,
+     "id": "HO11",
+     "band": "hard",
+     "rank": 1,
+     "ms": 45.134199999665725
+    },
+    {
+     "round": 1,
+     "id": "HO12",
+     "band": "hard",
+     "rank": 1,
+     "ms": 44.398800000635674
+    },
+    {
+     "round": 1,
+     "id": "HO14",
+     "band": "pref",
+     "rank": 1,
+     "ms": 52.0728000010422
+    },
+    {
+     "round": 1,
+     "id": "HO15",
+     "band": "event",
+     "rank": 1,
+     "ms": 43.54599999896891
+    },
+    {
+     "round": 1,
+     "id": "HO17",
+     "band": "event",
+     "rank": 1,
+     "ms": 43.8216000002285
+    },
+    {
+     "round": 1,
+     "id": "HO18",
+     "band": "fact",
+     "rank": 1,
+     "ms": 56.86210000021674
+    },
+    {
+     "round": 1,
+     "id": "HO19",
+     "band": "pref",
+     "rank": 1,
+     "ms": 54.495099999257945
+    },
+    {
+     "round": 1,
+     "id": "HO23",
+     "band": "multi",
+     "rank": 1,
+     "ms": 53.505500000028405
+    },
+    {
+     "round": 1,
+     "id": "HO24",
+     "band": "multi",
+     "rank": 1,
+     "ms": 50.168800000392366
+    },
+    {
+     "round": 1,
+     "id": "HO26",
+     "band": "count",
+     "rank": 2,
+     "ms": 47.32349999903818
+    },
+    {
+     "round": 1,
+     "id": "LD01",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 52.671100000225124
+    },
+    {
+     "round": 1,
+     "id": "LD02",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 44.674799999484094
+    },
+    {
+     "round": 1,
+     "id": "LD03",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 47.43319999943196
+    },
+    {
+     "round": 1,
+     "id": "LD04",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 43.52120000112336
+    },
+    {
+     "round": 1,
+     "id": "LD05",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 52.67920000005688
+    },
+    {
+     "round": 1,
+     "id": "LD06",
+     "band": "longdoc",
+     "rank": 1,
+     "ms": 55.49630000132311
+    },
+    {
+     "round": 1,
+     "id": "M01",
+     "band": "multi",
+     "rank": 3,
+     "ms": 45.31189999943308
+    },
+    {
+     "round": 1,
+     "id": "M02",
+     "band": "multi",
+     "rank": 1,
+     "ms": 51.649500001076376
+    },
+    {
+     "round": 1,
+     "id": "M03",
+     "band": "multi",
+     "rank": 1,
+     "ms": 52.726500000062515
+    },
+    {
+     "round": 1,
+     "id": "M05",
+     "band": "multi",
+     "rank": 1,
+     "ms": 65.36530000084895
+    },
+    {
+     "round": 1,
+     "id": "M06",
+     "band": "multi",
+     "rank": 1,
+     "ms": 53.50490000091668
+    },
+    {
+     "round": 1,
+     "id": "M08",
+     "band": "multi",
+     "rank": 1,
+     "ms": 57.65930000052322
+    },
+    {
+     "round": 1,
+     "id": "P01",
+     "band": "pref",
+     "rank": 1,
+     "ms": 42.898800000330084
+    },
+    {
+     "round": 1,
+     "id": "P03",
+     "band": "pref",
+     "rank": 1,
+     "ms": 44.27369999939401
+    },
+    {
+     "round": 1,
+     "id": "P05",
+     "band": "pref",
+     "rank": 1,
+     "ms": 51.91559999911988
+    },
+    {
+     "round": 1,
+     "id": "P08",
+     "band": "pref",
+     "rank": 99,
+     "ms": 53.382000000055996
+    },
+    {
+     "round": 1,
+     "id": "S01",
+     "band": "scope",
+     "rank": 1,
+     "ms": 44.83699999946111
+    },
+    {
+     "round": 1,
+     "id": "S02",
+     "band": "scope",
+     "rank": 3,
+     "ms": 42.2495999991952
+    },
+    {
+     "round": 1,
+     "id": "S03",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 43.820599999889964
+    },
+    {
+     "round": 1,
+     "id": "S04",
+     "band": "scope",
+     "rank": 2,
+     "ms": 52.331800001411466
+    },
+    {
+     "round": 1,
+     "id": "S05",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 55.25149999994028
+    },
+    {
+     "round": 1,
+     "id": "S06",
+     "band": "superseded",
+     "rank": 2,
+     "ms": 54.47210000056657
+    },
+    {
+     "round": 1,
+     "id": "S07",
+     "band": "superseded",
+     "rank": 2,
+     "ms": 43.96879999876546
+    },
+    {
+     "round": 1,
+     "id": "S08",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 43.04579999916314
+    },
+    {
+     "round": 1,
+     "id": "S09",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 45.417200000883895
+    },
+    {
+     "round": 1,
+     "id": "S10",
+     "band": "superseded",
+     "rank": 1,
+     "ms": 45.80799999894225
+    },
+    {
+     "round": 1,
+     "id": "T01",
+     "band": "time",
+     "rank": 2,
+     "ms": 44.50919999908365
+    },
+    {
+     "round": 1,
+     "id": "T02",
+     "band": "time",
+     "rank": 2,
+     "ms": 56.40750000020489
+    },
+    {
+     "round": 1,
+     "id": "T03",
+     "band": "time",
+     "rank": 5,
+     "ms": 42.90629999923112
+    },
+    {
+     "round": 1,
+     "id": "T04",
+     "band": "time",
+     "rank": 1,
+     "ms": 53.491099999519065
+    },
+    {
+     "round": 1,
+     "id": "T05",
+     "band": "time",
+     "rank": 1,
+     "ms": 51.59590000039316
+    },
+    {
+     "round": 1,
+     "id": "T06",
+     "band": "time",
+     "rank": 1,
+     "ms": 49.7376000002987
+    },
+    {
+     "round": 1,
+     "id": "T07",
+     "band": "time",
+     "rank": 1,
+     "ms": 48.288800000591436
+    },
+    {
+     "round": 1,
+     "id": "T08",
+     "band": "time",
+     "rank": 1,
+     "ms": 44.62460000104329
+    },
+    {
+     "round": 1,
+     "id": "T09",
+     "band": "time",
+     "rank": 1,
+     "ms": 42.98860000017157
+    },
+    {
+     "round": 1,
+     "id": "T10",
+     "band": "time",
+     "rank": 1,
+     "ms": 53.32549999911862
+    },
+    {
+     "round": 1,
+     "id": "M09",
+     "band": "multi",
+     "rank": 2,
+     "ms": 53.83070000061707
+    },
+    {
+     "round": 1,
+     "id": "M10",
+     "band": "multi",
+     "rank": 1,
+     "ms": 56.28020000040124
+    },
+    {
+     "round": 1,
+     "id": "M11",
+     "band": "multi",
+     "rank": 1,
+     "ms": 55.93409999892174
+    },
+    {
+     "round": 1,
+     "id": "M12",
+     "band": "multi",
+     "rank": 1,
+     "ms": 42.92899999927613
+    },
+    {
+     "round": 1,
+     "id": "T11",
+     "band": "time",
+     "rank": 1,
+     "ms": 45.39830000067013
+    },
+    {
+     "round": 1,
+     "id": "T12",
+     "band": "time",
+     "rank": 1,
+     "ms": 46.288000001368346
+    },
+    {
+     "round": 1,
+     "id": "T13",
+     "band": "time",
+     "rank": 1,
+     "ms": 59.15199999981269
+    },
+    {
+     "round": 1,
+     "id": "T14",
+     "band": "time",
+     "rank": 1,
+     "ms": 45.223600000099395
+    },
+    {
+     "round": 1,
+     "id": "S16",
+     "band": "scope",
+     "rank": 3,
+     "ms": 63.180700000884826
+    },
+    {
+     "round": 1,
+     "id": "S17",
+     "band": "scope",
+     "rank": 2,
+     "ms": 59.56229999901552
+    },
+    {
+     "round": 1,
+     "id": "C06",
+     "band": "count",
+     "rank": 2,
+     "ms": 47.52130000088073
+    },
+    {
+     "round": 1,
+     "id": "C13",
+     "band": "count",
+     "rank": 3,
+     "ms": 51.405700000032084
+    },
+    {
+     "round": 1,
+     "id": "EX12",
+     "band": "expire",
+     "rank": 2,
+     "ms": 62.534999999115826
+    },
+    {
+     "round": 1,
+     "id": "EX14",
+     "band": "expire",
+     "rank": 2,
+     "ms": 47.67870000068797
+    },
+    {
+     "round": 1,
+     "id": "EX15",
+     "band": "expire",
+     "rank": 3,
+     "ms": 44.9836999996478
+    },
+    {
+     "round": 1,
+     "id": "EX16",
+     "band": "expire",
+     "rank": 4,
+     "ms": 57.415200000832556
+    },
+    {
+     "round": 1,
+     "id": "CF06",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 52.239900000131456
+    },
+    {
+     "round": 1,
+     "id": "CF09",
+     "band": "conflict",
+     "rank": 1,
+     "ms": 46.5769000002183
+    }
+   ]
+  }
+ ]
+}
