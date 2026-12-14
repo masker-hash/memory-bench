@@ -107,7 +107,7 @@ def main():
            'write_scope': 'bench', 'corpus_n': len(corpus), 'reused_lib': True}
     env.update(rb.lib_env(a.base, a.token))
     env['base'] = a.base
-    st = load_lib_state().lib_state(a.base)
+    st = load_lib_state().lib_state(a.base, a.token)
     st['ran_at'] = datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S%z')
     st['mode'] = '复跑（只问不写）'
     if a.code:
