@@ -313,17 +313,21 @@ fn nums_root(tag: &str) -> PathBuf {
     copy_dir(&r.join("bench").join("results"), &d.join("bench").join("results"));
     copy_dir(&r.join("tools"), &d.join("tools"));
     std::fs::copy(r.join("交接.md"), d.join("交接.md")).unwrap();
-    // 发布/ 只放最新那个 zip：nums 只拿它的文件名判包版本，不比内容
+    // 发布/ 整目录在 .gitignore 里（zip 与本机解压副本都不入库），CI 上根本没有。
+    // 所以这里按「有就复制、没有就跳过」来办：nums 只在有包时才核包版本，缺包不影响其余四类。
     let mut zips: Vec<PathBuf> = std::fs::read_dir(r.join("发布"))
-        .unwrap()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.extension().map(|x| x == "zip").unwrap_or(false))
-        .collect();
+        .map(|rd| {
+            rd.flatten()
+                .map(|e| e.path())
+                .filter(|p| p.extension().map(|x| x == "zip").unwrap_or(false))
+                .collect()
+        })
+        .unwrap_or_default();
     zips.sort();
-    let last = zips.pop().expect("发布/ 里一个 zip 都没有");
-    std::fs::create_dir_all(d.join("发布")).unwrap();
-    std::fs::copy(&last, d.join("发布").join(last.file_name().unwrap())).unwrap();
+    if let Some(last) = zips.pop() {
+        std::fs::create_dir_all(d.join("发布")).unwrap();
+        std::fs::copy(&last, d.join("发布").join(last.file_name().unwrap())).unwrap();
+    }
     d
 }
 
