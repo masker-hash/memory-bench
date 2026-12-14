@@ -23,7 +23,7 @@
 | `mbench fp` | 只打印指纹（114 / 100 / 92 / 106 / 62 / 题面 / 语料），给脚本用 |
 | `mbench dump questions\|absent\|corpus --out 文件` | 从内嵌数据重建 JSONL（重建副本、打包都走它） |
 | `mbench score --answers 结果.json --set 100 [--out 成绩.json] [--json]` | 判分，规则与旧 `判分.py` 逐条对齐 |
-| `mbench misses --answers 结果.json [--band 档位] [--top N]` | 失手台账：第一名没中的题逐条列出，第一条返回谁、金标排第几 |
+| `mbench misses --answers 结果.json [--band 档位] [--top N] [--gold]` | 失手台账：第一名没中的题逐条列出，第一条返回谁、金标排第几；加 `--gold` 把两边正文摊开并打四种机械标签（旧条抢新条／归属抢位／过程条抢位／多答案题） |
 | `mbench spec [--doc 文档] [--results 结果.json] [--gaps 分差.json]` | 施工单对账：`docs/失手规格.md` 那 33 行逐列对 `v51_100.json` 和 `v51_100_gaps.json`——题号/档位/名次/题面/分差/第一名/金标标题，对不上逐条报。**不进包**（`docs/` 不随包发），挂在 CI 上 |
 | `mbench diff --a 旧结果.json --b 新结果.json [--show N]` | 两次跑分对比：第一名救回几道、丢掉几道、净变化，逐题名次怎么挪；两份题集不一致会单独告警。改完检索先用它出账 |
 | `mbench emit-web [--out 文件] [--check]` | 生成页面里那段 `const DATA = {...}`；`--check` 只比对现有页面，不一致就报错退出 |
@@ -39,7 +39,7 @@ mingw 链接器会打不开输出文件，必须把 target 目录指到纯 ASCII
 $env:CARGO_TARGET_DIR = "F:\Temp\mb-target"
 cd rust\mbench
 cargo build --release
-cargo test --release          # 34 项：指纹、分档、100 题真跑成绩、挑题规则、成绩单结构、施工单、对比账、结论台账，外加 6 项台账反证、3 项自检（2 反证 + 1 干净对照）、4 项体检（3 反证 + 1 对照）、2 项总检反证、4 项页面（3 反证 + 1 对照）、4 项数字（3 反证 + 1 对照）
+cargo test --release          # 38 项：指纹、分档、100 题真跑成绩、挑题规则、成绩单结构、施工单、对比账、结论台账，外加 6 项台账反证、3 项自检（2 反证 + 1 干净对照）、4 项体检（3 反证 + 1 对照）、2 项总检反证、4 项页面（3 反证 + 1 对照）、4 项数字（3 反证 + 1 对照）、4 项失手标签反证
 ```
 
 `rust\build.ps1` 把上面这些包好了，直接跑它也行。

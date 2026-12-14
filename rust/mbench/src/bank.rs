@@ -87,6 +87,34 @@ pub fn corpus_n() -> usize {
     CORPUS_RAW.lines().filter(|l| !l.trim().is_empty()).count()
 }
 
+/// 语料的一条。失手台账要拿它把「金标里写了什么、抢走第一条的那条写了什么」摊开给人看，
+/// 所以除了 id 还要 kind / 标题 / 正文 / 时间——判「旧条抢新条」「过程条抢位」全靠这几样。
+#[derive(Clone, Debug)]
+pub struct Entry {
+    pub id: String,
+    pub kind: String,
+    pub title: String,
+    pub content: String,
+    pub t: String,
+}
+
+pub fn corpus() -> Vec<Entry> {
+    CORPUS_RAW
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            let v: Value = serde_json::from_str(l).expect("语料有一行不是合法 JSON");
+            Entry {
+                id: v["id"].as_str().unwrap_or("").to_string(),
+                kind: v["kind"].as_str().unwrap_or("").to_string(),
+                title: v["title"].as_str().unwrap_or("").to_string(),
+                content: v["content"].as_str().unwrap_or("").to_string(),
+                t: v["t"].as_str().unwrap_or("").to_string(),
+            }
+        })
+        .collect()
+}
+
 fn sha16(lines: &[String]) -> String {
     let mut h = Sha256::new();
     h.update(lines.join("\n").as_bytes());
