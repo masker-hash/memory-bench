@@ -132,6 +132,57 @@ pub fn compare(ra: &[(String, i64)], rb: &[(String, i64)]) -> Cmp {
     }
 }
 
+/// 两份结果文件里记的「库状态指纹」对照。
+///
+/// 为什么要有：2026-12-14 拿同一份 100 题、同一份语料在另一份库上复跑，得 61.0% 而不是
+/// 仓里记的 65.0%，24 道题名次变了。检索代码一个字没改——变的是库自己的派生状态
+/// （联想图 edge 数、recency 衰减、expand 扩展）。那时候结果文件里根本没记这些，
+/// 只能靠人一条条翻库。现在指纹记上了，diff 顺手对一下，别再把人看歪。
+pub struct StateCmp {
+    /// 两边各自有没有状态指纹（false = 早于 2026-12-14 的结果文件，读不出来）
+    pub known: (bool, bool),
+    /// 逐项差异，形如 "expand.enabled：开 → 关"
+    pub diffs: Vec<String>,
+}
+
+/// 只比会真的改写名次的那几项；policy_fp 是兜底，其余键值由它一并代表
+const STATE_KEYS: [&str; 6] =
+    ["expand.enabled", "recency_enabled", "query.rewrite", "edges", "active", "schema"];
+
+fn show(v: &Value) -> String {
+    match v {
+        Value::Bool(true) => "开".to_string(),
+        Value::Bool(false) => "关".to_string(),
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
+pub fn cmp_state(a: Option<&Value>, b: Option<&Value>) -> StateCmp {
+    let mut c = StateCmp { known: (a.is_some(), b.is_some()), diffs: Vec::new() };
+    let (Some(a), Some(b)) = (a, b) else { return c };
+    for k in STATE_KEYS {
+        let (va, vb) = (a.get(k), b.get(k));
+        if let (Some(va), Some(vb)) = (va, vb) {
+            if va != vb {
+                c.diffs.push(format!("{}：{} → {}", k, show(va), show(vb)));
+            }
+        }
+    }
+    // policy 全量哈希不同、但上面六项一样，说明差在别的键上，也要说一声
+    if let (Some(pa), Some(pb)) = (a.get("policy_fp"), b.get("policy_fp")) {
+        if pa != pb && c.diffs.is_empty() {
+            c.diffs.push(format!("policy_fp：{} → {}", show(pa), show(pb)));
+        }
+    }
+    c
+}
+
+fn state_of(txt: &str) -> Option<Value> {
+    let v: Value = serde_json::from_str(txt).ok()?;
+    v.get("env")?.get("state")?.as_object().map(|o| Value::Object(o.clone()))
+}
+
 fn pct(a: usize, n: usize) -> f64 {
     if n == 0 {
         0.0
@@ -151,6 +202,8 @@ pub fn run(args: &[String]) -> Result<i32, String> {
     let tb = std::fs::read_to_string(&pb).map_err(|e| format!("读不到 {}：{}", pb, e))?;
     let ra = detail_of(&ta, &pa)?;
     let rb = detail_of(&tb, &pb)?;
+    let (st_a, st_b) = (state_of(&ta), state_of(&tb));
+    let sc = cmp_state(st_a.as_ref(), st_b.as_ref());
 
     let c = compare(&ra, &rb);
     let (sa, sb) = (&c.sa, &c.sb);
@@ -161,7 +214,19 @@ pub fn run(args: &[String]) -> Result<i32, String> {
     println!("两次跑分对比");
     println!("  A（旧）：{}", pa);
     println!("  B（新）：{}", pb);
-    println!("{}", "=".repeat(70));
+    match sc.known {
+        (true, true) => {}
+        (false, false) => {
+            println!("库状态：两边都没记指纹（早于 2026-12-14 的结果文件），分不清差异来自检索改动还是库状态漂移。");
+        }
+        (true, false) => println!("库状态：B 没记指纹，A 的指纹无从对照。"),
+        (false, true) => println!("库状态：A 没记指纹，B 的指纹无从对照。"),
+    }
+    if !sc.diffs.is_empty() {
+        println!("⚠ 两边库状态不同：{}", sc.diffs.join("；"));
+        println!("  名次变化可能只是库不一样（联想图/衰减/扩展），别急着记成检索改动的功劳。");
+    }
+    println!();
     println!(
         "{:<8}{:>10}{:>10}{:>10}",
         "", "A", "B", "差"
@@ -296,5 +361,48 @@ mod tests {
         // 两题：一题第一名、一题第 3 名 → (1 + 1/3) / 2
         let c = compare(&rs(&[("A01", 1), ("A02", 3)]), &rs(&[("A01", 1), ("A02", 3)]));
         assert!((c.sa.mrr - 2.0 / 3.0).abs() < 1e-9, "{}", c.sa.mrr);
+    }
+
+    #[test]
+    fn 状态_两边都没指纹就直说分不清() {
+        let c = cmp_state(None, None);
+        assert_eq!(c.known, (false, false));
+        assert!(c.diffs.is_empty());
+    }
+
+    #[test]
+    fn 状态_一边有一边没有也要说话() {
+        let a: Value = serde_json::json!({"expand.enabled": true});
+        let c = cmp_state(Some(&a), None);
+        assert_eq!(c.known, (true, false), "一边缺指纹不能当成「状态一致」");
+        assert!(c.diffs.is_empty());
+    }
+
+    #[test]
+    fn 状态_开关反了必须点名是哪一项() {
+        let a: Value = serde_json::json!({"expand.enabled": true, "edges": 376});
+        let b: Value = serde_json::json!({"expand.enabled": false, "edges": 376});
+        let c = cmp_state(Some(&a), Some(&b));
+        assert_eq!(c.diffs.len(), 1, "{:?}", c.diffs);
+        assert!(c.diffs[0].contains("expand.enabled"), "{}", c.diffs[0]);
+        assert!(c.diffs[0].contains("开") && c.diffs[0].contains("关"), "{}", c.diffs[0]);
+    }
+
+    #[test]
+    fn 状态_六项都一样就算一致() {
+        let a: Value = serde_json::json!({
+            "policy_fp": "76f7", "expand.enabled": true, "recency_enabled": true,
+            "query.rewrite": true, "edges": 376, "active": 118, "schema": "15"});
+        let c = cmp_state(Some(&a), Some(&a.clone()));
+        assert!(c.diffs.is_empty(), "{:?}", c.diffs);
+    }
+
+    #[test]
+    fn 状态_六项一样但policy整体不同也得报() {
+        let a: Value = serde_json::json!({"policy_fp": "aaaa", "edges": 376});
+        let b: Value = serde_json::json!({"policy_fp": "bbbb", "edges": 376});
+        let c = cmp_state(Some(&a), Some(&b));
+        assert_eq!(c.diffs.len(), 1, "{:?}", c.diffs);
+        assert!(c.diffs[0].contains("policy_fp"), "{}", c.diffs[0]);
     }
 }
