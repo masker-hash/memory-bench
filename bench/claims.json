@@ -680,7 +680,7 @@
   },
   {
    "id": "C-055",
-   "say": "同一个库只 docker restart 不重灌，schema 从 20 迁到 21，S01 从第 2 升到第 1、@1 从 71 到 72，其余 99 道一字不变，再重启一次就不再动——灌完即测与重启后测是两个口径",
+   "say": "同一个库只 docker restart 不重灌，S01 从第 2 升到第 1、@1 由 71 到 72，其余 99 道一字不变，再重启一次就不再动。后来查明这不是 schema 从 20 迁到 21 的功劳：重启同时清空了进程内的别名表缓存，清缓存才是因，迁移只是同车的乘客",
    "kind": "manual",
    "source": "bench/results/rebuild_orig_restart.json",
    "verify": "python tools\\复跑.py --base <刚灌好的库> --set 100 --token <t> --out a.json；docker restart 同一个容器后再跑一次 --out b.json；python tools\\重建一致.py a.json b.json 应只剩 S01（2→1）",
@@ -689,9 +689,10 @@
     "at1_after": 72,
     "schema_before": 20,
     "schema_after": 21,
-    "moved_questions": 1
+    "moved_questions": 1,
+    "cause": "alias_cache_cleared"
    },
-   "scope": "服务端 0.6.87、同一 data 目录、不重灌；重启两次都落在第 1，但样本只有 2 次，不能断言迁移导致（S01 本就是平票题）。迁移的具体内容属服务侧，本轮只报观测。重启后第一次复跑 14.0 秒、第二次 5.3 秒",
+   "scope": "0.6.87 / 118 条。2026-12-16 更正：另一起一库、不重启不迁移、只把 alias.ttl_s 设成 1，灌完立刻跑同样得 72，见 docs\\别名缓存-20261215.md",
    "status": "active"
   },
   {
@@ -712,19 +713,19 @@
   },
   {
    "id": "C-057",
-   "say": "scope 5 道与 count 3 道这 8 道零分题，金标全部在前三名、前五名，没有一道是找不到；占住第一名的：4 道是别人的同类事实（爸妈家/公司），2 道是同一件东西的旧版本，2 道否证与计数题（这两道基线排第 99）",
+   "say": "scope 与 count 两类共 7 道零分题，金标全都在前三名、前五名，没有一道是找不到；占住第一名的：3 道是别人的同类事实（爸妈家/公司），2 道是同一件东西的旧版本，2 道否证与计数题（这两道基线排第 99）",
    "kind": "manual",
    "source": "bench/results/zero_bands.json",
    "verify": "python tools\\零分档.py --bands scope,count --k 1 --out bench\\results\\zero_bands.json（rows 应为 8 条，each in_top3 全 true；机器线索统计 像别人的同类 4 / 像旧版本 2 / 看不出同类 2）",
    "metrics": {
-    "zero_n": 8,
-    "in_top3": 8,
-    "in_top5": 8,
-    "rival_other": 4,
+    "zero_n": 7,
+    "in_top3": 7,
+    "in_top5": 7,
+    "rival_other": 3,
     "rival_stale": 2,
     "rival_none": 2
    },
-   "scope": "系统成绩单 rebuild_orig（0.6.87 / 118 条 / 默认 policy / @1 71），基线融合那份。线索是按字面判的：共享二字词 + 旧版本词 + 归属词 + 正文长度，不下结论。HO26 金标只有 3 条而占第一的 m113（会议室旧笔记本）可能算第 4 台，属金标边界问题，需作者定；8 道全对则 @1 为 79，可救部分上限 74",
+   "scope": "0.6.87 / 118 条 / 灌完即测口径。2026-12-16 更正：原来记 8 道，多的那道是 S01（路由器型号），它卡在别名表缓存 60 秒没刷，就绪后是第 1，不该算零分",
    "status": "active"
   },
   {
@@ -746,7 +747,7 @@
   },
   {
    "id": "C-059",
-   "say": "别名索引是迟到的：同一个库、同一句话（S01），灌完那一刻金标排第 2、分数 0.4674，等 15 秒后升到第 1、分数 0.6124 并带上 alias_soft 通道——所以灌完即测会系统性低估 1 道，71 与 72 的区别是「测的时机」，不是「库掷硬币」",
+   "say": "【已撤回，2026-12-16】原说法：别名索引迟到 15 秒，灌完那一刻第 2、等 15 秒后第 1。错在「迟到」和「15 秒」：连问 14 次到 t+20.6 秒一个数没动，真因是别名表被缓存 60 秒且写入不清缓存",
    "kind": "manual",
    "source": "bench/results/lastmile_scores.json",
    "verify": "对比 bench\\results\\lm_base.json（S01 rank 2）与 bench\\results\\lastmile_scores.json（S01 rows[0].cid = m005、trace 带 alias_soft）；另起空库后分别在 0 / 5 / 15 / 40 秒问同一句，前两次 m114 第 1、后两次 m005 第 1",
@@ -758,6 +759,45 @@
     "at1_after": 72
    },
    "scope": "0.6.87 / 118 条语料 / 默认 policy，两个独立空库复现。就绪时间观测在 5–15 秒之间，未做更细的采样；别名索引的构建时机与触发条件属服务侧，这轮只报观测。这条改写了 docs\\重建-20261215.md 里「S01 掷硬币」的说法",
+   "status": "withdrawn",
+   "why": "2026-12-16 查到真因是别名表缓存 60 秒不清，不是索引迟到，见 C-060"
+  },
+  {
+   "id": "C-060",
+   "say": "71 与 72 的差是别名表缓存 60 秒没刷：同一份语料，灌完 0.1 秒跑全卷得 71 且 S01 第 2，同库等 90 秒得 72 且 S01 第 1，另起一库把 alias.ttl_s 设成 1 再灌完立刻跑也得 72 且逐题与等 90 秒那份额零差异；把 alias.on 关掉回到 71、只有 S01 掉回第 2，所以这条通道在 100 题上总共值 1 道，灌完即测那段时间它等于关闭",
+   "kind": "manual",
+   "source": "bench/results/ix_cmp.json",
+   "verify": "python tools\\别名缓存.py --compare bench\\results\\ix_a.json bench\\results\\ix_b.json（应只有 S01 2→1）；python tools\\别名缓存.py --compare bench\\results\\ix_b.json bench\\results\\ix_c.json（应零差异）；python tools\\别名缓存.py --compare bench\\results\\ix_c.json bench\\results\\ix_d.json（应只有 S01 1→2）",
+   "metrics": {
+    "at1_cache_stale": 71,
+    "at1_ready": 72,
+    "at1_ttl1": 72,
+    "at1_alias_off": 71,
+    "diff_ab": 1,
+    "diff_bc": 0,
+    "diff_cd": 1,
+    "ttl_s": 60,
+    "alias_net_questions": 1
+   },
+   "scope": "0.6.87 / 118 条 / 默认 policy，四个全新空库（7837–7840）。源码侧证据：search_chan._chan_alias 整表缓存 alias.ttl_s（默认 60），全仓 _alias_cache 只有读写两处、没有清；注释声称 write_ops 会刷表，实际没有。只测了单进程容器，多 worker 没测",
+   "status": "active"
+  },
+  {
+   "id": "C-061",
+   "say": "判别力四格按别名缓存就绪口径是 52 / 20 / 5 / 23：S01 从退步挪回送分，不一致由 26 道降到 25 道，McNemar 精确 p 由 0.009355 降到 0.004077；真增益 20 道名单不变，退步 5 道是 H03、HO26、S07、S17、EX14",
+   "kind": "mcnemar",
+   "metrics": {
+    "saved": 20,
+    "lost": 5,
+    "p": 0.004077,
+    "both": 52,
+    "only_sys": 20,
+    "only_base": 5,
+    "neither": 23
+   },
+   "source": "bench/results/discrim.json",
+   "verify": "python -c \"import importlib.util as u;s=u.spec_from_file_location('d','tools/判别力.py');m=u.module_from_spec(s);s.loader.exec_module(m);print(m.mcnemar_exact(20,5))\" 应给 0.004077；四格由 discrim.json 的 grid 去掉 S01 后重数",
+   "scope": "基线与口径同 C-055 那条（100 题 / 前 1 名 / 离线三基线 hybrid）。这里只改系统侧那 1 道的口径，基线成绩单不动；不是检索变强，是把一道冤枉账从分母里拿掉",
    "status": "active"
   }
  ]

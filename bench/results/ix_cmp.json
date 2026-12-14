@@ -1,0 +1,23 @@
+{
+ "a": "ix_a.json",
+ "b": "ix_b.json",
+ "a_at1": 71,
+ "b_at1": 72,
+ "result": {
+  "n": 100,
+  "same": 99,
+  "same_rate": 0.99,
+  "diff": [
+   {
+    "id": "S01",
+    "band": "scope",
+    "a": 2,
+    "b": 1,
+    "d": 1
+   }
+  ],
+  "flip_a_to_b": 0,
+  "flip_b_to_a": 1,
+  "d1": 1
+ }
+}
