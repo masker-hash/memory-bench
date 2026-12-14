@@ -313,6 +313,16 @@ fn nums_root(tag: &str) -> PathBuf {
     copy_dir(&r.join("bench").join("results"), &d.join("bench").join("results"));
     copy_dir(&r.join("tools"), &d.join("tools"));
     std::fs::copy(r.join("交接.md"), d.join("交接.md")).unwrap();
+    // 第五类（单测条数）要四处交叉比：claims.json 当真源，另外三处是文档与工作流
+    std::fs::copy(r.join("bench").join("claims.json"), d.join("bench").join("claims.json")).unwrap();
+    copy_dir(&r.join("docs"), &d.join("docs"));
+    copy_dir(&r.join(".github").join("workflows"), &d.join(".github").join("workflows"));
+    std::fs::create_dir_all(d.join("rust").join("mbench")).unwrap();
+    std::fs::copy(
+        r.join("rust").join("mbench").join("README.md"),
+        d.join("rust").join("mbench").join("README.md"),
+    )
+    .unwrap();
     // 发布/ 整目录在 .gitignore 里（zip 与本机解压副本都不入库），CI 上根本没有。
     // 所以这里按「有就复制、没有就跳过」来办：nums 只在有包时才核包版本，缺包不影响其余四类。
     let mut zips: Vec<PathBuf> = std::fs::read_dir(r.join("发布"))
@@ -343,7 +353,7 @@ fn 改百分数(line: &str, to: &str) -> String {
 }
 
 #[test]
-fn 数字核对_干净假仓必须五类全过() {
+fn 数字核对_干净假仓必须六类全过() {
     let d = nums_root("nums_clean");
     let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
     assert!(
@@ -351,7 +361,7 @@ fn 数字核对_干净假仓必须五类全过() {
         "干净假仓就红了，后面几项反证失去意义：{}",
         rep.bad.join(" | ")
     );
-    assert_eq!(rep.ok.len(), 5, "通过类别数不对：{:?}", rep.ok);
+    assert_eq!(rep.ok.len(), 6, "通过类别数不对：{:?}", rep.ok);
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -393,6 +403,25 @@ fn 数字核对_文档里冒出一个不在册的指纹必须报出来() {
     assert!(
         all.contains("0123456789abcdef"),
         "报错没点出那个指纹：{:?}",
+        rep.bad
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 数字核对_单测条数与台账不齐必须报出来() {
+    let d = nums_root("nums_tests");
+    let p = d.join("rust").join("mbench").join("README.md");
+    let t = std::fs::read_to_string(&p).unwrap();
+    let bad = t.replace("# 39 项：", "# 36 项：");
+    assert_ne!(bad, t, "README 里没找到那处条数，没改成");
+    std::fs::write(&p, bad).unwrap();
+
+    let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
+    let all = rep.bad.join(" | ");
+    assert!(
+        all.contains("写 36 项") && all.contains("C-010"),
+        "单测条数与台账不齐没报，或没点出 36：{:?}",
         rep.bad
     );
     let _ = std::fs::remove_dir_all(&d);

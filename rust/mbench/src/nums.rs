@@ -1,10 +1,11 @@
 //! 数字核对：文档里写的数字，和实测结果是不是一回事。
 //!
-//! 查四类：
+//! 查五类：
 //! 1. 指纹——文档与页面里出现的 16 位十六进制串必须在册（现役 + 历史）；
 //! 2. 成绩——README 成绩块里的 @1/@3/@5/中位延迟必须与 `tools/基准数字.json` 对得上；
 //! 3. 文本卫生——控制字符、LICENSE-CONTENT 的题库版本行、包版本三处一致；
-//! 4. 旧口径残留——提旧数可以，但同段必须交代"那是旧的"。
+//! 4. 旧口径残留——提旧数可以，但同段必须交代"那是旧的"；
+//! 5. 单测条数——README / 交接 / 台账 / 工作流里写的「cargo test N 项」必须是同一个 N。
 //!
 //! 为什么要有它：这套题出过两次"文档里的数和实测不一致"，都是靠人眼发现的。
 
@@ -194,6 +195,10 @@ pub fn run_at(root: &Path, results: Option<&str>) -> Result<Report, String> {
     println!();
     println!("四、旧口径残留");
     check_stale(&pub_dir, &mut rep);
+
+    println!();
+    println!("五、单测条数（README / 交接 / 台账 / 工作流 与 claims 的 C-010 对得上）");
+    check_tests(root, &mut rep);
 
     println!();
     println!("结果：{} 类通过，{} 处要处理", rep.ok.len(), rep.bad.len());
@@ -528,5 +533,109 @@ fn check_stale(pub_dir: &Path, rep: &mut Report) {
     } else {
         println!("  [OK]   旧口径：提到旧数的地方都当场交代了是旧的");
         rep.ok.push("旧口径".into());
+    }
+}
+
+/// 一行里「cargo test」之后第一个「N 项」的 N。
+/// 只认词后面那个数：台账那行还有「自检 57 项、总检 22 项」，取前面那个就全错了。
+fn test_count(line: &str) -> Option<u64> {
+    let i = line.find("cargo test")?;
+    let tail: Vec<char> = line[i + "cargo test".len()..].chars().collect();
+    let mut j = 0;
+    while j < tail.len() {
+        if tail[j].is_ascii_digit() {
+            let s = j;
+            while j < tail.len() && tail[j].is_ascii_digit() {
+                j += 1;
+            }
+            let mut k = j;
+            while k < tail.len() && (tail[k] == ' ' || tail[k] == '　') {
+                k += 1;
+            }
+            if k < tail.len() && tail[k] == '项' {
+                let n: String = tail[s..j].iter().collect();
+                return n.parse::<u64>().ok();
+            }
+            j = k.max(j + 1);
+        } else {
+            j += 1;
+        }
+    }
+    None
+}
+
+/// 单测条数是「人写的数」里最容易漂的一个：README、交接、结论台账、工作流各写一份，
+/// 改一处忘三处没人抓（2026-12-14 就真漂过：代码已经 38 项，工作流的步骤名还写着 34）。
+/// 真源取 claims.json 的 C-010.tests，四处必须都等于它；缺文件、缺这句话也算红。
+fn check_tests(root: &Path, rep: &mut Report) {
+    let claims = read(&root.join("bench").join("claims.json"));
+    let truth = serde_json::from_str::<Value>(&claims)
+        .ok()
+        .and_then(|v| v.get("claims").and_then(|c| c.as_array()).cloned())
+        .and_then(|a| {
+            a.into_iter()
+                .find(|c| c.get("id").and_then(|x| x.as_str()) == Some("C-010"))
+        })
+        .and_then(|c| {
+            c.get("metrics")
+                .and_then(|m| m.get("tests"))
+                .and_then(|x| x.as_u64())
+        });
+    let truth = match truth {
+        Some(t) => t,
+        None => {
+            rep.bad.push("claims.json 里找不到 C-010.tests，单测条数没有真源".into());
+            println!("  [差] 单测条数：claims.json 里没有 C-010.tests");
+            return;
+        }
+    };
+    let files = [
+        ("rust/mbench/README.md", root.join("rust").join("mbench").join("README.md")),
+        ("交接.md", root.join("交接.md")),
+        ("docs/结论台账.md", root.join("docs").join("结论台账.md")),
+        (
+            ".github/workflows/selftest.yml",
+            root.join(".github").join("workflows").join("selftest.yml"),
+        ),
+    ];
+    let mut bad: Vec<String> = Vec::new();
+    let mut seen = 0usize;
+    for (label, p) in &files {
+        if !p.is_file() {
+            bad.push(format!("{} 不存在，单测条数没处可查", label));
+            continue;
+        }
+        let t = read(p);
+        // 交接.md 里「cargo test N 项」出现几十处，绝大多数是历史台账（当年的 6 项、11 项都是真的）：
+        // 只认一～六节里那两处「现在是多少」——单测那一行和「检查器自己要有反证」那一条。
+        let lines: Vec<&str> = if *label == "交接.md" {
+            t.lines()
+                .filter(|l| l.starts_with("# 7. 单测（") || l.contains("检查器自己要有反证"))
+                .collect()
+        } else {
+            t.lines().collect()
+        };
+        let mut got = 0usize;
+        for line in lines {
+            if let Some(n) = test_count(line) {
+                got += 1;
+                if n != truth {
+                    bad.push(format!("{} 写 {} 项，C-010 是 {} 项", label, n, truth));
+                }
+            }
+        }
+        if got == 0 {
+            bad.push(format!("{} 里没有「cargo test … N 项」这句话", label));
+        }
+        seen += got;
+    }
+    if !bad.is_empty() {
+        println!("  [差] 单测条数：{} 处对不上（真源 C-010 = {} 项）", bad.len(), truth);
+        for b in bad.iter().take(4) {
+            rep.bad.push(b.clone());
+        }
+    } else {
+        println!("  [OK]   单测条数：{} 处都写 {} 项，与 C-010 一致", seen, truth);
+        rep.ok.push("单测条数".into());
     }
 }
