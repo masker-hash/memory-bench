@@ -933,6 +933,22 @@
    },
    "scope": "只核了包内这三处；包内其余页面与 Rust 侧文案没有逐字核。这条纠正的是我此前在交接里的说法，不是包内出了问题",
    "status": "active"
+  },
+  {
+   "id": "C-070",
+   "say": "拒答曲线在第二个独立空库上复测，八档 floor 的假题拒数、真题误拒数、注入命中@3 逐档完全相同，连哪些假题过关的名单也一字不差；所以「默认 0.12 拒不了假题」与「要拒一半得罚 18 道真题」不是单次巧合",
+   "kind": "manual",
+   "source": "docs/拒答阈值-20261215.md",
+   "verify": "比对 bench\\results\\refuse_scan.json 与 refuse_scan2.json：八档 rows 的 fake_refused / real_missed / real_hit3 / fake_pass_ids 全同",
+   "metrics": {
+    "floors": 8,
+    "floors_same": 8,
+    "libraries": 2,
+    "refused_at12": 0,
+    "missed_at30": 18
+   },
+   "scope": "两个库都在同一台 NAS、同一镜像 mnemo:20261130-dry、同一 118 条语料与就绪口径；不同台机器或换版本没验",
+   "status": "active"
   }
  ]
 }
