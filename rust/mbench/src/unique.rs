@@ -70,8 +70,7 @@ pub fn frags(s: &[char], min: usize, max: usize) -> Vec<String> {
     out
 }
 
-pub fn median(v: &mut Vec<usize>) -> f64 {
-    if v.is_empty() {
+pub fn median(v: &mut Vec<usize>) -> f64 {    if v.is_empty() {
         return 0.0;
     }
     v.sort_unstable();
@@ -81,6 +80,36 @@ pub fn median(v: &mut Vec<usize>) -> f64 {
     } else {
         (v[n / 2 - 1] + v[n / 2]) as f64 / 2.0
     }
+}
+
+/// 严口径的拆数结果：剔掉「靠字面就能中」的题，剩下多少道、@1 是多少。
+///
+/// 存在的理由：对外那句「65.0% 要拆开说」以前只能手算，同一个人隔一轮就复算不出来。
+/// 这里把它固定成一条线——独占 ≥ `minlen` 字且命中的题算「字面送的」，剔掉后重算分母。
+pub struct Drop {
+    pub n: usize,
+    pub hit: usize,
+    pub kept: usize,
+    pub kept_hit: usize,
+}
+
+impl Drop {
+    pub fn rate(&self) -> f64 {
+        if self.kept == 0 {
+            0.0
+        } else {
+            (1000.0 * self.kept_hit as f64 / self.kept as f64).round() / 10.0
+        }
+    }
+}
+
+pub fn split_drop(rows: &[Stat], hit: &BTreeSet<String>, minlen: usize) -> Drop {
+    let dropped: Vec<&Stat> = rows.iter().filter(|r| r.n > 0 && r.maxlen >= minlen).collect();
+    let n = dropped.len();
+    let dhit = dropped.iter().filter(|r| hit.contains(&r.id)).count();
+    let kept = rows.len() - n;
+    let kept_hit = hit.len().saturating_sub(dhit);
+    Drop { n, hit: dhit, kept, kept_hit }
 }
 
 /// 逐题算独占片段；`hit` 是 @1 命中的题号集合（为空则只算字面、不算命中）。
@@ -260,6 +289,23 @@ fn main_run(args: &[String], min: usize, max: usize) -> Result<i32, String> {
             println!("  结论：两边差不多（差 {:+.0} 个百分点）——字面唯一不是命中与失手的分界线。", dh);
         }
         println!();
+
+        // 五、严口径：对外报数必须拆开的那一段，这轮开始由这里算，不再手算
+        let d4 = split_drop(&rows, hit, 4);
+        println!("五、严口径（独占 ≥4 字，命中算「字面送的」）");
+        println!(
+            "  {} 道题有 ≥4 字独占，其中命中 {} 道（{:.0}%）",
+            d4.n,
+            d4.hit,
+            if d4.n == 0 { 0.0 } else { 100.0 * d4.hit as f64 / d4.n as f64 }
+        );
+        println!(
+            "  剔掉这些题：剩 {} 道，@1 = {:.1}%（全卷 {:.1}%）——对外报 65% 时必须带上这一句",
+            d4.kept,
+            d4.rate(),
+            if rows.is_empty() { 0.0 } else { 100.0 * hit.len() as f64 / rows.len() as f64 }
+        );
+        println!();
     }
 
     let mut top: Vec<&Stat> = rows.iter().filter(|r| r.n > 0).collect();
@@ -289,4 +335,40 @@ pub fn run(args: &[String]) -> Result<i32, String> {
         .and_then(|s| s.parse::<usize>().ok())
         .unwrap_or(6);
     main_run(args, min, max)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn st(id: &str, maxlen: usize, n: usize) -> Stat {
+        Stat {
+            id: id.to_string(),
+            band: "fact".to_string(),
+            maxlen,
+            n,
+            sample: String::new(),
+        }
+    }
+
+    #[test]
+    fn 拆分_三字独占不许算进严口径() {
+        let rows = vec![st("A01", 3, 4), st("A02", 6, 1), st("A03", 0, 0)];
+        let hit: BTreeSet<String> = ["A01", "A02"].iter().map(|s| s.to_string()).collect();
+        let d = split_drop(&rows, &hit, 4);
+        assert_eq!(d.n, 1, "只有 ≥4 字的那道算字面送的");
+        assert_eq!(d.hit, 1);
+        assert_eq!(d.kept, 2);
+        assert_eq!(d.rate(), 50.0);
+    }
+
+    #[test]
+    fn 拆分_剔掉后分子分母都要缩() {
+        let rows = vec![st("A01", 5, 2), st("A02", 0, 0), st("A03", 0, 0)];
+        // 命中的只有 A01：剔掉它，剩下 2 道一道都没中
+        let hit: BTreeSet<String> = ["A01".to_string()].into_iter().collect();
+        let d = split_drop(&rows, &hit, 4);
+        assert_eq!((d.n, d.hit, d.kept, d.kept_hit), (1, 1, 2, 0));
+        assert_eq!(d.rate(), 0.0);
+    }
 }
