@@ -1,11 +1,13 @@
 //! 数字核对：文档里写的数字，和实测结果是不是一回事。
 //!
-//! 查五类：
+//! 查六类：
 //! 1. 指纹——文档与页面里出现的 16 位十六进制串必须在册（现役 + 历史）；
 //! 2. 成绩——README 成绩块里的 @1/@3/@5/中位延迟必须与 `tools/基准数字.json` 对得上；
 //! 3. 文本卫生——控制字符、LICENSE-CONTENT 的题库版本行、包版本三处一致；
 //! 4. 旧口径残留——提旧数可以，但同段必须交代"那是旧的"；
-//! 5. 单测条数——README / 交接 / 台账 / 工作流里写的「cargo test N 项」必须是同一个 N。
+//! 5. 单测条数——README / 交接 / 台账 / 工作流里写的「cargo test N 项」必须是同一个 N；
+//! 6. 单测条数（源码实有）——`#[test]` 的条数必须等于那个 N。第五类只保证「四处写的一样」，
+//!    四处一起漂（加了测试没人改文档）它看不出来；这一类才盯住「真跑出来是几条」。
 //!
 //! 为什么要有它：这套题出过两次"文档里的数和实测不一致"，都是靠人眼发现的。
 
@@ -201,6 +203,12 @@ pub fn run_at(root: &Path, results: Option<&str>) -> Result<Report, String> {
     check_tests(root, &mut rep);
 
     println!();
+    println!("六、单测条数（源码里 #[test] 的条数，与 C-010 对得上）");
+    if let Some(truth) = claims_tests(root) {
+        check_test_source(root, truth, &mut rep);
+    }
+
+    println!();
     println!("结果：{} 类通过，{} 处要处理", rep.ok.len(), rep.bad.len());
     if !rep.bad.is_empty() {
         println!("要处理的：");
@@ -210,6 +218,48 @@ pub fn run_at(root: &Path, results: Option<&str>) -> Result<Report, String> {
     }
     println!();
     Ok(rep)
+}
+
+/// 源码里 `#[test]` 的条数。用静态数而不是去跑 `cargo test --list`：这条检查本身
+/// 会在 `cargo test` 里被调用，再套一层 cargo 会抢同一把 target 锁。
+fn test_attrs(root: &Path) -> Option<usize> {
+    let base = root.join("rust").join("mbench");
+    if !base.join("src").is_dir() {
+        return None;
+    }
+    let mut n = 0usize;
+    for dir in [base.join("src"), base.join("tests")] {
+        let Ok(rd) = fs::read_dir(&dir) else { continue };
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.extension().map(|x| x != "rs").unwrap_or(true) {
+                continue;
+            }
+            for line in read(&p).lines() {
+                if line.trim().starts_with("#[test]") {
+                    n += 1;
+                }
+            }
+        }
+    }
+    Some(n)
+}
+
+fn check_test_source(root: &Path, truth: u64, rep: &mut Report) {
+    match test_attrs(root) {
+        None => println!("  [--]   源码实有条数：假仓里没有 rust/mbench/src，跳过"),
+        Some(n) if n as u64 == truth => {
+            println!("  [OK]   源码实有条数：{} 条 #[test]，与 C-010 的 {} 项一致", n, truth);
+            rep.ok.push("单测条数（源码）".into());
+        }
+        Some(n) => {
+            println!("  [差] 源码实有条数：{} 条 #[test]，C-010 写 {} 项", n, truth);
+            rep.bad.push(format!(
+                "源码里 {} 条 #[test]，C-010 写 {} 项：加了测试没改 claims，或 claims 改早了",
+                n, truth
+            ));
+        }
+    }
 }
 
 fn check_scores(root: &Path, pub_dir: &Path, results: Option<&str>, rep: &mut Report) {
@@ -567,9 +617,10 @@ fn test_count(line: &str) -> Option<u64> {
 /// 单测条数是「人写的数」里最容易漂的一个：README、交接、结论台账、工作流各写一份，
 /// 改一处忘三处没人抓（2026-12-14 就真漂过：代码已经 38 项，工作流的步骤名还写着 34）。
 /// 真源取 claims.json 的 C-010.tests，四处必须都等于它；缺文件、缺这句话也算红。
-fn check_tests(root: &Path, rep: &mut Report) {
+/// C-010 里那个「cargo test N 项」的 N。五、六两类共用一个真源，别各读一遍。
+fn claims_tests(root: &Path) -> Option<u64> {
     let claims = read(&root.join("bench").join("claims.json"));
-    let truth = serde_json::from_str::<Value>(&claims)
+    serde_json::from_str::<Value>(&claims)
         .ok()
         .and_then(|v| v.get("claims").and_then(|c| c.as_array()).cloned())
         .and_then(|a| {
@@ -580,8 +631,11 @@ fn check_tests(root: &Path, rep: &mut Report) {
             c.get("metrics")
                 .and_then(|m| m.get("tests"))
                 .and_then(|x| x.as_u64())
-        });
-    let truth = match truth {
+        })
+}
+
+fn check_tests(root: &Path, rep: &mut Report) {
+    let truth = match claims_tests(root) {
         Some(t) => t,
         None => {
             rep.bad.push("claims.json 里找不到 C-010.tests，单测条数没有真源".into());

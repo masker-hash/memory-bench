@@ -323,6 +323,9 @@ fn nums_root(tag: &str) -> PathBuf {
         d.join("rust").join("mbench").join("README.md"),
     )
     .unwrap();
+    // 第六类要数源码里的 #[test]，假仓也得有一份 src
+    copy_dir(&r.join("rust").join("mbench").join("src"), &d.join("rust").join("mbench").join("src"));
+    copy_dir(&r.join("rust").join("mbench").join("tests"), &d.join("rust").join("mbench").join("tests"));
     // 发布/ 整目录在 .gitignore 里（zip 与本机解压副本都不入库），CI 上根本没有。
     // 所以这里按「有就复制、没有就跳过」来办：nums 只在有包时才核包版本，缺包不影响其余四类。
     let mut zips: Vec<PathBuf> = std::fs::read_dir(r.join("发布"))
@@ -353,7 +356,7 @@ fn 改百分数(line: &str, to: &str) -> String {
 }
 
 #[test]
-fn 数字核对_干净假仓必须六类全过() {
+fn 数字核对_干净假仓必须七类全过() {
     let d = nums_root("nums_clean");
     let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
     assert!(
@@ -361,7 +364,30 @@ fn 数字核对_干净假仓必须六类全过() {
         "干净假仓就红了，后面几项反证失去意义：{}",
         rep.bad.join(" | ")
     );
-    assert_eq!(rep.ok.len(), 6, "通过类别数不对：{:?}", rep.ok);
+    assert_eq!(rep.ok.len(), 7, "通过类别数不对：{:?}", rep.ok);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn 数字核对_源码里多一条测试而台账没改必须报出来() {
+    let d = nums_root("nums_src");
+    // 往 src 里塞一个只有 #[test] 的空文件：源码 55 条，C-010 还是 54
+    std::fs::write(
+        d.join("rust").join("mbench").join("src").join("多出来一条.rs"),
+        "#[test]
+fn 多出来的一条() {}
+",
+    )
+    .unwrap();
+
+    let rep = mbench::nums::run_at(&d, None).expect("nums 跑不起来");
+    let all = rep.bad.join(" | ");
+    // 数字不写死：真源是多少就报多少（第八十三节那条教训）
+    assert!(
+        all.contains("条 #[test]") && all.contains("C-010"),
+        "源码条数与台账不齐没报，或没说清差在哪：{:?}",
+        rep.bad
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
 

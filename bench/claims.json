@@ -121,14 +121,14 @@
   },
   {
    "id": "C-010",
-   "say": "自检 57 项、发版前总检 22 项、cargo test 54 项",
+   "say": "自检 57 项、发版前总检 22 项、cargo test 55 项",
    "kind": "manual",
    "source": "rust/mbench/README.md",
    "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
    "metrics": {
     "selfcheck": 57,
     "preflight": 22,
-    "tests": 54
+    "tests": 55
    },
    "scope": "工作区自检口径",
    "status": "active"
