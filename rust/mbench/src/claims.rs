@@ -233,6 +233,43 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 Ok(format!("复算「{}」档 {:.0}/{:.0}", band, h, t))
             }
         }
+        // 假题这一维（硬拒答 / 软信号）：只有 114 口径的答案单才判得出来，
+        // 所以这个 kind 自己把 qset 钉死——别让一份 100 题的成绩单冒充「0 道拒答」。
+        // 硬拒答 = 假题总数 - 给了条目的那些；软信号 = 库自己标 lvl=2 的那些。
+        "absent" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let ans = score::load_answers(&txt)?;
+            let qset = c.get("qset").and_then(Value::as_u64).unwrap_or(114) as usize;
+            if qset < 114 {
+                return Err("absent 类要 qset >= 114：假题只在 114 口径里判".into());
+            }
+            let r = score::grade(&bank::questions(), &bank::absents(), &ans, qset)?;
+            let total = r.get("absent_total").and_then(Value::as_f64).unwrap_or(0.0);
+            if total <= 0.0 {
+                return Err(format!("{} 里没有假题行（做了 0 道假题）", src));
+            }
+            let answered = r.get("absent_answered").and_then(Value::as_f64).unwrap_or(0.0);
+            let mut said = Vec::new();
+            for (k, got) in [("total", total), ("rejected", total - answered)] {
+                if let Some(want) = num(&m, k) {
+                    if (want - got).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, want, got));
+                    }
+                    said.push(format!("{} {:.0}", k, got));
+                }
+            }
+            if let Some(want) = num(&m, "low") {
+                let got = r.get("absent_low").and_then(Value::as_f64).unwrap_or(0.0);
+                if (want - got).abs() > 0.01 {
+                    return Err(format!("low 写 {:.0}，复算 {:.0}", want, got));
+                }
+                said.push(format!("low {:.0}", got));
+            }
+            if said.is_empty() {
+                return Err("absent 类要给 total / rejected / low".into());
+            }
+            Ok(format!("复算 {}", said.join(" / ")))
+        }
         "unique" => {
             // 字面唯一性：独占片段越多，题越像送分。这里只认 unique 自己算的那套数。
             let p = root.join(src);
@@ -676,6 +713,36 @@ mod tests {
             json!({"multi_n": 36, "multi_at5": 0}),
         ));
         assert!(e.contains("multi_at5"), "{}", e);
+    }
+
+    #[test]
+    fn 把假题硬拒答写多必须报错() {
+        // 14 道假题全给了条目：硬拒答写 1 就得当场红，别让「0/14」变成没人管的死数
+        let mut v = c("absent", "bench/results/v52_114.json", json!({"total": 14, "rejected": 1}));
+        v["qset"] = json!(114);
+        let e = err_of(&v);
+        assert!(e.contains("rejected 写 1"), "{}", e);
+    }
+
+    #[test]
+    fn 假题条目的软信号写错必须报错() {
+        let mut v = c("absent", "bench/results/v52_114.json", json!({"low": 3}));
+        v["qset"] = json!(114);
+        let e = err_of(&v);
+        assert!(e.contains("low 写 3"), "{}", e);
+    }
+
+    #[test]
+    fn 拿一百题的成绩单冒充假题必须报错() {
+        // 100 题那份里没有假题行：qset 忘了写 114、以及写了 114 但文件里没假题，两种错都得说清
+        let mut v = c("absent", "bench/results/v52_100.json", json!({"total": 14}));
+        v["qset"] = json!(100);
+        let e = err_of(&v);
+        assert!(e.contains("qset"), "{}", e);
+        let mut v = c("absent", "bench/results/v52_100.json", json!({"total": 14}));
+        v["qset"] = json!(114);
+        let e = err_of(&v);
+        assert!(e.contains("没有假题行"), "{}", e);
     }
 
     #[test]

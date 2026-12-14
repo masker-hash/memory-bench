@@ -121,14 +121,14 @@
   },
   {
    "id": "C-010",
-   "say": "自检 57 项、发版前总检 22 项、cargo test 76 项",
+   "say": "自检 57 项、发版前总检 22 项、cargo test 79 项",
    "kind": "manual",
    "source": "rust/mbench/README.md",
    "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
    "metrics": {
     "selfcheck": 57,
     "preflight": 22,
-    "tests": 76
+    "tests": 79
    },
    "scope": "工作区自检口径",
    "status": "active"
@@ -270,6 +270,20 @@
     "p": 0.125
    },
    "scope": "离线预演（mbench whatif），只改金标不重跑；真跑取中位后要重算",
+   "status": "active"
+  },
+  {
+   "id": "C-022",
+   "say": "14 道假题硬拒答 0/14（全给了条目）；库里自己标「很可能没有」的软信号 8/14",
+   "kind": "absent",
+   "source": "bench/results/v52_114.json",
+   "qset": 114,
+   "metrics": {
+    "total": 14,
+    "rejected": 0,
+    "low": 8
+   },
+   "scope": "0.52 题面 · 全新空库只灌 118 条语料 · 服务 0.6.86 · 真 onnx 向量 · 默认 policy、不搬别名表；硬拒答问 /v1/inject（count==0），软信号问 /v1/search（首条 lvl=2）",
    "status": "active"
   }
  ]
