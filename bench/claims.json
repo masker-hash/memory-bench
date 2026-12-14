@@ -709,6 +709,23 @@
    },
    "scope": "系统成绩单 rebuild_orig（0.6.87 / 118 条 / 默认 policy，@1 71），基线是离线 BM25 与本地哈希向量（不代表任何具体竞品）。零分三档：scope 5 道 0 命中且 2 道被基线反超、count 3 道 0 命中、expire 6 道 2 命中。换 S01 排第 1 的成绩单（rebuild_s1）则送分 52、退步 5、真增益 20 不变",
    "status": "active"
+  },
+  {
+   "id": "C-057",
+   "say": "scope 5 道与 count 3 道这 8 道零分题，金标全部在前三名、前五名，没有一道是找不到；占住第一名的：4 道是别人的同类事实（爸妈家/公司），2 道是同一件东西的旧版本，2 道否证与计数题（这两道基线排第 99）",
+   "kind": "manual",
+   "source": "bench/results/zero_bands.json",
+   "verify": "python tools\\零分档.py --bands scope,count --k 1 --out bench\\results\\zero_bands.json（rows 应为 8 条，each in_top3 全 true；机器线索统计 像别人的同类 4 / 像旧版本 2 / 看不出同类 2）",
+   "metrics": {
+    "zero_n": 8,
+    "in_top3": 8,
+    "in_top5": 8,
+    "rival_other": 4,
+    "rival_stale": 2,
+    "rival_none": 2
+   },
+   "scope": "系统成绩单 rebuild_orig（0.6.87 / 118 条 / 默认 policy / @1 71），基线融合那份。线索是按字面判的：共享二字词 + 旧版本词 + 归属词 + 正文长度，不下结论。HO26 金标只有 3 条而占第一的 m113（会议室旧笔记本）可能算第 4 台，属金标边界问题，需作者定；8 道全对则 @1 为 79，可救部分上限 74",
+   "status": "active"
   }
  ]
 }
