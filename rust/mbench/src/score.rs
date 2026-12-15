@@ -165,6 +165,9 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
     let (mut mn, mut m5, mut m3) = (0usize, 0usize, 0usize);
     let (mut nd, mut nd_n) = (0.0f64, 0usize);
     let mut bands: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    // 分档的排序质量：(nDCG 累计, 计入的道数)。@1 只回答「第一名对不对」，
+    // 分档一多就看不出一档是「金标压根没召回」还是「召回了但被挤到后面」——这组数就为分这两种。
+    let mut band_nd: BTreeMap<String, (f64, usize)> = BTreeMap::new();
     let mut ranks: Map<String, Value> = Map::new();
     let mut rows: Vec<Value> = Vec::new();
     let mut band_order: Vec<String> = Vec::new();
@@ -179,6 +182,9 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
         if let Some(v) = ndcg5_of(&a.top, &need_s) {
             nd += v;
             nd_n += 1;
+            let e = band_nd.entry(q.band.clone()).or_insert((0.0, 0));
+            e.0 += v;
+            e.1 += 1;
         }
         if need.len() > 1 {
             mn += 1;
@@ -245,6 +251,15 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
         let (h, t) = bands[&b];
         bands_out.insert(b, json!([h, t]));
     }
+    // 顺序跟 bands 一致（题库里出现的先后），值为三位小数；这一档一道可算的都没有就是 null
+    let mut band_nd_out = Map::new();
+    for b in bands_out.keys() {
+        let v = match band_nd.get(b) {
+            Some((s, c)) if *c > 0 => json!(round3(s / *c as f64)),
+            _ => Value::Null,
+        };
+        band_nd_out.insert(b.to_string(), v);
+    }
 
     Ok(json!({
         "build": bank::BUILD,
@@ -257,7 +272,7 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
         "ndcg5": if nd_n == 0 { Value::Null } else { json!(round3(nd / nd_n as f64)) },
         "absent_total": neg_n, "absent_answered": neg_answered,
         "absent_low": if neg_n == 0 { Value::Null } else { json!(neg_low) },
-        "bands": bands_out, "ranks": Value::Object(ranks), "rows": rows,
+        "bands": bands_out, "bands_ndcg": band_nd_out, "ranks": Value::Object(ranks), "rows": rows,
     }))
 }
 
@@ -328,5 +343,37 @@ mod ndcg_tests {
         assert!((s4 - 0.6935).abs() < 1e-3, "双金标应约 0.694，实得 {:.4}", s4);
         // 题面没金标就不能硬算
         assert!(ndcg5_of(&top, &[]).is_none());
+    }
+
+    fn q(id: &str, band: &str, gold: &[&str]) -> crate::bank::Question {
+        crate::bank::Question {
+            id: id.into(),
+            band: band.into(),
+            q: "（测试题面）".into(),
+            gold: v(gold),
+            needs: Vec::new(),
+        }
+    }
+
+    fn a(id: &str, top: &[&str]) -> Answer {
+        Answer { id: id.into(), top: v(top), lvl: None }
+    }
+
+    /// 反证：分档 nDCG 必须按档各算各的。同样「金标都在前五」的两道题，
+    /// 一道第一名就对、一道被挤到第五，分档上必须一高一低；全局那个平均数替不了任何一档。
+    #[test]
+    fn 分档_ndcg_按档各算各的() {
+        let qs = vec![q("A01", "fact", &["m1"]), q("A02", "scope", &["m2"])];
+        let ans = vec![a("A01", &["m1", "x", "y"]), a("A02", &["a", "b", "c", "d", "m2"])];
+        let r = grade(&qs, &[], &ans, 100).unwrap();
+        let b = &r["bands_ndcg"];
+        assert!((b["fact"].as_f64().unwrap() - 1.0).abs() < 1e-9, "第一名就对的那档应是 1.000");
+        let s = b["scope"].as_f64().unwrap();
+        assert!((s - 0.3869).abs() < 1e-3, "金标排第五的那档应约 0.387，实得 {:.4}", s);
+        let g = r["ndcg5"].as_f64().unwrap();
+        assert!((g - 0.6935).abs() < 1e-3, "全局是两档的平均，应约 0.694，实得 {:.4}", g);
+        // 一道可算的都没有的档不能拿 0 冒充「排得很差」
+        let r3 = grade(&[q("A03", "hard", &[])], &[], &[a("A03", &["a"])], 100).unwrap();
+        assert!(r3["bands_ndcg"]["hard"].is_null());
     }
 }

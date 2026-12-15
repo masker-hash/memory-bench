@@ -43,6 +43,8 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 
 **Why nDCG@5 as well.** @1/@3/@5 only ask whether a gold memory made it into the top k; they charge nothing for the wrong entries sitting above it. Recall being high and the top five being clean are two different things. nDCG@5 weights each gold by 1/log2(rank+1) and divides by the ideal ordering, so a wrong item above the gold lowers the score. `判分.py` and `mbench score` must produce the same number to the third decimal, and a unit test fails if they drift.
 
+**It is also reported per band.** The grader emits one nDCG@5 for each of the 13 bands (`bands_ndcg` in the score sheet, printed next to the per-band table). @1 alone cannot tell "the gold was never retrieved" from "the gold came back but sat behind other entries"; the pair of numbers does — the `count` band is 0/3 at @1 yet 0.442 nDCG (gold inside the top five, just not first: a ranking problem), while `scope` is 1/5 at 0.665 (both recall and ranking are short). A band with no usable gold question reports `null` rather than a 0 that would read as "ranked terribly".
+
 ## The abstention curve (what 0.53 added)
 
 Same empty store, same requests, 14 absent questions and 100 real questions asked side by side. Only the injection `floor` moves:

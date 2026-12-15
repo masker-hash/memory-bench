@@ -42,6 +42,9 @@ EXPECT_CONTENT_FP = "060076cc38923a76"
 NEW90_IDS = {"M09", "M10", "M11", "M12", "T11", "T12", "T13", "T14"}
 BAND_ORDER = ["fact", "alias", "hard", "superseded", "scope", "pref", "event", "time",
               "multi", "longdoc", "count", "expire", "conflict"]
+# 这一版打出来的日期，只给「成绩单是哪版判的」那个标签用。以前这里是写死的「2026-12-13 0.50」，
+# 发版没人记得改，导出成绩单会一路带着旧版本号；现在跟 Rust 的 bank::RELEASED 对齐，一处改两处跟。
+BENCH_DATE = "2026-12-15"
 
 
 # ---------------------------------------------------------------- 读题
@@ -266,6 +269,7 @@ def grade(qs, ng, answers, qset=62):
     rows_out = []                                 # 原始答案留一份，--out 时能回拖进网页
     mn = m5 = m3 = 0          # 多答案题：题数 / 两条都在前五 / 两条都在前三
     nd, nd_n = 0.0, 0         # nDCG@5：金标排得靠前加分，非金标挤在金标前面扣分
+    band_nd = {}              # 分档的排序质量：{档: [nDCG 累计, 计入的道数]}，@1 看不出「没召回」和「被挤后」
     bands, ranks = {}, {}
     for q in qs:
         a = m.get(q["id"])
@@ -281,6 +285,9 @@ def grade(qs, ng, answers, qset=62):
         if v is not None:
             nd += v
             nd_n += 1
+            e = band_nd.setdefault(q.get("band") or "?", [0.0, 0])
+            e[0] += v
+            e[1] += 1
         if len(need) > 1:
             mn += 1
             if all(g in top[:5] for g in need):
@@ -318,6 +325,12 @@ def grade(qs, ng, answers, qset=62):
             if a.get("lvl") == 2:
                 neg_low += 1
 
+    # 顺序跟 bands 一致（题库里出现的先后）；这一档一道可算的都没有就是 None，不拿 0 冒充
+    bands_ndcg = {}
+    for b in bands:
+        s, c = band_nd.get(b, (0.0, 0))
+        bands_ndcg[b] = round(s / c, 3) if c else None
+
     return {
         "build": "0.53", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
         "qset": qset, "qset_n": len(qs),
@@ -329,7 +342,7 @@ def grade(qs, ng, answers, qset=62):
         "multi_rate": round(100 * m5 / mn, 1) if mn else None,
         "ndcg5": round(nd / nd_n, 3) if nd_n else None,
         "absent_total": neg_n, "absent_answered": neg_answered, "absent_low": neg_low if neg_n else None,
-        "bands": bands, "ranks": ranks, "rows": rows_out,
+        "bands": bands, "bands_ndcg": bands_ndcg, "ranks": ranks, "rows": rows_out,
     }
 
 
@@ -351,15 +364,22 @@ def show(r):
         print("其中 %d 道题得两条都翻出来才算答全：两条都在前五 %d 道（%.1f%%），都在前三 %d 道"
               % (r["multi_n"], r["multi_at5"], r["multi_rate"], r["multi_at3"]))
     print("")
-    print("按难度分：")
+    print("按难度分（左：第一名对了几道；右：nDCG@5，同一档里金标被挤到后面也会掉分）：")
+    band_nd = r.get("bands_ndcg") or {}
+
+    def _band_line(b):
+        h, t = r["bands"][b]
+        nd = band_nd.get(b)
+        if nd is None:
+            return "  %-11s %2d / %2d   nDCG  —" % (b, h, t)
+        return "  %-11s %2d / %2d   nDCG %.3f" % (b, h, t, nd)
+
     for b in BAND_ALL:
         if b in r["bands"]:
-            h, t = r["bands"][b]
-            print("  %-11s %2d / %2d" % (b, h, t))
+            print(_band_line(b))
     for b in r["bands"]:
         if b not in BAND_ALL:
-            h, t = r["bands"][b]
-            print("  %-11s %2d / %2d" % (b, h, t))
+            print(_band_line(b))
     if not r["absent_total"]:
         print("")
         print("14 道假题这一维没测（--absent-mode off）：search 接口天生返回前 k 条，判不出拒答，不报分。")
@@ -500,11 +520,11 @@ def main():
         out = {
             # 有 at 就用答案自己那次的时间：同一份答案重判两次，这里必须一样。
             "submit_time": meta.get("at") or __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "bench": "2026-12-13 0.50", "build": r["build"], "fingerprint": r["fingerprint"],
+            "bench": "%s %s" % (BENCH_DATE, r["build"]), "build": r["build"], "fingerprint": r["fingerprint"],
             "qset": r["qset_n"],                        # 0.27：成绩单自己带「题量」，免得 82 和 96 被并排看成同一个榜
             "hit": r["hit"], "n": r["n"], "at1": r["at1"], "at3": r["at3"],
             "absent_answered": r["absent_answered"], "absent_total": r["absent_total"],
-            "bands": r["bands"], "ranks": r["ranks"], "rows": r["rows"],
+            "bands": r["bands"], "bands_ndcg": r["bands_ndcg"], "ranks": r["ranks"], "rows": r["rows"],
         }
         if meta.get("env"):
             out["env"] = meta["env"]

@@ -488,11 +488,11 @@ fn cmd_score(args: &[String]) -> Result<i32, String> {
             "submit_time".into(),
             meta.get("at").cloned().unwrap_or_else(|| serde_json::json!("")),
         );
-        m.insert("bench".into(), serde_json::json!("2026-12-14 0.51"));
+        m.insert("bench".into(), serde_json::json!(format!("{} {}", bank::RELEASED, bank::BUILD)));
         m.insert("build".into(), r["build"].clone());
         m.insert("fingerprint".into(), r["fingerprint"].clone());
         m.insert("qset".into(), r["qset_n"].clone());
-        for k in ["hit", "n", "at1", "at3", "absent_answered", "absent_total", "bands", "ranks", "rows"] {
+        for k in ["hit", "n", "at1", "at3", "absent_answered", "absent_total", "bands", "bands_ndcg", "ranks", "rows"] {
             m.insert(k.to_string(), r[k].clone());
         }
         if let Some(env) = meta.get("env") {
