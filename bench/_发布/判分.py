@@ -299,7 +299,7 @@ def grade(qs, ng, answers, qset=62):
                 neg_low += 1
 
     return {
-        "build": "0.52", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
+        "build": "0.53", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
         "qset": qset, "qset_n": len(qs),
         "n": n, "hit": hit, "at1": round(100 * hit / n, 1) if n else None,
         "at3": round(100 * at3 / n, 1) if n else None,

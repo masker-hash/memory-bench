@@ -12,7 +12,7 @@ pub const QUESTIONS_RAW: &str = include_str!("../../../bench/v2/questions.jsonl"
 pub const ABSENT_RAW: &str = include_str!("../../../bench/v2/questions_absent.jsonl");
 pub const CORPUS_RAW: &str = include_str!("../../../bench/v2/corpus.jsonl");
 
-pub const BUILD: &str = "0.52";
+pub const BUILD: &str = "0.53";
 /// 题面指纹（id|gold|q，不掺档位）：题面一动就必须重跑
 pub const CONTENT_FP: &str = "060076cc38923a76";
 /// 114 题（100 真题 + 14 假题）
