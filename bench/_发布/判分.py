@@ -522,7 +522,7 @@ def main():
             "submit_time": meta.get("at") or __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "bench": "%s %s" % (BENCH_DATE, r["build"]), "build": r["build"], "fingerprint": r["fingerprint"],
             "qset": r["qset_n"],                        # 0.27：成绩单自己带「题量」，免得 82 和 96 被并排看成同一个榜
-            "hit": r["hit"], "n": r["n"], "at1": r["at1"], "at3": r["at3"],
+            "hit": r["hit"], "n": r["n"], "at1": r["at1"], "at3": r["at3"], "ndcg5": r.get("ndcg5"),
             "absent_answered": r["absent_answered"], "absent_total": r["absent_total"],
             "bands": r["bands"], "bands_ndcg": r["bands_ndcg"], "ranks": r["ranks"], "rows": r["rows"],
         }

@@ -332,3 +332,47 @@ fn 指纹块打印出来能原样贴回源码() {
     }
     assert_eq!(n, 7, "七条指纹一条都不能少");
 }
+
+/// 反证：成绩单是「程序写出去、别人拿去核」的文件，它带头的那行版本标签必须跟着常量走。
+/// 写死过一次：0.52、0.53 两版都发着「2026-12-14 0.51」，而包内 收分.py 正拿这行卡版本——
+/// 等于用 0.53 判分器导出的成绩单会被自己的收分脚本按旧版本退件。这条测试就是那个缺的守门人。
+#[test]
+fn 成绩单带着版本标签和排序质量() {
+    use std::process::Command;
+    let bin = env!("CARGO_BIN_EXE_mbench");
+    let dir = std::env::temp_dir().join(format!("mb_sheet_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let ans = dir.join("answers.jsonl");
+    let out = dir.join("sheet.json");
+    let qs = mbench::bank::questions();
+    let mut txt = String::new();
+    for q in qs.iter().take(2) {
+        txt.push_str(&format!("{{\"id\":\"{}\",\"top\":[\"{}\",\"zzz\"]}}\n", q.id, q.gold[0]));
+    }
+    std::fs::write(&ans, &txt).unwrap();
+    let o = Command::new(bin)
+        .arg("score")
+        .arg("--answers")
+        .arg(&ans)
+        .arg("--set")
+        .arg("100")
+        .arg("--out")
+        .arg(&out)
+        .output()
+        .unwrap();
+    assert!(o.status.success(), "score --out 该成功：{}", String::from_utf8_lossy(&o.stderr));
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    assert_eq!(
+        v["bench"].as_str().unwrap(),
+        format!("{} {}", mbench::bank::RELEASED, mbench::bank::BUILD),
+        "成绩单的版本标签必须由 RELEASED + BUILD 拼出来，不能写死"
+    );
+    let nd = v["ndcg5"].as_f64().expect("成绩单要带 ndcg5，不然页面和收分表都看不到这个数");
+    assert!(nd > 0.0 && nd <= 1.0, "ndcg5 该在 0~1，实得 {}", nd);
+    assert!(
+        v["bands_ndcg"].as_object().map(|m| !m.is_empty()).unwrap_or(false),
+        "成绩单要带分档 nDCG（bands_ndcg）"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

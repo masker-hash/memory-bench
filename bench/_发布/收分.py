@@ -164,6 +164,10 @@ def verdict(path, g):
         bad.append("十三档成绩与重判不一致（可能只报了总分，或分档被手改）")
     if d.get("ranks") != r.get("ranks"):
         bad.append("逐题排名与重判不一致（ranks 对不上）")
+    # 成绩单带了 nDCG@5 就顺手核一遍；老成绩单没这个字段不算错
+    if d.get("ndcg5") is not None and r.get("ndcg5") is not None:
+        if abs(float(d["ndcg5"]) - float(r["ndcg5"])) > 0.002:
+            bad.append("重判不一致：ndcg5 报 %s，重判 %s" % (d["ndcg5"], r["ndcg5"]))
 
     # 6) 抽 5 道：排名对得上，且第一名确实是标准答案里的一条
     rows_sub = d.get("rows") or []
@@ -228,7 +232,7 @@ def rows_of(dirpath, g):
 
         out.append({
             "库": label, "口径": band, "策略": d.get("policy") or "未写",
-            "at1": d["at1"], "at3": d["at3"],
+            "at1": d["at1"], "at3": d["at3"], "ndcg5": d.get("ndcg5"),
             "at5": None if a5 is None else round(pct(a5, n5), 1),
             "absent": "%s / %s" % (d.get("absent_answered", 0), d.get("absent_total") or 0),
             "日期": (d.get("submit_time") or "")[:10], "file": p.name,
@@ -248,13 +252,15 @@ def rows_of(dirpath, g):
 
 
 def table(rows):
-    head = ("| 库 | 口径 | 策略 | 第一名 @1 | 前三条 @3 | 前五条 @5 | 假题给了条目 | 交的日期 |\n"
-            "|---|---|---|---|---|---|---|---|\n")
+    head = ("| 库 | 口径 | 策略 | 第一名 @1 | 前三条 @3 | 前五条 @5 | 前五条排序 nDCG@5 | 假题给了条目 | 交的日期 |\n"
+            "|---|---|---|---|---|---|---|---|---|\n")
     body = ""
     for r in sorted(rows, key=lambda x: (-x["at1"], x["库"])):
-        body += "| %s | %s | %s | %.1f%% | %.1f%% | %s | %s | %s |\n" % (
+        body += "| %s | %s | %s | %.1f%% | %.1f%% | %s | %s | %s | %s |\n" % (
             r["库"], r["口径"], r["策略"], r["at1"], r["at3"],
-            "-" if r["at5"] is None else "%.1f%%" % r["at5"], r["absent"], r["日期"])
+            "-" if r["at5"] is None else "%.1f%%" % r["at5"],
+            "-" if r.get("ndcg5") is None else "%.3f" % float(r["ndcg5"]),
+            r["absent"], r["日期"])
     return head + body
 
 

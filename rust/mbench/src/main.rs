@@ -492,7 +492,7 @@ fn cmd_score(args: &[String]) -> Result<i32, String> {
         m.insert("build".into(), r["build"].clone());
         m.insert("fingerprint".into(), r["fingerprint"].clone());
         m.insert("qset".into(), r["qset_n"].clone());
-        for k in ["hit", "n", "at1", "at3", "absent_answered", "absent_total", "bands", "bands_ndcg", "ranks", "rows"] {
+        for k in ["hit", "n", "at1", "at3", "ndcg5", "absent_answered", "absent_total", "bands", "bands_ndcg", "ranks", "rows"] {
             m.insert(k.to_string(), r[k].clone());
         }
         if let Some(env) = meta.get("env") {
