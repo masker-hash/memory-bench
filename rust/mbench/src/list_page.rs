@@ -160,6 +160,24 @@ pub fn build(template: &str) -> String {    let qs = bank::questions();
             bank::BUILD
         ),
     );
+    // 兜底：模板里的 stat 行早被改成上一版（「… · v0.52」），上面那条按 0.45 原文匹配的替换就不再命中，
+    // 结果页脚一路挂着旧版本号没人发现。这里改成「按 <div class="stat"> 到 </div> 整段换」，不再依赖原文逐字一致。
+    if let Some(a) = out.find("<div class=\"stat\">") {
+        if let Some(b) = out[a..].find("</div>") {
+            let end = a + b + "</div>".len();
+            out.replace_range(
+                a..end,
+                &format!(
+                    "<div class=\"stat\">{} 道真题 · {} 道假题 · <b>{} 档</b> · {} 条语料 · v{}</div>",
+                    qs.len(),
+                    ng.len(),
+                    by_band.len(),
+                    bank::corpus_n(),
+                    bank::BUILD
+                ),
+            );
+        }
+    }
     out.push_str(&head);
     out.push_str(&body);
     out.push_str(&tail);
