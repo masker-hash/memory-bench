@@ -18,7 +18,8 @@
 //! 4. 按 `kind` 当场复算：`score100` 用判分器重跑、`band` 重算某档、`det` 查多遍一致、
 //!    `multi` 重算多答案题、`det` 查多遍一致、`lines` 数行、`bytes` 量体积、`ratio` 验算术、
 //!    `floor` 反算整条拒答曲线、`auc` 重算真假分离度、`scan` 逐档比两份扫描、
-//!    `predict` 反算每道假题的首拒档位、`manual` 必须给出复算命令；
+//!    `predict` 反算每道假题的首拒档位、`sig` 五个信号各算一次 AUC、`strat` 按构造方式分层看谁先被拒、
+//!    `manual` 必须给出复算命令；
 //! 5. `say` 里出现的百分数，必须在 `metrics` 里有对应值（防「说法改了、数字没改」）。
 //!
 //! 另加两条纪律：同一 `kind`+`source` 的两条 active 不许对同一个指标给出不同数值；
@@ -625,6 +626,159 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 best.0,
                 best.1
             ))
+        }
+        // 假题按「凭什么算假」分层之后，曲线先拒谁：C-072 那句「none 类 0.35 起全拒、
+        // attr 类到 0.50 还放过 3 道」全在 refuse_scan.json 与 fake_kind.json 两份文件里，
+        // 分类是人判的，但「谁先被拒」是数的。
+        "strat" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let mut rows: Vec<&Value> = v
+                .get("rows")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().collect())
+                .ok_or_else(|| format!("{} 里没有 rows 数组", src))?;
+            let fl = |r: &Value| r.get("floor").and_then(Value::as_f64).unwrap_or(-1.0);
+            if rows.iter().any(|r| fl(r) < 0.0) {
+                return Err(format!("{} 里有档位没写 floor", src));
+            }
+            rows.sort_by(|a, b| fl(a).partial_cmp(&fl(b)).unwrap_or(std::cmp::Ordering::Equal));
+            let passed = |r: &Value, id: &str| -> bool {
+                r.get("fake_pass_ids")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(Value::as_str).any(|x| x == id))
+                    .unwrap_or(false)
+            };
+            let kinds_rel = m
+                .get("kinds")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "strat 类要给 kinds：分类文件路径（每道假题属于哪一类）".to_string())?
+                .to_string();
+            let ktxt = fs::read_to_string(root.join(&kinds_rel))
+                .map_err(|e| format!("读不了 {}：{}", kinds_rel, e))?;
+            let kv: Value =
+                serde_json::from_str(&ktxt).map_err(|e| format!("{} 不是合法 JSON：{}", kinds_rel, e))?;
+            let items = kv
+                .get("items")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{} 里没有 items 数组", kinds_rel))?;
+            let mut g: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            for it in items {
+                let id = it
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| format!("{} 里有条目缺 id", kinds_rel))?;
+                let k = it
+                    .get("kind")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| format!("{} 里 {} 缺 kind", kinds_rel, id))?;
+                g.entry(k.to_string()).or_default().push(id.to_string());
+            }
+            let classes = m
+                .get("classes")
+                .and_then(Value::as_object)
+                .ok_or_else(|| "strat 类要给 classes：每类几道、第几档全拒、最后一档还剩谁".to_string())?;
+            if classes.is_empty() {
+                return Err("strat 类的 classes 不能是空的".into());
+            }
+            let top = rows.last().map(|r| fl(r)).unwrap_or(0.0);
+            let mut said = Vec::new();
+            for (k, want) in classes {
+                let mut ids = g
+                    .get(k)
+                    .cloned()
+                    .ok_or_else(|| format!("{} 里没有 {} 这一类", kinds_rel, k))?;
+                ids.sort();
+                if let Some(n) = want.get("n").and_then(Value::as_f64) {
+                    if (n - ids.len() as f64).abs() > 0.01 {
+                        return Err(format!("{} 类写 {} 道，分类文件里是 {} 道", k, n, ids.len()));
+                    }
+                }
+                // 第一档「这一类的题一道不剩」
+                let all_at = rows
+                    .iter()
+                    .find(|r| ids.iter().all(|id| !passed(r, id)))
+                    .map(|r| fl(r));
+                let left: Vec<String> = match rows.last() {
+                    Some(last) => ids.iter().filter(|id| passed(last, id)).cloned().collect(),
+                    None => Vec::new(),
+                };
+                match want.get("first_all_refused_at") {
+                    Some(Value::Null) => {
+                        if let Some(f) = all_at {
+                            return Err(format!("{} 类写「一直没全拒」，实际在 {:.2} 档就全拒了", k, f));
+                        }
+                    }
+                    Some(other) => {
+                        let expect = other.as_f64().unwrap_or(-1.0);
+                        match all_at {
+                            Some(f) if (f - expect).abs() < 0.001 => {}
+                            Some(f) => {
+                                return Err(format!(
+                                    "{} 类写「{:.2} 档全拒」，实际是 {:.2} 档",
+                                    k, expect, f
+                                ))
+                            }
+                            None => {
+                                return Err(format!(
+                                    "{} 类写「{:.2} 档全拒」，实际到 {:.2} 档还留着 {}",
+                                    k,
+                                    expect,
+                                    top,
+                                    left.join(",")
+                                ))
+                            }
+                        }
+                    }
+                    None => {}
+                }
+                if let Some(arr) = want.get("left_at_max").and_then(Value::as_array) {
+                    let w: Vec<&str> = arr.iter().filter_map(Value::as_str).collect();
+                    if w != left.iter().map(String::as_str).collect::<Vec<_>>() {
+                        return Err(format!(
+                            "{:.2} 档 {} 类还剩「{}」，复算是「{}」",
+                            top,
+                            k,
+                            if w.is_empty() { "（无）".to_string() } else { w.join(",") },
+                            if left.is_empty() { "（无）".to_string() } else { left.join(",") }
+                        ));
+                    }
+                }
+                said.push(format!("{} {}/{}（{}）", k, ids.len() - left.len(), ids.len(), k));
+            }
+            // 最高那一档一共拒了几道、各类各贡献几道
+            if let Some(want) = m.get("refused_at_top").and_then(Value::as_object) {
+                let mut got: BTreeMap<String, f64> = BTreeMap::new();
+                let mut total = 0.0;
+                for (k, ids) in &g {
+                    let n = match rows.last() {
+                        Some(last) => ids.iter().filter(|id| !passed(last, id)).count() as f64,
+                        None => 0.0,
+                    };
+                    total += n;
+                    got.insert(k.clone(), n);
+                }
+                if let Some(w) = want.get("total").and_then(Value::as_f64) {
+                    if (w - total).abs() > 0.01 {
+                        return Err(format!("{:.2} 档一共拒 {:.0} 道，复算是 {:.0} 道", top, w, total));
+                    }
+                }
+                for (k, wv) in want {
+                    if k == "total" {
+                        continue;
+                    }
+                    let gv = got.get(k).copied().unwrap_or(0.0);
+                    if let Some(f) = wv.as_f64() {
+                        if (f - gv).abs() > 0.01 {
+                            return Err(format!(
+                                "{:.2} 档 {} 类拒 {:.0} 道，复算是 {:.0} 道",
+                                top, k, f, gv
+                            ));
+                        }
+                    }
+                }
+            }
+            Ok(format!("分 {} 类逐档复算（最高档 {:.2}）：{}", classes.len(), top, said.join(" / ")))
         }
         // 假题的「首拒档位可预测」：每题只给一个最高分，八档门槛里最先高过它的那档，
         // 它就该在那档被拒。扫描文件每档都留了 pass 名单，「实际首拒档」也是现成的。
@@ -1306,6 +1460,55 @@ mod tests {
             json!({"signals": {"top1": 0.639}, "n": {"top2": [100, 14]}}),
         ));
         assert!(e.contains("top2 的分母写 100/14") && e.contains("94/13"), "{}", e);
+    }
+
+    #[test]
+    fn 分层写错全拒档位必须报错() {
+        // none 类是 0.35 才全拒的；写 0.30 等于说「简单题更好拒」，方向就变了
+        let e = err_of(&c(
+            "strat",
+            "bench/results/refuse_scan.json",
+            json!({"kinds": "bench/results/fake_kind.json",
+                   "classes": {"none": {"n": 7, "first_all_refused_at": 0.30}}}),
+        ));
+        assert!(e.contains("none 类写「0.30 档全拒」") && e.contains("0.35"), "{}", e);
+    }
+
+    #[test]
+    fn 分层的类名不存在必须报错() {
+        // 分类文件里只有 attr / none / gone：写个 maybe 进去，等于这条根本没被校验
+        let e = err_of(&c(
+            "strat",
+            "bench/results/refuse_scan.json",
+            json!({"kinds": "bench/results/fake_kind.json",
+                   "classes": {"maybe": {"n": 1}}}),
+        ));
+        assert!(e.contains("没有 maybe 这一类"), "{}", e);
+    }
+
+    #[test]
+    fn 最高档还剩谁写错必须报错() {
+        // 0.50 档 attr 类还放过 N02 N04 N05 三道，写成一道就抹掉了「最难拒的是属性类」
+        let e = err_of(&c(
+            "strat",
+            "bench/results/refuse_scan.json",
+            json!({"kinds": "bench/results/fake_kind.json",
+                   "classes": {"attr": {"n": 6, "first_all_refused_at": null, "left_at_max": ["N02"]}}}),
+        ));
+        assert!(e.contains("还剩「N02」") && e.contains("N02,N04,N05"), "{}", e);
+    }
+
+    #[test]
+    fn 最高档各类拒几道写错必须报错() {
+        // 「11 道里 7 道是简单题」这句全靠这张表；总数写 12 当场红
+        let e = err_of(&c(
+            "strat",
+            "bench/results/refuse_scan.json",
+            json!({"kinds": "bench/results/fake_kind.json",
+                   "classes": {"none": {"n": 7}},
+                   "refused_at_top": {"total": 12}}),
+        ));
+        assert!(e.contains("一共拒 12 道") && e.contains("复算是 11 道"), "{}", e);
     }
 
     #[test]

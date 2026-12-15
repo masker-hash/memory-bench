@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 94 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 98 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 94
+        "tests": 98
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -973,17 +973,40 @@
     {
       "id": "C-072",
       "say": "14 道假题按「凭什么算假」分三类后，拒答曲线先拒掉的是语料里根本没这个实体那一类（0.35 起 7 道全拒），最难拒的是实体在、只是没问的那个属性那一类（6 道到 0.50 还放过 3 道）；合计的 11 道拒掉里 7 道是简单题",
-      "kind": "manual",
-      "source": "docs/假题分层-20261216.md",
-      "verify": "python tools\\拒答分层.py：none 类 0.35 起全拒、attr 类 0.50 仍放过 N02 N04 N05",
+      "kind": "strat",
+      "source": "bench/results/refuse_scan.json",
+      "verify": "mbench claims：拿 refuse_scan.json 的八档 fake_pass_ids，按 fake_kind.json 的三类分别数「第几档全拒」「最高档还剩谁」，再核最高档一共拒几道、各类各几道",
       "metrics": {
-        "attr": 6,
-        "none": 7,
-        "gone": 1,
-        "none_first_all_refused_at": 0.35,
-        "attr_left_at_050": 3
+        "kinds": "bench/results/fake_kind.json",
+        "classes": {
+          "none": {
+            "n": 7,
+            "first_all_refused_at": 0.35,
+            "left_at_max": []
+          },
+          "attr": {
+            "n": 6,
+            "first_all_refused_at": null,
+            "left_at_max": [
+              "N02",
+              "N04",
+              "N05"
+            ]
+          },
+          "gone": {
+            "n": 1,
+            "first_all_refused_at": 0.3,
+            "left_at_max": []
+          }
+        },
+        "refused_at_top": {
+          "total": 11,
+          "none": 7,
+          "attr": 3,
+          "gone": 1
+        }
       },
-      "scope": "14 道分三类，每类 6/7/1 道，只能当排序不能当拒答率；分类是人判的，判据写在 fake_kind.json 的 near 字段",
+      "scope": "14 道分三类（6/7/1），只能当「先拒谁」的排序，不能当拒答率；分类是人判的（判据在 fake_kind.json），机器只核「按这个分类数出来的档位对不对」",
       "status": "active"
     },
     {
