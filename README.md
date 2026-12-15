@@ -35,7 +35,7 @@ python bench/判分.py --answers 我的成绩.json --set 100
 
 **在线看**：<https://masker-hash.github.io/memory-bench/>（七页都是静态页，只读；跑分要在本机，见上）
 
-**直接下包**：[v0.53 发布包](https://github.com/masker-hash/memory-bench/releases/latest)（272,706 字节，30 个文件，SHA-256 `09b41ba5b29a115046f5868ddb86efbf4440b9cd6422e57a95c4dfaf7947506a`）。
+**直接下包**：[v0.53 发布包](https://github.com/masker-hash/memory-bench/releases/latest)（274,079 字节，30 个文件，SHA-256 `c43ec97b38f6a5219d0d65b97940f901174784a292a7872e8c137f3a866afe9e`）。
 
 ## 里面有什么
 

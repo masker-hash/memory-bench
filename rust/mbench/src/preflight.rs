@@ -250,7 +250,7 @@ pub fn run(zip_arg: Option<String>, unzip_arg: Option<String>) -> Result<Tally, 
             }
         };
         t.ck(
-            size == 272706 && repro,
+            size == 274079 && repro,
             "包体积，且这包是当前提交打出来的（条目逐一致）",
             &format!("{} 字节；{}", size, if repro { "可复现" } else { "对不上当前提交" }),
         );

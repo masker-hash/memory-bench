@@ -109,12 +109,12 @@
   },
   {
    "id": "C-009",
-   "say": "包共 272,706 字节 / 30 条目",
+   "say": "包共 274,079 字节 / 30 条目",
    "kind": "manual",
    "source": "bench/_发布/README.md",
    "verify": "mbench pack --out 发布\\记忆库评测题库-0.53.zip 后 mbench pack --check",
    "metrics": {
-    "bytes": 272706,
+    "bytes": 274079,
     "entries": 30
    },
    "scope": "0.53 发布包",
