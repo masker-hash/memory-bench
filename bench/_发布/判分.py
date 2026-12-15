@@ -270,6 +270,7 @@ def grade(qs, ng, answers, qset=62):
     mn = m5 = m3 = 0          # 多答案题：题数 / 两条都在前五 / 两条都在前三
     nd, nd_n = 0.0, 0         # nDCG@5：金标排得靠前加分，非金标挤在金标前面扣分
     band_nd = {}              # 分档的排序质量：{档: [nDCG 累计, 计入的道数]}，@1 看不出「没召回」和「被挤后」
+    worst = []                # 排序失分最狠的几道：(nDCG, id, 档, 金标最好名次)，0.833 要能落到题上
     bands, ranks = {}, {}
     for q in qs:
         a = m.get(q["id"])
@@ -301,6 +302,8 @@ def grade(qs, ng, answers, qset=62):
             ranks[q["id"]] = 1
         else:
             ranks[q["id"]] = (pos + 1) if pos is not None else 99
+        if v is not None and v < 1.0 - 1e-9:
+            worst.append((v, q["id"], q.get("band") or "?", (pos + 1) if pos is not None else 99))
         if pos is not None and pos < 3:
             at3 += 1
         if pos is not None and pos < 5:
@@ -331,6 +334,10 @@ def grade(qs, ng, answers, qset=62):
         s, c = band_nd.get(b, (0.0, 0))
         bands_ndcg[b] = round(s / c, 3) if c else None
 
+    # 顺序固定：分低的在前，同分按 id —— 同一份答案重判两次必须给出同一张单子
+    worst.sort(key=lambda x: (x[0], x[1]))
+    worst5 = [{"id": i, "band": b, "ndcg": round(v, 3), "pos": p} for v, i, b, p in worst[:5]]
+
     return {
         "build": "0.53", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
         "qset": qset, "qset_n": len(qs),
@@ -342,7 +349,7 @@ def grade(qs, ng, answers, qset=62):
         "multi_rate": round(100 * m5 / mn, 1) if mn else None,
         "ndcg5": round(nd / nd_n, 3) if nd_n else None,
         "absent_total": neg_n, "absent_answered": neg_answered, "absent_low": neg_low if neg_n else None,
-        "bands": bands, "bands_ndcg": bands_ndcg, "ranks": ranks, "rows": rows_out,
+        "bands": bands, "bands_ndcg": bands_ndcg, "worst5": worst5, "ranks": ranks, "rows": rows_out,
     }
 
 
@@ -360,6 +367,12 @@ def show(r):
     print("前三条里 %s%%，前五条里 %s%%" % (r["at3"], r.get("at5")))
     if r.get("ndcg5") is not None:
         print("前五条排得好不好 nDCG@5 = %.3f（金标靠前加分，错的挤在金标前面扣分）" % r["ndcg5"])
+        w = r.get("worst5") or []
+        if w:
+            print("  排序失分最狠的五道：" + "；".join(
+                "%s %s %.3f（%s）" % (x["id"], x["band"], x["ndcg"],
+                                     "金标不在前五" if x["pos"] >= 99 else "金标在第 %d 位" % x["pos"])
+                for x in w))
     if r.get("multi_n"):
         print("其中 %d 道题得两条都翻出来才算答全：两条都在前五 %d 道（%.1f%%），都在前三 %d 道"
               % (r["multi_n"], r["multi_at5"], r["multi_rate"], r["multi_at3"]))

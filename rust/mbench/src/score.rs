@@ -171,6 +171,8 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
     let mut ranks: Map<String, Value> = Map::new();
     let mut rows: Vec<Value> = Vec::new();
     let mut band_order: Vec<String> = Vec::new();
+    // 排序失分最狠的几道：(nDCG, id, 档, 金标最好名次)。0.833 这个数要能落到具体题上才有用。
+    let mut worst: Vec<(f64, String, String, i64)> = Vec::new();
 
     for q in &picked {
         let Some(a) = map.get(q.id.as_str()) else { continue };
@@ -179,7 +181,8 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
         let ok = q.gold.iter().any(|g| a.top.first().map(|t| t == g).unwrap_or(false));
         let need: Vec<&String> = if q.needs.is_empty() { q.gold.iter().collect() } else { q.needs.iter().collect() };
         let need_s: Vec<&str> = need.iter().map(|s| s.as_str()).collect();
-        if let Some(v) = ndcg5_of(&a.top, &need_s) {
+        let vv = ndcg5_of(&a.top, &need_s);
+        if let Some(v) = vv {
             nd += v;
             nd_n += 1;
             let e = band_nd.entry(q.band.clone()).or_insert((0.0, 0));
@@ -201,6 +204,11 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
             .filter_map(|g| a.top.iter().position(|t| t == g))
             .min();
         ranks.insert(q.id.clone(), json!(if ok { 0 } else { pos.map(|p| p + 1).unwrap_or(99) }));
+        if let Some(v) = vv {
+            if v < 1.0 - 1e-9 {
+                worst.push((v, q.id.clone(), q.band.clone(), pos.map(|p| p as i64 + 1).unwrap_or(99)));
+            }
+        }
         if ok {
             hit += 1;
             ranks.insert(q.id.clone(), json!(1));
@@ -261,6 +269,14 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
         band_nd_out.insert(b.to_string(), v);
     }
 
+    // 顺序固定：先按分低的在前，同分按 id —— 同一份答案重判两次必须给出同一张单子
+    worst.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then_with(|| a.1.cmp(&b.1)));
+    let worst_out: Vec<Value> = worst
+        .iter()
+        .take(5)
+        .map(|(v, id, band, pos)| json!({"id": id, "band": band, "ndcg": round3(*v), "pos": pos}))
+        .collect();
+
     Ok(json!({
         "build": bank::BUILD,
         "fingerprint": bank::fingerprint(&picked, if qset >= 114 { ng } else { &[] }),
@@ -272,7 +288,7 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
         "ndcg5": if nd_n == 0 { Value::Null } else { json!(round3(nd / nd_n as f64)) },
         "absent_total": neg_n, "absent_answered": neg_answered,
         "absent_low": if neg_n == 0 { Value::Null } else { json!(neg_low) },
-        "bands": bands_out, "bands_ndcg": band_nd_out, "ranks": Value::Object(ranks), "rows": rows,
+        "bands": bands_out, "bands_ndcg": band_nd_out, "worst5": worst_out, "ranks": Value::Object(ranks), "rows": rows,
     }))
 }
 
@@ -375,5 +391,31 @@ mod ndcg_tests {
         // 一道可算的都没有的档不能拿 0 冒充「排得很差」
         let r3 = grade(&[q("A03", "hard", &[])], &[], &[a("A03", &["a"])], 100).unwrap();
         assert!(r3["bands_ndcg"]["hard"].is_null());
+    }
+
+    /// 反证：最差五道要能落到具体题上——分低的在前、满分那道不进单子、同分按 id 稳定排。
+    /// 没有这条，「0.833」永远只是个数字，读者不知道改哪几道最省事。
+    #[test]
+    fn 最差五道按分排_同分按_id() {
+        let qs = vec![
+            q("A01", "fact", &["m1"]),  // 金标第 1 位 → 1.000，不该出现在单子里
+            q("A02", "scope", &["m2"]), // 第 2 位 → 0.631
+            q("B01", "alias", &["m3"]), // 第 5 位 → 0.387，最靠后
+            q("B02", "alias", &["m4"]), // 第 2 位 → 0.631，与 A02 同分
+        ];
+        let ans = vec![
+            a("A01", &["m1", "x"]),
+            a("A02", &["x", "m2"]),
+            a("B01", &["x", "y", "z", "w", "m3"]),
+            a("B02", &["y", "m4"]),
+        ];
+        let r = grade(&qs, &[], &ans, 100).unwrap();
+        let w = r["worst5"].as_array().unwrap();
+        assert_eq!(w.len(), 3, "满分那道不该进单子");
+        assert_eq!(w[0]["id"], "B01", "分最低的排第一");
+        assert_eq!(w[1]["id"], "A02", "同分按 id 排，A02 在 B02 前");
+        assert_eq!(w[2]["id"], "B02");
+        assert_eq!(w[0]["pos"], 5);
+        assert_eq!(w[2]["pos"], 2);
     }
 }

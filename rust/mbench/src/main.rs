@@ -454,6 +454,26 @@ fn cmd_score(args: &[String]) -> Result<i32, String> {
         println!("前三条里 {:.1}%，前五条里 {:.1}%", r["at3"].as_f64().unwrap_or(0.0), r["at5"].as_f64().unwrap_or(0.0));
         if let Some(v) = r["ndcg5"].as_f64() {
             println!("前五条排得好不好 nDCG@5 = {:.3}（金标靠前加分，错的挤在金标前面扣分）", v);
+            // 数字要能落到题上：分数最靠后的五道，就是「改哪儿最省事」的清单
+            if let Some(w) = r["worst5"].as_array() {
+                if !w.is_empty() {
+                    let items: Vec<String> = w
+                        .iter()
+                        .map(|x| {
+                            let pos = x["pos"].as_i64().unwrap_or(99);
+                            let where_ = if pos >= 99 { "金标不在前五".to_string() } else { format!("金标在第 {} 位", pos) };
+                            format!(
+                                "{} {} {:.3}（{}）",
+                                x["id"].as_str().unwrap_or(""),
+                                x["band"].as_str().unwrap_or(""),
+                                x["ndcg"].as_f64().unwrap_or(0.0),
+                                where_
+                            )
+                        })
+                        .collect();
+                    println!("  排序失分最狠的五道：{}", items.join("；"));
+                }
+            }
         }
         // 一道题顶一个百分点，所以这三个数都得带区间说。
         let h3 = (r["at3"].as_f64().unwrap_or(0.0) / 100.0 * n as f64).round();

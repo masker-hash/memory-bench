@@ -45,6 +45,8 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 
 **It is also reported per band.** The grader emits one nDCG@5 for each of the 13 bands (`bands_ndcg` in the score sheet, printed next to the per-band table). @1 alone cannot tell "the gold was never retrieved" from "the gold came back but sat behind other entries"; the pair of numbers does — the `count` band is 0/3 at @1 yet 0.442 nDCG (gold inside the top five, just not first: a ranking problem), while `scope` is 1/5 at 0.665 (both recall and ranking are short). A band with no usable gold question reports `null` rather than a 0 that would read as "ranked terribly".
 
+**It also names the five questions dragging the score down.** Every run prints the five worst-ranked questions (`worst5` in the score sheet: id, band, that question's nDCG, and where the gold landed). For this release they are `P08 pref 0.000` (gold outside the top five), `HO26 count 0.296` and `M09 multi 0.296` (both need three memories found, only one made the top five and at position 2), `M01 multi 0.307`, `A01 alias 0.387` (gold at position 5). If you want to move this number, start there instead of tuning blindly.
+
 ## The abstention curve (what 0.53 added)
 
 Same empty store, same requests, 14 absent questions and 100 real questions asked side by side. Only the injection `floor` moves:
