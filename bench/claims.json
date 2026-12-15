@@ -1012,6 +1012,24 @@
    },
    "scope": "同版本 0.6.87、同 118 条语料；只测了 top1 分数这一个信号，条目数/分数差等别的信号没测；14 道假题让 AUC 区间很宽",
    "status": "active"
+  },
+  {
+   "id": "C-075",
+   "say": "换成别的信号也救不了：五个信号的 AUC 分别是 top1 0.639、top2 0.648、mean 0.664、gap 0.529、count 反向 0.669；最好的单信号只比 top1 高三个百分点，所以「分不出真假」不是信号选错而是这套分数体系没有那个信息；gap 几乎完全无用说明「头名甩得开」不携带真假信息",
+   "kind": "manual",
+   "source": "docs/拒答第二信号-20261216.md",
+   "verify": "python tools\\拒答分数.py --scores bench\\results\\refuse_sig.json --multi：五个 AUC 如上，最好的是 count 反向 0.669",
+   "metrics": {
+    "auc_top1_x1000": 639,
+    "auc_top2_x1000": 648,
+    "auc_mean_x1000": 664,
+    "auc_gap_x1000": 529,
+    "auc_count_rev_x1000": 669,
+    "real_count_med": 3,
+    "fake_count_med": 5
+   },
+   "scope": "五个信号各算各的，没做融合；14 道假题让 AUC 区间很宽，0.639 与 0.669 在统计上分不开；同版本同语料",
+   "status": "active"
   }
  ]
 }

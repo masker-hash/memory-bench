@@ -84,6 +84,43 @@ def auc(real_vals, fake_vals):
     return win / (len(r) * len(f))
 
 
+def multi(scores):
+    """多个信号各算一次 AUC，看有没有哪个比 top1 更能分真假。"""
+    row = scores['rows'][0]
+    fs = row.get('fake_sig') or {}
+    rs = row.get('real_sig') or {}
+    if not fs or not rs:
+        print('这份成绩单没有 fake_sig/real_sig，用 --scores 重跑一次才有。')
+        return 1
+    sigs = ['top1', 'top2', 'mean', 'gap', 'count']
+    print('%-6s %-11s %-11s %-9s %s' % ('信号', '真题中位', '假题中位', 'AUC', '怎么读'))
+    out = []
+    for s in sigs:
+        rv = [v.get(s) for v in rs.values() if v.get(s) is not None]
+        fv = [v.get(s) for v in fs.values() if v.get(s) is not None]
+        if not rv or not fv:
+            print('%-6s %-11s %-11s %-9s %s' % (s, '—', '—', '—', '缺数据'))
+            continue
+        a = auc(rv, fv)
+        med = lambda g: sorted(g)[len(g) // 2]
+        hint = {
+            'top1': '最高分越高越像真问题',
+            'top2': '第二条也高，多半是「话题近」不是精确命中',
+            'mean': '整体都高才算真命中',
+            'gap': '头名甩开第二名，说明一条独中',
+            'count': '命中条数多少',
+        }[s]
+        out.append((s, a))
+        print('%-6s %-11s %-11s %-9s %s' % (s, '%.3f' % med(rv), '%.3f' % med(fv), '%.3f' % a, hint))
+    print('')
+    best = sorted(out, key=lambda x: -abs(x[1] - 0.5))
+    print('离 0.5 最远的是 %s（AUC %.3f，%s）。' % (
+        best[0][0], best[0][1],
+        '越高越像真问题' if best[0][1] > 0.5 else '假题反而更高，方向是反的'))
+    print('注意：这是「单个信号」的判别力，不是组合后的。真要提升得做多信号融合，这里没做。')
+    return 0
+
+
 def show(rows, floors, real_top1=None):
     rows = sorted(rows, key=lambda r: -(r['top1'] or 0))
     print('%-4s %-5s %-7s %-9s %-9s %s' % ('id', '类', 'top1', '预测首拒', '实际首拒', '对得上'))
@@ -192,6 +229,7 @@ def main():
     ap.add_argument('--scan', default=DEF_SCAN)
     ap.add_argument('--kind', default=DEF_KIND)
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--multi', action='store_true', help='多个信号各算一次 AUC')
     a = ap.parse_args()
     if a.selftest:
         return selftest()
@@ -200,6 +238,8 @@ def main():
             print('找不到：%s' % p)
             return 1
     scores = json.load(io.open(a.scores, encoding='utf-8'))
+    if a.multi:
+        return multi(scores)
     scan = json.load(io.open(a.scan, encoding='utf-8'))
     kind = json.load(io.open(a.kind, encoding='utf-8')) if os.path.exists(a.kind) else {'items': []}
     rows = build(scores, scan, kind)

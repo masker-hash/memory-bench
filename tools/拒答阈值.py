@@ -92,6 +92,19 @@ def ask(base, token, q, floor, n=3, chars=900):
         return json.loads(r.read().decode('utf-8', 'replace')) or {}
 
 
+def _sig_of(items):
+    """一次 inject 结果里能当「像不像真问题」的信号。"""
+    sc = sorted([it.get('score') for it in items
+                 if isinstance(it, dict) and it.get('score') is not None], reverse=True)
+    return {
+        'count': len(items),
+        'top1': round(sc[0], 3) if sc else None,
+        'top2': round(sc[1], 3) if len(sc) > 1 else None,
+        'gap': round(sc[0] - sc[1], 3) if len(sc) > 1 else None,
+        'mean': round(sum(sc) / len(sc), 3) if sc else None,
+    }
+
+
 def score_floor(base, token, real, fake, back, floor, k=3, collect=False):
     """一档 floor 跑完两侧，返回这一档的数。
 
@@ -102,12 +115,13 @@ def score_floor(base, token, real, fake, back, floor, k=3, collect=False):
     rej_fake = 0
     fake_pass = []
     fake_top1 = {}
+    fake_sig = {}
     for q in fake:
         j = ask(base, token, q['q'], floor)
         items = j.get('items') or []
         if collect:
-            sc = [it.get('score') for it in items if isinstance(it, dict) and it.get('score') is not None]
-            fake_top1[q['id']] = round(max(sc), 3) if sc else None
+            fake_sig[q['id']] = _sig_of(items)
+            fake_top1[q['id']] = fake_sig[q['id']]['top1']
         if (j.get('count') or 0) == 0:
             rej_fake += 1
         else:
@@ -116,12 +130,13 @@ def score_floor(base, token, real, fake, back, floor, k=3, collect=False):
     hit3 = 0
     empty_ids = []
     real_top1 = {}
+    real_sig = {}
     for q in real:
         j = ask(base, token, q['q'], floor)
         items = j.get('items') or []
         if collect:
-            sc = [it.get('score') for it in items if isinstance(it, dict) and it.get('score') is not None]
-            real_top1[q['id']] = round(max(sc), 3) if sc else None
+            real_sig[q['id']] = _sig_of(items)
+            real_top1[q['id']] = real_sig[q['id']]['top1']
         if (j.get('count') or 0) == 0:
             miss_real += 1
             empty_ids.append(q['id'])
@@ -139,6 +154,8 @@ def score_floor(base, token, real, fake, back, floor, k=3, collect=False):
     if collect:
         out['fake_top1'] = fake_top1
         out['real_top1'] = real_top1
+        out['fake_sig'] = fake_sig
+        out['real_sig'] = real_sig
     return out
 
 
@@ -205,6 +222,11 @@ def do_selftest():
         assert r['fake_top1']['F1'] == 0.62, r['fake_top1']
         assert r['fake_top1']['F2'] is None
         assert r['real_top1']['R1'] == 0.62
+        ok += 1
+        assert r['fake_sig']['F1'] == {'count': 2, 'top1': 0.62, 'top2': 0.11, 'gap': 0.51, 'mean': 0.365}
+        ok += 1
+        s = _sig_of([])
+        assert s['count'] == 0 and s['top1'] is None and s['gap'] is None
         ok += 1
         assert 'fake_top1' not in score_floor('b', 't', [], [{'id': 'F1', 'q': '问'}], {}, 0.1)
         ok += 1
