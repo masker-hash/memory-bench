@@ -122,14 +122,14 @@
   },
   {
    "id": "C-010",
-   "say": "自检 57 项、发版前总检 22 项、cargo test 84 项",
+   "say": "自检 57 项、发版前总检 22 项、cargo test 85 项",
    "kind": "manual",
    "source": "rust/mbench/README.md",
    "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
    "metrics": {
     "selfcheck": 57,
     "preflight": 22,
-    "tests": 84
+    "tests": 85
    },
    "scope": "工作区自检口径",
    "status": "active"
@@ -1046,6 +1046,53 @@
     "at3_if_retarget": 96
    },
    "scope": "只覆盖「时间词方向」这一类金标风险；改金标要换三把指纹，属 0.53 的 B 路线，这一轮只出报告没动题",
+   "status": "active"
+  },
+  {
+   "id": "C-077",
+   "say": "假题门限曲线整条能从逐题 top1 分数反算，不用再起一个库：0.08 到 0.20 四档一道假题都不拒、真题也不误拒；0.30 拒 7 道、真题误拒 18 道；0.35 拒 8；0.40 拒 10；0.50 拒 11 道、真题误拒 77 道，只剩 N02 N04 N05 三道过关",
+   "kind": "floor",
+   "source": "bench/results/refuse_scores.json",
+   "verify": "mbench claims：取 rows[0] 的 fake_top1 / real_top1 两张逐题分数表，按「top1 < floor 才算拒」逐档数一遍",
+   "metrics": {
+    "floors": [
+     0.08,
+     0.12,
+     0.16,
+     0.2,
+     0.3,
+     0.35,
+     0.4,
+     0.5
+    ],
+    "fake_refused": [
+     0,
+     0,
+     0,
+     0,
+     7,
+     8,
+     10,
+     11
+    ],
+    "real_refused": [
+     0,
+     0,
+     0,
+     0,
+     18,
+     35,
+     68,
+     77
+    ],
+    "pass_at": 0.5,
+    "pass_ids": [
+     "N02",
+     "N04",
+     "N05"
+    ]
+   },
+   "scope": "只覆盖「拒答那一半」：地板抬高后 inject 的命中@3 掉多少，要整卷重跑才算，仍在 C-067 里按人工口径写；这条与 C-067 说的是同一批数，来源不同（这条只看 top1 分数表，可离线复算）",
    "status": "active"
   }
  ]

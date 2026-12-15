@@ -371,6 +371,71 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 _ => Err("ratio 类要给 num、den、pct".into()),
             }
         }
+        // 门限曲线的「拒答那一半」：floor 是一条分数门槛，拒 = 该题 top1 < floor。
+        // 所以只要手里有一份逐题 top1 分数（refuse_scores.json 的 rows[0]），整条曲线离线就能反算，
+        // 不必再起一个库重跑——这一半结论以前只能人工写。
+        "floor" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let row = v
+                .get("rows")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .ok_or_else(|| format!("{} 里没有 rows[0]", src))?;
+            let table = |k: &str| -> Result<serde_json::Map<String, Value>, String> {
+                row.get(k)
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .ok_or_else(|| format!("{} 的 rows[0] 里没有 {}（逐题 top1 分数表）", src, k))
+            };
+            let fake = table("fake_top1")?;
+            let real = table("real_top1")?;
+            let arr = |k: &str| -> Vec<f64> {
+                m.get(k)
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(Value::as_f64).collect())
+                    .unwrap_or_default()
+            };
+            let (floors, wf, wr) = (arr("floors"), arr("fake_refused"), arr("real_refused"));
+            if floors.is_empty() || wf.len() != floors.len() || wr.len() != floors.len() {
+                return Err("floor 类要给 floors / fake_refused / real_refused，三个数组一样长".into());
+            }
+            // 门槛是开区间：top1 正好等于 floor 时不算拒（接口那边也是「低于」才不给）
+            let count = |tbl: &serde_json::Map<String, Value>, f: f64| -> usize {
+                tbl.values().filter(|x| x.as_f64().map(|s| s < f).unwrap_or(false)).count()
+            };
+            let mut said = Vec::new();
+            for (i, f) in floors.iter().enumerate() {
+                let (gf, gr) = (count(&fake, *f) as f64, count(&real, *f) as f64);
+                if (gf - wf[i]).abs() > 0.01 {
+                    return Err(format!("floor {:.2}：假题写拒 {:.0}，复算 {:.0}", f, wf[i], gf));
+                }
+                if (gr - wr[i]).abs() > 0.01 {
+                    return Err(format!("floor {:.2}：真题写误拒 {:.0}，复算 {:.0}", f, wr[i], gr));
+                }
+                said.push(format!("{:.2} 拒 {:.0}/误拒 {:.0}", f, gf, gr));
+            }
+            // 过关名单：某一档还没被拒的假题，一个字都不许换（换一道就说明分数或题变了）
+            if let Some(want) = m.get("pass_at").and_then(Value::as_f64) {
+                let mut ids: Vec<String> = fake
+                    .iter()
+                    .filter(|(_, s)| s.as_f64().map(|x| x >= want).unwrap_or(false))
+                    .map(|(k, _)| k.clone())
+                    .collect();
+                ids.sort();
+                let mut want_ids: Vec<String> = m
+                    .get("pass_ids")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                    .unwrap_or_default();
+                want_ids.sort();
+                if ids != want_ids {
+                    return Err(format!("floor {:.2} 过关写 {}，复算 {}", want, want_ids.join(" "), ids.join(" ")));
+                }
+                said.push(format!("{:.2} 过关 {}", want, ids.join(" ")));
+            }
+            Ok(format!("复算 {}", said.join(" / ")))
+        }
         "manual" => {
             let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
             if v.trim().is_empty() {
@@ -737,6 +802,32 @@ mod tests {
         v["qset"] = json!(114);
         let e = err_of(&v);
         assert!(e.contains("low 写 3"), "{}", e);
+    }
+
+    #[test]
+    fn 门限曲线改一个数必须报错() {
+        // 逐题 top1 分数表能反算整条曲线：0.30 那档写 6 道就必须红
+        let e = err_of(&c(
+            "floor",
+            "bench/results/refuse_scores.json",
+            json!({"floors": [0.30], "fake_refused": [6], "real_refused": [18]}),
+        ));
+        assert!(e.contains("假题写拒 6") && e.contains("7"), "{}", e);
+        // 真题那一侧同样要报
+        let e = err_of(&c(
+            "floor",
+            "bench/results/refuse_scores.json",
+            json!({"floors": [0.30], "fake_refused": [7], "real_refused": [19]}),
+        ));
+        assert!(e.contains("真题写误拒 19"), "{}", e);
+        // 过关名单换个名字也要报（分数没变、名单变了，说明题或分数被动过）
+        let e = err_of(&c(
+            "floor",
+            "bench/results/refuse_scores.json",
+            json!({"floors": [0.50], "fake_refused": [11], "real_refused": [77],
+                   "pass_at": 0.5, "pass_ids": ["N02", "N04", "N06"]}),
+        ));
+        assert!(e.contains("过关写"), "{}", e);
     }
 
     #[test]
