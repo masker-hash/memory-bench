@@ -1,20 +1,20 @@
-# Memory Retrieval Bench 0.50 (English)
+# Memory Retrieval Bench 0.53 (English)
 
-中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.50（发布包 0.50）。0.50 只把 3 道实体范围题从 `superseded` 挪到新档 `scope`，题面与语料未动。
+中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.53（发布包 0.53）。0.53 一个字都没改题库，只把 0.52 挂账的「假题」那一维补测完。
 
 **Online pages:** <https://masker-hash.github.io/memory-bench/> — seven single-file pages; to actually run the bench, start your memory store locally or download the package and follow `AGENT.md`.
 
-A small, offline, rule-graded benchmark for **personal memory stores**: 118 fictional life entries, 90 real questions plus 14 questions whose answer is deliberately **not** in the store (abstention（拒答）), scored in 10 buckets. Questions are Chinese by design.
+A small, offline, rule-graded benchmark for **personal memory stores**: 118 fictional life entries, 100 real questions plus 14 questions whose answer is deliberately **not** in the store (abstention（拒答）), scored in 13 bands. Questions are Chinese by design.
 
 ## What it measures
 
 - Retrieval: did the right memory come first / in the top three / in the top five.
 - Abstention（拒答）: when the store has nothing, does it stay quiet or invent something. Reported as two separate numbers, including the cost of being strict.
-- Memory-specific behaviour: updated facts (`superseded`), event ordering (`time`), expiry (`expire`), conflicting records (`conflict`).
+- Memory-specific behaviour: updated facts (`superseded`), event ordering (`time`), expiry (`expire`), conflicting records (`conflict`), entity scope (`scope`), cross-record aggregation (`multi`).
 
 ## Quick start
 
-1. Hand `AGENT.md` to your coding agent and say: "write the bench corpus into my memory store, run all 104 questions, give me the score sheet."
+1. Hand `AGENT.md` to your coding agent and say: "write the bench corpus into my memory store, run all 114 questions, give me the score sheet."
 2. Or run it yourself:
 
 ```
@@ -26,70 +26,49 @@ python 判分.py --answers result.jsonl --set 114 --out my_score.json
 
 Check `/health` first: `embed_quality` must name a real embedding model. If it says `degraded-hash`, you are on a fallback and the score drops to around 40%.
 
-## Scores on our own store (2026-12-12)
+## Scores on our own store (100 real questions, 2026-12-14)
 
 | Metric | Result |
 |---|---|
 | First hit (@1) | **70.0%** (70 / 100) |
-| Top three (@3) | **92.2%** (83 / 90) |
-| Top five (@5) | **98.9%** (89 / 90) |
+| Top three (@3) | **94.0%** (94 / 100) |
+| Top five (@5) | **99.0%** (99 / 100) |
+| MRR | 0.823 |
+| Median latency | 15.9 ms |
 | Abstention, hard (no entry returned) | **0 / 14** |
-| Abstention, soft signal ("probably not stored") | not reported in this round (the interface exposed no signal) |
-| Median retrieval latency | 19.5 ms (18.7-20.9 over ten fresh stores) |
-| MRR | 0.840 |
+| Abstention, soft signal ("probably not stored") | **8 / 14**, at the price of 6 / 100 real questions flagged |
 
-Fingerprints（指纹）must match before numbers are comparable: questions `9fd8c72cb542dd2b` (all 104) / `f408025d51db95a3` (the 90 real ones), corpus `1480203349817748`, write order `638611d6`.
+**The 70.0% needs a qualifier.** 24 questions contain a fragment (≥3 characters) that occurs in exactly one corpus entry, and 22 of those hit @1; drop that literal-unique subset and the remaining 88 questions score **65.9%**. A benchmark number that is partly won by literal overlap should say so.
 
-**This number now holds still.** Six consecutive runs on one store plus one run each on four freshly built empty stores: all ten came out 65 / 83 / 89 (72.2% / 92.2% / 98.9%), a spread of zero. The 2-3 point wobble reported in earlier versions came from rebuilding the store between runs and from swapping policy rows, not from query randomness.
+## The abstention curve (what 0.53 added)
 
-**What "clean store" means here.** These numbers come from an empty store that carries 178 tuned policy rows (threshold and ranking weights) but no alias table:
+Same empty store, same requests, 14 absent questions and 100 real questions asked side by side. Only the injection `floor` moves:
 
-All ten runs behind 72.2% used the same setup: 178 tuned policy rows (thresholds and ranking weights), no alias table. The three-way comparison of what you carry over was measured on the previous 82-question round and is not re-run here; when you submit a score, say whether you carried your own policy and alias tables.
+| floor | absent questions refused | real questions wrongly refused |
+|---|---|---|
+| 0.08 – 0.20 (default is 0.12) | 0 / 14 | 0 / 100 |
+| 0.30 | 7 / 14 | 18 / 100 |
+| 0.50 | 11 / 14 | 77 / 100 |
 
-## Submitted scores
+Read it in one line: **at the default setting it refuses nothing; getting it to refuse half costs you 18 real questions; and even at 0.50 three absent questions still pass** — `N02` (which Mesh node my router uses), `N04` (which router my brother's family uses), `N05` (which brand the robot vacuum is). All three share the same shape: a real entity name plus a qualifier that is simply not in the store.
 
-Row A was re-run for 0.48 under the same write protocol (two runs, identical); the 0.45 figures 66.7% / 88.9% mis-scored the 8 newly added questions and are corrected on the comparison page. Five rows, all on the same 118-entry corpus and the same 90 real questions. The last three are offline baselines built into the package, used as a floor reference — not other people's submissions.
+Split the 14 absent questions by *why* they are absent and the curve separates itself: the 7 whose entity does not exist at all are all refused from 0.35 up, while the 6 that ask about an existing entity's missing attribute are the hard ones (3 still pass at 0.50). The whole curve reproduces floor by floor on a second, independently built empty store.
 
-| Store | @1 | @3 | @5 |
-|---|---|---|---|
-| Our own store (0.45 questions) | 72.2% | 92.2% | 98.9% |
-| A foreign open-source store (code name A) | 72.2% | 95.6% | 98.9% |
-| Offline baseline: keyword (BM25) | 55.6% | 85.6% | 90.0% |
-| Offline baseline: pure vector | 51.1% | 81.1% | 86.7% |
-| Offline baseline: both fused | 57.8% | 83.3% | 88.9% |
+## What a comparable score requires
 
-## Limits, stated up front
+- An empty store holding only the 118 corpus entries, with real onnx vectors (not `degraded-hash`), no alias table, and your own tuned policy rows stated up front.
+- The same question set: 100 real questions, or all 114 with abstention. Fingerprints must match (below).
+- One question is worth 1.0 point; the 13 bands hold a few dozen questions each and must not be compared with each other.
+- 36 questions have two or more gold memories; the top five retrieves all of them in 27 cases (75%).
 
-- **90 items is too small for significance**: one item is 1.1 percentage points. We do not claim a ranking.
-- **One fictional corpus, Chinese only.** Swapping in your own domain does not work.
-- **Rule-based grading** (`gold` ids plus a declared `needs` set), not an LLM judge: cheap and reproducible, but it cannot reward a correct answer phrased differently.
-- **Self-authored**: the same people wrote the questions and the store under test. Nothing here is a third-party blind test.
+Offline baselines on the same 100 questions (no server involved): keyword retrieval 54.0%, pure vector 50.0%, both fused 57.0%. These are reference floors, not other people's submissions.
 
-## How it relates to other memory benchmarks
+Cross-store comparison lives on the comparison page. The foreign open-source store has only been run on the older 90-question batch, which is not comparable to the 100-question set — see that page before quoting any head-to-head number.
 
-We do not claim to be an academic benchmark, and we do not compete for first place. The most cited memory evaluations in this field are **English long-conversation sets, in the tens to thousands of sessions, graded by a language model**; they ask whether a fact can be pulled out of a long history. This set is far smaller, and spends its budget on three things those sets mostly skip:
+## Fingerprints
 
-1. **Abstention with the cost published**: hard refusal and soft signal counted separately, plus how many real questions got flagged by mistake.
-2. **Ten buckets instead of one total**: a low score tells you *which* capability is weak (ordering, aggregation, temporal pointing), not just that you are weak.
-3. **Rule grading plus fingerprints, 5 seconds on a laptop**: no model calls, no network, nothing uploaded, and the same answers always reproduce the same twelve numbers.
+Every score is only comparable within one question set. Questions: 114 `e6df1d3377f65240`, 100 real `0320ce1e5755fe4f`; question text `060076cc38923a76`; corpus `1480203349817748`; write order `638611d6`. If `判分.py` says the fingerprint does not match, the questions or the corpus were changed. `判分.py --selftest` prints all of them.
 
-The trade-off is explicit: use this to check whether your own store got retrieval and memory bookkeeping right, not to publish a leaderboard position.
+## License
 
-## Files
-
-`AGENT.md` (instructions for your agent), `run_bench.py`, `判分.py`, `发布自检.py`, `v2/` (corpus and questions), `web/` (seven offline pages), `提交成绩.md` (how to submit your score), `CHANGELOG.md`, `LICENSE` (CC BY 4.0).
-## Citation
-
-```bibtex
-@misc{memorybench2026,
-  author       = {masker-hash},
-  title        = {Memory Benchmark (memory-bench, Chinese)},
-  year         = {2026},
-  version      = {0.50},
-  howpublished = {\url{https://github.com/masker-hash/memory-bench}},
-  note         = {90 real + 14 fake questions, scored by 10 sub-bands}
-}
-```
-
-`CITATION.cff` sits in the package root; GitHub also offers "Cite this repository". Always cite the version and fingerprint you actually used.
-
+Code is MIT (`LICENSE`); questions and corpus are CC BY 4.0 (`LICENSE-CONTENT`) — quote and republish with the version and fingerprint noted. Scores and leaderboards are not licensed: always report the batch and the fingerprint together.

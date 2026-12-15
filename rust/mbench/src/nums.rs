@@ -58,6 +58,172 @@ fn read(p: &Path) -> String {
     fs::read_to_string(p).unwrap_or_default()
 }
 
+/// 现役的五把（114 / 100 / 题面 / 语料 / 写入顺序）。92、106、62 那三把是老口径，算历史。
+const CURRENT_SET: [&str; 5] = [
+    bank::FP_114,
+    bank::FP_100,
+    bank::CONTENT_FP,
+    bank::FP_CORPUS,
+    bank::FP_SEQ,
+];
+
+/// 「这是历史指纹」的交代词。历史指纹可以写，但同一行或上一行必须有个交代。
+const FP_HINT: [&str; 8] = ["备查", "老口径", "历史", "以前", "旧", "当年", "早先", "已撤"];
+
+/// 把历史指纹当现役写的地方。`hex16` 只认 16 位，写入顺序那把 8 位的不在此列。
+/// 为什么要它：0.50 那版把 104 题的存档指纹写进了 LICENSE-CONTENT 的署名区，
+/// 「在册」这一层看不出来（它确实在册，只是不该出现在那儿），一路躺到 0.53 才被人眼撞见。
+fn stale_fp_lines(text: &str, build: &str) -> Vec<(usize, String)> {
+    let lines: Vec<&str> = text.lines().collect();
+    let mut out = Vec::new();
+    for (no, line) in lines.iter().enumerate() {
+        for v in hex16(line) {
+            if v == "0000000000000000" || !ALLOWED_FP.contains(&v.as_str()) {
+                continue;
+            }
+            if CURRENT_SET.contains(&v.as_str()) {
+                continue;
+            }
+            let prev = if no > 0 { lines[no - 1] } else { "" };
+            if FP_HINT.iter().any(|h| line.contains(h) || prev.contains(h)) {
+                continue;
+            }
+            // 行里点了别的版本号（0.4x / 0.5x，且不是当前版本），等于自己交代了「这是那一版的事」
+            if has_old_ver(line, build) || has_old_ver(prev, build) {
+                continue;
+            }
+            out.push((no + 1, v));
+        }
+    }
+    out
+}
+
+/// 行里有没有写着一个「不是当前版本」的 0.4x / 0.5x。
+fn has_old_ver(line: &str, build: &str) -> bool {
+    let cs: Vec<char> = line.chars().collect();
+    if cs.len() < 4 {
+        return false;
+    }
+    for i in 0..cs.len() - 3 {
+        if cs[i].is_ascii_digit()
+            && cs[i + 1] == '.'
+            && cs[i + 2].is_ascii_digit()
+            && cs[i + 3].is_ascii_digit()
+            && (i == 0 || !cs[i - 1].is_ascii_digit())
+        {
+            let v: String = cs[i..i + 4].iter().collect();
+            if v != build && (v.starts_with("0.4") || v.starts_with("0.5")) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// LICENSE-CONTENT 署名区那三行必须写现役三把（114 / 100 / 题面），一行都不许漏。
+fn current_fp_bad(text: &str) -> Vec<String> {
+    let mut bad = Vec::new();
+    if text.trim().is_empty() {
+        bad.push("LICENSE-CONTENT 读不到，现役三把没处核".into());
+        return bad;
+    }
+    let want: [(&str, &str); 3] = [
+        ("114 题全集", bank::FP_114),
+        ("100 题真题", bank::FP_100),
+        ("题面", bank::CONTENT_FP),
+    ];
+    for (label, fp) in want {
+        let line = text
+            .lines()
+            .find(|l| l.contains(label) && !hex16(l).is_empty());
+        match line {
+            None => bad.push(format!(
+                "LICENSE-CONTENT 里找不到「{}」那一行指纹（现役 {}）",
+                label, fp
+            )),
+            Some(l) => {
+                let hs = hex16(l);
+                if !hs.iter().any(|h| h == fp) {
+                    bad.push(format!(
+                        "LICENSE-CONTENT 的「{}」写的是 {}，现役是 {}",
+                        label,
+                        hs.join("/"),
+                        fp
+                    ));
+                }
+            }
+        }
+    }
+    bad
+}
+
+/// 页脚与清单页 stat 行里的版本字样。只查这两处：正文提到历史版本是正常的（「0.50 那轮 90 道」）。
+/// 为什么要它：页脚那句「题库 0.4x」不在 `emit-web` 的校验范围里，一直只能手改——
+/// 0.53 打包时横评页页脚就还挂着「题库 0.45」，`pages`、`selfcheck` 全绿也照旧。
+fn page_version_bad(file: &str, text: &str, build: &str) -> Vec<String> {
+    let mut bad = Vec::new();
+    for (no, line) in text.lines().enumerate() {
+        let footer = line.contains("全部在本机运行");
+        let stat = line.contains("class=\"stat\"");
+        if !footer && !stat {
+            continue;
+        }
+        let mut toks: Vec<String> = Vec::new();
+        if let Some(v) = ver_after(line, "题库") {
+            toks.push(v);
+        }
+        let cs: Vec<char> = line.chars().collect();
+        if cs.len() > 1 {
+            for i in 1..cs.len() - 1 {
+                if cs[i] == 'v' && cs[i + 1].is_ascii_digit() && !cs[i - 1].is_ascii_alphanumeric() {
+                    let tail: String = cs[i..].iter().collect();
+                    if let Some(v) = ver_after(&tail, "v") {
+                        toks.push(v);
+                    }
+                }
+            }
+        }
+        for t in toks {
+            if t != build {
+                bad.push(format!(
+                    "{} 第 {} 行版本字样 {}，BUILD 是 {}",
+                    file,
+                    no + 1,
+                    t,
+                    build
+                ));
+            }
+        }
+    }
+    bad
+}
+
+/// 「题库 0.5x」「v0.5x」里那个版本号：锚点词后面第一位数字起，读到「.」再读到不止一位数字。
+fn ver_after(line: &str, anchor: &str) -> Option<String> {
+    let i = line.find(anchor)?;
+    let rest: Vec<char> = line[i + anchor.len()..].chars().collect();
+    let mut j = 0;
+    while j < rest.len() && (rest[j] == ' ' || rest[j] == '　') {
+        j += 1;
+    }
+    let s = j;
+    while j < rest.len() && rest[j].is_ascii_digit() {
+        j += 1;
+    }
+    if j == s || j >= rest.len() || rest[j] != '.' {
+        return None;
+    }
+    j += 1;
+    let d = j;
+    while j < rest.len() && rest[j].is_ascii_digit() {
+        j += 1;
+    }
+    if j == d {
+        return None;
+    }
+    Some(rest[s..j].iter().collect())
+}
+
 fn hex16(text: &str) -> Vec<String> {
     let b: Vec<char> = text.chars().collect();
     let mut out = Vec::new();
@@ -176,21 +342,52 @@ pub fn run_at(root: &Path, results: Option<&str>) -> Result<Report, String> {
     println!();
     println!("一、指纹");
     let docs = docs_of(&pub_dir);
+    let mut targets = docs.clone();
+    targets.push(pub_dir.join("LICENSE-CONTENT"));
     let mut unknown: Vec<String> = Vec::new();
-    for p in &docs {
-        for v in hex16(&read(p)) {
+    let mut stale_fp: Vec<String> = Vec::new();
+    for p in &targets {
+        if !p.is_file() {
+            continue;
+        }
+        let t = read(p);
+        for v in hex16(&t) {
             if !ALLOWED_FP.contains(&v.as_str()) && v != "0000000000000000" {
                 unknown.push(format!("{} 里有个不在册的指纹 {}", name(p), v));
             }
         }
+        for (no, v) in stale_fp_lines(&t, bank::BUILD) {
+            // CHANGELOG 的整篇就是版本史，每行都写着那版自己的指纹，不该拿现役尺子量
+            if name(p) == "CHANGELOG.md" {
+                continue;
+            }
+            stale_fp.push(format!(
+                "{} 第 {} 行把历史指纹 {} 当现役写，同一行和上一行都没交代（现役：{} / {} / {}）",
+                name(p),
+                no,
+                v,
+                bank::FP_114,
+                bank::FP_100,
+                bank::CONTENT_FP
+            ));
+        }
     }
-    if !unknown.is_empty() {
-        for u in &unknown {
+    let cur_bad = current_fp_bad(&read(&pub_dir.join("LICENSE-CONTENT")));
+    if !unknown.is_empty() || !stale_fp.is_empty() || !cur_bad.is_empty() {
+        for u in unknown.iter().chain(stale_fp.iter()).chain(cur_bad.iter()) {
             rep.bad.push(u.clone());
         }
-        println!("  [差] 指纹：{} 处不在册", unknown.len());
+        println!(
+            "  [差] 指纹：{} 处不在册、{} 处把旧指纹当现役、{} 处 LICENSE 现役三把不对",
+            unknown.len(),
+            stale_fp.len(),
+            cur_bad.len()
+        );
     } else {
-        println!("  [OK]   指纹：{} 份文档里的十六进制串全在册", docs.len());
+        println!(
+            "  [OK]   指纹：{} 份文档全在册，历史指纹都交代了是旧的，LICENSE-CONTENT 现役三把对得上",
+            targets.len()
+        );
         rep.ok.push("指纹".into());
     }
 
@@ -487,14 +684,32 @@ fn check_hygiene(root: &Path, pub_dir: &Path, rep: &mut Report) {
             rep.bad.push(format!("LICENSE-CONTENT 里没写包版本 {}", pkg));
         }
     }
-    if !rep.bad.iter().any(|b| b.contains("LICENSE") || b.contains("包版本")) {
+    // 页脚 / 清单页 stat 的版本字样必须跟着 BUILD 走
+    let mut pv_bad: Vec<String> = Vec::new();
+    if let Ok(rd) = fs::read_dir(pub_dir.join("web")) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.extension().map(|x| x == "html").unwrap_or(false) {
+                pv_bad.extend(page_version_bad(&name(&p), &read(&p), bank::BUILD));
+            }
+        }
+    }
+    for b in pv_bad.iter().take(4) {
+        rep.bad.push(b.clone());
+    }
+    if !rep
+        .bad
+        .iter()
+        .any(|b| b.contains("LICENSE") || b.contains("包版本") || b.contains("版本字样"))
+    {
         println!(
-            "  [OK]   版本行：LICENSE-CONTENT 写题库 {}{}",
+            "  [OK]   版本行：LICENSE-CONTENT 写题库 {}{}，页脚与清单页版本字样跟着 BUILD {}",
             qver.unwrap_or_else(|| "?".into()),
             match &pkg {
                 Some(p) => format!("，包 {} 三处一致", p),
                 None => String::new(),
-            }
+            },
+            bank::BUILD
         );
         rep.ok.push("版本行".into());
     }
@@ -700,5 +915,49 @@ fn check_tests(root: &Path, rep: &mut Report) {
     } else {
         println!("  [OK]   单测条数：{} 处都写 {} 项，与 C-010 一致", seen, truth);
         rep.ok.push("单测条数".into());
+    }
+}
+
+#[cfg(test)]
+mod fp_and_ver {
+    use super::*;
+
+    /// 反证：签名区写成旧指纹、正文点历史指纹不交代、页脚版本不跟 BUILD，三种都得红。
+    #[test]
+    fn 现役与历史指纹分得开_页脚版本跟着_BUILD() {
+        // 一、署名区那三行：写成 0.50 的存档指纹必须当场红，且要指到「题面」那行
+        let bad_lic = "题库版本 0.53\n  114 题全集（100 真题 + 14 假题）= e6df1d3377f65240\n  100 题真题 = 0320ce1e5755fe4f\n  题面（id | gold | 问句）= 9fd8c72cb542dd2b\n";
+        let b1 = current_fp_bad(bad_lic);
+        assert_eq!(b1.len(), 1, "署名区写成旧指纹必须抓到：{:?}", b1);
+        assert!(b1[0].contains("题面"), "要指到那一行：{:?}", b1);
+        // 三把写对就不报
+        let good_lic = "题库版本 0.53\n  114 题全集（100 真题 + 14 假题）= e6df1d3377f65240\n  100 题真题 = 0320ce1e5755fe4f\n  题面（id | gold | 问句）= 060076cc38923a76\n";
+        assert!(current_fp_bad(good_lic).is_empty(), "写对了还报就是误伤");
+
+        // 二、历史指纹可以写，但同一行或上一行要有交代
+        assert!(
+            stale_fp_lines("  0.52 以前的老口径（只备查）：104 题 = 9fd8c72cb542dd2b\n", "0.53").is_empty(),
+            "交代过是备查的，不该红"
+        );
+        let b2 = stale_fp_lines("署名：记忆库检索评测题 0.53，指纹 9fd8c72cb542dd2b\n", "0.53");
+        assert_eq!(b2.len(), 1, "没交代就是红：{:?}", b2);
+        assert_eq!(b2[0].0, 1, "行号要对");
+        // 行里点了别的版本号，就算交代过（「0.45 加题了……指纹换成 1a1074…」这种是历史段落）
+        assert!(
+            stale_fp_lines("**0.45 加题了**：指纹换成 `1a1074834a8b87e2`（104）\n", "0.53").is_empty(),
+            "自己写了别的版本号的段落不该红"
+        );
+
+        // 三、页脚 / stat 行版本字样必须等于 BUILD
+        let pv = page_version_bad("别人跑出来多少.html", "题库 0.45 ｜ 语料 118 条 ｜ 全部在本机运行，不联网\n", "0.53");
+        assert_eq!(pv.len(), 1, "页脚写 0.45 必须抓到：{:?}", pv);
+        assert!(page_version_bad("x.html", "题库 0.53 ｜ 全部在本机运行，不联网\n", "0.53").is_empty());
+        let st = page_version_bad("题库清单.html", "<div class=\"stat\">118 条语料 · v0.52</div>\n", "0.53");
+        assert_eq!(st.len(), 1, "清单页 stat 写 v0.52 必须抓到：{:?}", st);
+        // 正文提到历史版本不算：只查页脚与 stat 行
+        assert!(
+            page_version_bad("x.html", "<p>这一页并排的是 0.50 那轮 90 道：题库 0.45、90 道真题</p>\n", "0.53").is_empty(),
+            "正文讲历史批次的版本不该红"
+        );
     }
 }
