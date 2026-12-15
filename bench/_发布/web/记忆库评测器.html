@@ -1254,7 +1254,13 @@ function score(text){
     let o = null;
     try { o = JSON.parse(t); } catch(e) { o = null; }
     if (o && typeof o === 'object' && !Array.isArray(o)) {
-      window.RUNMETA = {at:o.at, env:(o.env&&typeof o.env==='object')?o.env:null, build:o.build, qset:o.qset};
+      // 2026-12-15（0.53）：判分器导出的结果文件现在自带 ndcg5 / bands_ndcg / worst5。
+      // 这三个数页面不重算——没有第二份实现对拍，自己算就是自说自话；只把文件里的值原样搬上卡，
+      // 文件没带就直说没带。
+      window.RUNMETA = {at:o.at, env:(o.env&&typeof o.env==='object')?o.env:null, build:o.build, qset:o.qset,
+        ndcg5: (typeof o.ndcg5==='number') ? o.ndcg5 : null,
+        bands_ndcg: (o.bands_ndcg&&typeof o.bands_ndcg==='object'&&!Array.isArray(o.bands_ndcg)) ? o.bands_ndcg : null,
+        worst5: Array.isArray(o.worst5) ? o.worst5.slice(0,5) : null};
       if (o.id && (o.top || o.ids || o.hits || o.res)) rows = [o];
       else if (o.rows || o.results || o.answers || o.data) rows = o.rows || o.results || o.answers || o.data;
       // run_bench.py 跑出来的成绩单长这样：{at, corpus, questions, summary, detail:{后端名: [逐题...]}}
@@ -1458,6 +1464,41 @@ function score(text){
     return '<div class="note">这份分的环境：'+bits.join(' · ')+'。缺了哪一项，那一项就没法核对。</div>';
   })();
 
+  // 2026-12-15（0.53）：排序质量这一栏只显示、不计算。理由写在导入那段注释里。
+  const ndcgLine = (function(){
+    const m = window.RUNMETA || {};
+    if(m.ndcg5===null || m.ndcg5===undefined){
+      return '<div class="note">这份结果文件没带「排序质量」（nDCG@5）：它只说金标进没进前五，不说排得靠不靠前。'+
+             '想要这一项，用包里的 <code>判分.py --out</code> 导出结果文件——它会把这个数一起写进去。</div>';
+    }
+    const v = Number(m.ndcg5);
+    let head = '<div class="note">这份文件自带「前五条排序质量」nDCG@5 <b>'+v.toFixed(3)+'</b>'+
+      '（0 到 1，越接近 1 说明金标排得越靠前；金标在、但被别人挤到第 3 第 4，这里就要扣分）。'+
+      '<b>本页只照抄文件里的值，不重算</b>。</div>';
+    // 分档：只挑最靠后的三档——它们的共同点是「召回到了，但没排前面」
+    const bd = m.bands_ndcg;
+    if(bd){
+      const rows = Object.keys(bd).filter(k=>typeof bd[k]==='number').sort((a,b)=>bd[a]-bd[b]).slice(0,3);
+      if(rows.length)
+        head += '<div class="note">排得最靠后的三档：'+rows.map(k=>'<b>'+(DATA.bands[k]||k)+'</b> '+bd[k].toFixed(3)).join('、')+
+                '。这几档丢了分，多半不是没找到，是找到了排在后面。</div>';
+    }
+    const w = m.worst5;
+    if(w && w.length){
+      const items = w.map(function(x){
+        if(!x || !x.id) return '';
+        const band = DATA.bands[x.band] || x.band || '';
+        const nd = (typeof x.ndcg==='number') ? x.ndcg.toFixed(3) : '—';
+        const pos = (typeof x.pos==='number') ? (x.pos>=99 ? '前五都没进' : ('金标在第 '+x.pos+' 位')) : '';
+        return '<li><b>'+esc(x.id)+'</b>（'+esc(band)+'）nDCG '+nd+(pos?'，'+pos:'')+'</li>';
+      }).filter(Boolean).join('');
+      if(items)
+        head += '<div class="note">排序最吃亏的五道：<ul style="margin:6px 0 0 18px;padding:0">'+items+'</ul>'+
+                '这五道里有几道是「金标确实找到了，只是没排在前面」——那属于排序问题，不是召回问题。</div>';
+    }
+    return head;
+  })();
+
   document.getElementById('myres').innerHTML =
     '<div class="card" style="margin-top:18px">'+
     '<div class="lab">你的成绩（'+n+' 道真题'+(negN?' + '+negN+' 道假题':'')+'）· 题库 '+DATA.build+'</div>'+
@@ -1475,6 +1516,7 @@ function score(text){
       (runtune&&runtune!=='meaning'?'　—— 这一档和榜上我们那个数不是同一口径，别直接比。':'')+'</div>'+
     gateLine+
     envLine+
+    ndcgLine+
     '<div class="note">你这套配置：<b>'+(curLib()?esc(curLib()):'（没读到，空着）')+'</b>'+
       (curLib()?'':'　—— 同名的库换个向量模型，分数能差十几分；想让人看懂这个分，可以在生成成绩单那页手填一句。')+'</div>'+
     '<div class="kv" style="margin-top:16px">'+bd+'</div></div>'+
