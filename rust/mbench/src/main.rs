@@ -452,6 +452,9 @@ fn cmd_score(args: &[String]) -> Result<i32, String> {
     } else {
         println!("做了 {} 题：第一名命中 {} 题，@1 = {:.1}%", n, hit, r["at1"].as_f64().unwrap_or(0.0));
         println!("前三条里 {:.1}%，前五条里 {:.1}%", r["at3"].as_f64().unwrap_or(0.0), r["at5"].as_f64().unwrap_or(0.0));
+        if let Some(v) = r["ndcg5"].as_f64() {
+            println!("前五条排得好不好 nDCG@5 = {:.3}（金标靠前加分，错的挤在金标前面扣分）", v);
+        }
         // 一道题顶一个百分点，所以这三个数都得带区间说。
         let h3 = (r["at3"].as_f64().unwrap_or(0.0) / 100.0 * n as f64).round();
         let h5 = (r["at5"].as_f64().unwrap_or(0.0) / 100.0 * n as f64).round();

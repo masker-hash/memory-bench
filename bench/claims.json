@@ -4,7 +4,7 @@
  "claims": [
   {
    "id": "C-001",
-   "say": "100 题 @1 70.0% / @3 94.0% / @5 99.0%，MRR 0.823",
+   "say": "100 题 @1 70.0% / @3 94.0% / @5 99.0%，MRR 0.823，前五条中 nDCG@5 0.833",
    "kind": "score100",
    "source": "bench/results/v52_100.json",
    "qset": 100,
@@ -12,7 +12,8 @@
     "at1": 70.0,
     "at3": 94.0,
     "at5": 99.0,
-    "mrr": 0.823
+    "mrr": 0.823,
+    "ndcg": 0.833
    },
    "scope": "0.52 题面 + 118 条语料 + 服务 0.6.71",
    "status": "active"
@@ -121,14 +122,14 @@
   },
   {
    "id": "C-010",
-   "say": "自检 57 项、发版前总检 22 项、cargo test 80 项",
+   "say": "自检 57 项、发版前总检 22 项、cargo test 81 项",
    "kind": "manual",
    "source": "rust/mbench/README.md",
    "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
    "metrics": {
     "selfcheck": 57,
     "preflight": 22,
-    "tests": 80
+    "tests": 81
    },
    "scope": "工作区自检口径",
    "status": "active"

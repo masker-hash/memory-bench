@@ -202,6 +202,13 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                     }
                     said.push(format!("mrr {:.3}", got));
                 }
+                if let Some(want) = num(&m, "ndcg") {
+                    let got = r.get("ndcg5").and_then(Value::as_f64).unwrap_or(0.0);
+                    if (want - got).abs() > 0.002 {
+                        return Err(format!("ndcg 写 {:.3}，复算 {:.3}", want, got));
+                    }
+                    said.push(format!("ndcg {:.3}", got));
+                }
                 if said.is_empty() {
                     return Err("metrics 里没有可复算的指标".into());
                 }

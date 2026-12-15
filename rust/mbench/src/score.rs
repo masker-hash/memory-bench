@@ -128,12 +128,42 @@ fn round1(x: f64) -> f64 {
     (x * 10.0).round() / 10.0
 }
 
+fn round3(x: f64) -> f64 {
+    (x * 1000.0).round() / 1000.0
+}
+
+/// nDCG@5：金标在前五里排得靠前就高分，非金标挤在金标前面就扣分。
+/// 为什么加这一维：@1/@3/@5 只问「金标进没进前 k」，混进来的错条目零惩罚——
+/// 「召回高」和「前五条干净」是两件事，只报前者等于把忠实性放空。
+/// need 多于一条时（needs / 多金标），理想排序是它们占前几条，所以 IDCG 只算前 min(|need|,5) 位。
+pub fn ndcg5_of(top: &[String], need: &[&str]) -> Option<f64> {
+    if need.is_empty() {
+        return None;
+    }
+    let mut dcg = 0.0;
+    for (i, t) in top.iter().take(5).enumerate() {
+        if need.iter().any(|n| n == t) {
+            dcg += 1.0 / ((i as f64) + 2.0).log2();
+        }
+    }
+    let m = need.len().min(5);
+    let mut idcg = 0.0;
+    for i in 0..m {
+        idcg += 1.0 / ((i as f64) + 2.0).log2();
+    }
+    if idcg <= 0.0 {
+        return None;
+    }
+    Some(dcg / idcg)
+}
+
 pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) -> Result<Value, String> {
     let map: BTreeMap<&str, &Answer> = answers.iter().map(|a| (a.id.as_str(), a)).collect();
     let picked = bank::pick_qset(qs, qset)?;
 
     let (mut hit, mut n, mut at3, mut at5) = (0usize, 0usize, 0usize, 0usize);
     let (mut mn, mut m5, mut m3) = (0usize, 0usize, 0usize);
+    let (mut nd, mut nd_n) = (0.0f64, 0usize);
     let mut bands: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut ranks: Map<String, Value> = Map::new();
     let mut rows: Vec<Value> = Vec::new();
@@ -145,6 +175,11 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
         rows.push(json!({"id": q.id, "top": a.top}));
         let ok = q.gold.iter().any(|g| a.top.first().map(|t| t == g).unwrap_or(false));
         let need: Vec<&String> = if q.needs.is_empty() { q.gold.iter().collect() } else { q.needs.iter().collect() };
+        let need_s: Vec<&str> = need.iter().map(|s| s.as_str()).collect();
+        if let Some(v) = ndcg5_of(&a.top, &need_s) {
+            nd += v;
+            nd_n += 1;
+        }
         if need.len() > 1 {
             mn += 1;
             if need.iter().all(|g| a.top.iter().take(5).any(|t| t == *g)) {
@@ -219,6 +254,7 @@ pub fn grade(qs: &[Question], ng: &[Question], answers: &[Answer], qset: usize) 
         "at1": pct(hit), "at3": pct(at3), "at5": pct(at5), "hit5": at5,
         "multi_n": mn, "multi_at5": m5, "multi_at3": m3,
         "multi_rate": if mn == 0 { Value::Null } else { json!(round1(100.0 * m5 as f64 / mn as f64)) },
+        "ndcg5": if nd_n == 0 { Value::Null } else { json!(round3(nd / nd_n as f64)) },
         "absent_total": neg_n, "absent_answered": neg_answered,
         "absent_low": if neg_n == 0 { Value::Null } else { json!(neg_low) },
         "bands": bands_out, "ranks": Value::Object(ranks), "rows": rows,
@@ -262,5 +298,35 @@ pub fn dump_py_style(v: &Value, indent: usize, out: &mut String) {
             out.push(']');
         }
         _ => out.push_str(&serde_json::to_string(v).unwrap()),
+    }
+}
+
+#[cfg(test)]
+mod ndcg_tests {
+    use super::*;
+
+    fn v(ids: &[&str]) -> Vec<String> {
+        ids.iter().map(|s| s.to_string()).collect()
+    }
+
+    /// 反证：金标排第一是满分；错条目挤到金标前面必须掉分；金标掉出前五必须 0。
+    #[test]
+    fn ndcg_盯着金标前面有没有混东西() {
+        let top = v(&["m001", "m002", "m003", "m004", "m005"]);
+        // 金标就在第一位：满分
+        assert!((ndcg5_of(&top, &["m001"]).unwrap() - 1.0).abs() < 1e-9);
+        // 同一条金标被挤到第二位：1/log2(3) ≈ 0.631，掉得下去
+        let top2 = v(&["m009", "m001", "m003", "m004", "m005"]);
+        let s = ndcg5_of(&top2, &["m001"]).unwrap();
+        assert!((s - 0.6309).abs() < 1e-3, "排第二应约 0.631，实得 {:.4}", s);
+        // 金标掉出前五：0
+        let top3 = v(&["m009", "m010", "m011", "m012", "m013", "m001"]);
+        assert_eq!(ndcg5_of(&top3, &["m001"]).unwrap(), 0.0);
+        // 两道都得找到：理想是它们占前两位，实得 0.693 左右
+        let top4 = v(&["m009", "m001", "m002", "m004", "m005"]);
+        let s4 = ndcg5_of(&top4, &["m001", "m002"]).unwrap();
+        assert!((s4 - 0.6935).abs() < 1e-3, "双金标应约 0.694，实得 {:.4}", s4);
+        // 题面没金标就不能硬算
+        assert!(ndcg5_of(&top, &[]).is_none());
     }
 }

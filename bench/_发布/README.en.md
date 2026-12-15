@@ -33,12 +33,15 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 | First hit (@1) | **70.0%** (70 / 100) |
 | Top three (@3) | **94.0%** (94 / 100) |
 | Top five (@5) | **99.0%** (99 / 100) |
+| Ranking quality of the top five (nDCG@5) | **0.833** — gold higher is better, wrong items pushed above gold cost you |
 | MRR | 0.823 |
 | Median latency | 15.9 ms |
 | Abstention, hard (no entry returned) | **0 / 14** |
 | Abstention, soft signal ("probably not stored") | **8 / 14**, at the price of 6 / 100 real questions flagged |
 
 **The 70.0% needs a qualifier.** 24 questions contain a fragment (≥3 characters) that occurs in exactly one corpus entry, and 22 of those hit @1; drop that literal-unique subset and the remaining 88 questions score **65.9%**. A benchmark number that is partly won by literal overlap should say so.
+
+**Why nDCG@5 as well.** @1/@3/@5 only ask whether a gold memory made it into the top k; they charge nothing for the wrong entries sitting above it. Recall being high and the top five being clean are two different things. nDCG@5 weights each gold by 1/log2(rank+1) and divides by the ideal ordering, so a wrong item above the gold lowers the score. `判分.py` and `mbench score` must produce the same number to the third decimal, and a unit test fails if they drift.
 
 ## The abstention curve (what 0.53 added)
 
