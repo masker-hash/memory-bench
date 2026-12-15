@@ -37,7 +37,7 @@ PLINK = r'C:\Program Files\PuTTY\plink.exe'
 CRED = r'F:\AI-WORK\人格情绪\部署凭据-NAS.txt'
 HOST = 'ZG@192.168.1.5'
 IMAGE = 'mnemo:20261130-dry'
-DEFAULT_TOKEN = '5ebfef22e08576ad36302ab4f3c8a866'
+DEFAULT_TOKEN = 'ta_51014cc488ed20ec6daf30f3'  # 2026-12-15 换 tools-admin（rotate-old 待退休）
 DATA_ROOT = '/share/CACHEDEV1_DATA/Container/mnemo'
 
 

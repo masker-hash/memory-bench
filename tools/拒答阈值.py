@@ -28,7 +28,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FLOORS = [0.08, 0.12, 0.16, 0.20, 0.30]
-DEFAULT_TOKEN = '5ebfef22e08576ad36302ab4f3c8a866'
+DEFAULT_TOKEN = 'ta_51014cc488ed20ec6daf30f3'  # 2026-12-15 换 tools-admin（rotate-old 待退休）
 
 
 def load_rb():
