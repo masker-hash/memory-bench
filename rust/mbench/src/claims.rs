@@ -436,6 +436,153 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             }
             Ok(format!("复算 {}", said.join(" / ")))
         }
+        // 分数能不能分真假：AUC 只跟两张逐题 top1 分数表有关，同样离线可算。
+        // C-074 里的「0.639」「真假交错」这半个说法以前只能人工，这里把它变成机器守卫。
+        "auc" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let row = v
+                .get("rows")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .ok_or_else(|| format!("{} 里没有 rows[0]", src))?;
+            let table = |k: &str| -> Result<serde_json::Map<String, Value>, String> {
+                row.get(k)
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .ok_or_else(|| format!("{} 的 rows[0] 里没有 {}（逐题 top1 分数表）", src, k))
+            };
+            let fake = table("fake_top1")?;
+            let real = table("real_top1")?;
+            let vals = |tb: &serde_json::Map<String, Value>| -> Vec<f64> {
+                tb.values().filter_map(Value::as_f64).collect()
+            };
+            let (rv, fv) = (vals(&real), vals(&fake));
+            if rv.is_empty() || fv.is_empty() {
+                return Err(format!("{} 里真假两侧至少各要一道题", src));
+            }
+            // P(真题 top1 > 假题 top1)，并列算一半——与 tools\拒答分数.py 的 auc() 同一口径
+            let mut wins = 0.0f64;
+            for r in &rv {
+                for f in &fv {
+                    if r > f {
+                        wins += 1.0;
+                    } else if (r - f).abs() < 1e-12 {
+                        wins += 0.5;
+                    }
+                }
+            }
+            let auc = wins / (rv.len() as f64 * fv.len() as f64);
+            let mut said = Vec::new();
+            if let Some(want) = num(&m, "auc") {
+                if (want - auc).abs() > 0.0015 {
+                    return Err(format!("auc 写 {:.3}，复算 {:.3}", want, auc));
+                }
+                said.push(format!("auc {:.3}", auc));
+            }
+            let mm = |k: &str, want: f64, got: f64| -> Result<(), String> {
+                if (want - got).abs() > 0.0015 {
+                    Err(format!("{} 写 {:.3}，复算 {:.3}", k, want, got))
+                } else {
+                    Ok(())
+                }
+            };
+            let ext = |name: &str, v: &[f64], f: fn(&[f64]) -> f64| -> Result<Option<String>, String> {
+                match num(&m, name) {
+                    Some(want) => {
+                        let got = f(v);
+                        mm(name, want, got)?;
+                        Ok(Some(format!("{} {:.3}", name, got)))
+                    }
+                    None => Ok(None),
+                }
+            };
+            let hi = |v: &[f64]| v.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+            let lo = |v: &[f64]| v.iter().cloned().fold(f64::INFINITY, f64::min);
+            for s in [
+                ext("fake_max", &fv, hi)?,
+                ext("fake_min", &fv, lo)?,
+                ext("real_max", &rv, hi)?,
+                ext("real_min", &rv, lo)?,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                said.push(s);
+            }
+            if said.is_empty() {
+                return Err("auc 类要给 auc（可另给 fake_max / fake_min / real_max / real_min）".into());
+            }
+            Ok(format!("复算 {}", said.join(" / ")))
+        }
+        // 两条独立空库扫出来的曲线是否逐档相同：C-070 的全部内容就是这个「全同」，
+        // 所以它不该挂在人工口径上——两份结果文件摆着，逐档比一遍就够了。
+        "scan" => {
+            let load = |rel: &str| -> Result<Vec<Value>, String> {
+                let p = root.join(rel);
+                let txt = fs::read_to_string(&p).map_err(|e| format!("读不了 {}：{}", rel, e))?;
+                let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", rel, e))?;
+                v.get("rows")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .ok_or_else(|| format!("{} 里没有 rows 数组", rel))
+            };
+            let a = load(src)?;
+            let other = m
+                .get("second")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "scan 类要给 second：第二个结果文件的路径".to_string())?
+                .to_string();
+            let b = load(&other)?;
+            if let Some(want) = num(&m, "rows") {
+                if (a.len() as f64 - want).abs() > 0.01 || (b.len() as f64 - want).abs() > 0.01 {
+                    return Err(format!(
+                        "写 {:.0} 档，{} 是 {} 档、{} 是 {} 档",
+                        want,
+                        src,
+                        a.len(),
+                        other,
+                        b.len()
+                    ));
+                }
+            }
+            if a.len() != b.len() {
+                return Err(format!("{} 有 {} 档，{} 有 {} 档，档数都不一样", src, a.len(), other, b.len()));
+            }
+            let fields: Vec<String> = m
+                .get("compare")
+                .and_then(Value::as_array)
+                .map(|x| x.iter().filter_map(|s| s.as_str().map(String::from)).collect())
+                .unwrap_or_else(|| {
+                    ["floor", "fake_refused", "real_missed", "real_hit3", "fake_pass_ids"]
+                        .iter()
+                        .map(|s| s.to_string())
+                        .collect()
+                });
+            if fields.is_empty() {
+                return Err("scan 类的 compare 不能是空数组".into());
+            }
+            for (i, (ra, rb)) in a.iter().zip(b.iter()).enumerate() {
+                let fl = ra.get("floor").and_then(Value::as_f64).unwrap_or(-1.0);
+                for k in &fields {
+                    let ga = ra.get(k).cloned().unwrap_or(Value::Null);
+                    let gb = rb.get(k).cloned().unwrap_or(Value::Null);
+                    if ga != gb {
+                        return Err(format!(
+                            "第 {} 档（floor {:.2}）的 {}：{} 是 {}，{} 是 {}",
+                            i + 1,
+                            fl,
+                            k,
+                            src,
+                            ga,
+                            other,
+                            gb
+                        ));
+                    }
+                }
+            }
+            Ok(format!("{}/{} 档在 {} 个字段上逐档相同", a.len(), a.len(), fields.len()))
+        }
         "manual" => {
             let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
             if v.trim().is_empty() {
@@ -828,6 +975,43 @@ mod tests {
                    "pass_at": 0.5, "pass_ids": ["N02", "N04", "N06"]}),
         ));
         assert!(e.contains("过关写"), "{}", e);
+    }
+
+    #[test]
+    fn 把真假分开的auc写高必须报错() {
+        // 0.639 是「top1 分不开真假」的硬证据：写成 0.9 就成了「分得挺开」，必须红
+        let e = err_of(&c(
+            "auc",
+            "bench/results/refuse_scores.json",
+            json!({"auc": 0.900}),
+        ));
+        assert!(e.contains("auc 写 0.900") && e.contains("0.639"), "{}", e);
+        // 交错区间写反也要红（假题最高分写 0.700，实际 0.628）
+        let e = err_of(&c(
+            "auc",
+            "bench/results/refuse_scores.json",
+            json!({"fake_max": 0.700}),
+        ));
+        assert!(e.contains("fake_max 写 0.700"), "{}", e);
+    }
+
+    #[test]
+    fn 两条曲线差一档必须报错() {
+        // 拿 refuse_scan.json 造一份「第 3 档假题多拒一道」的副本，scan 必须点到第几档、哪个字段
+        let src = root().join("bench/results/refuse_scan.json");
+        let txt = std::fs::read_to_string(&src).unwrap();
+        let mut v: Value = serde_json::from_str(&txt).unwrap();
+        let n = v["rows"][2]["fake_refused"].as_f64().unwrap();
+        v["rows"][2]["fake_refused"] = json!(n + 1.0);
+        let tmp = std::env::temp_dir().join("mb_scan_diff_test.json");
+        std::fs::write(&tmp, serde_json::to_string(&v).unwrap()).unwrap();
+        let e = err_of(&c(
+            "scan",
+            "bench/results/refuse_scan.json",
+            json!({"second": tmp.to_string_lossy(), "rows": 8}),
+        ));
+        let _ = std::fs::remove_file(&tmp);
+        assert!(e.contains("第 3 档") && e.contains("fake_refused"), "{}", e);
     }
 
     #[test]

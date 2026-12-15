@@ -122,14 +122,14 @@
   },
   {
    "id": "C-010",
-   "say": "自检 57 项、发版前总检 22 项、cargo test 85 项",
+   "say": "自检 57 项、发版前总检 22 项、cargo test 87 项",
    "kind": "manual",
    "source": "rust/mbench/README.md",
    "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
    "metrics": {
     "selfcheck": 57,
     "preflight": 22,
-    "tests": 85
+    "tests": 87
    },
    "scope": "工作区自检口径",
    "status": "active"
@@ -938,17 +938,21 @@
   {
    "id": "C-070",
    "say": "拒答曲线在第二个独立空库上复测，八档 floor 的假题拒数、真题误拒数、注入命中@3 逐档完全相同，连哪些假题过关的名单也一字不差；所以「默认 0.12 拒不了假题」与「要拒一半得罚 18 道真题」不是单次巧合",
-   "kind": "manual",
-   "source": "docs/拒答阈值-20261215.md",
-   "verify": "比对 bench\\results\\refuse_scan.json 与 refuse_scan2.json：八档 rows 的 fake_refused / real_missed / real_hit3 / fake_pass_ids 全同",
+   "kind": "scan",
+   "source": "bench/results/refuse_scan.json",
+   "verify": "mbench claims：把 refuse_scan.json 与 refuse_scan2.json 的八档逐档比 floor / fake_refused / real_missed / real_hit3 / fake_pass_ids",
    "metrics": {
-    "floors": 8,
-    "floors_same": 8,
-    "libraries": 2,
-    "refused_at12": 0,
-    "missed_at30": 18
+    "second": "bench/results/refuse_scan2.json",
+    "rows": 8,
+    "compare": [
+     "floor",
+     "fake_refused",
+     "real_missed",
+     "real_hit3",
+     "fake_pass_ids"
+    ]
    },
-   "scope": "两个库都在同一台 NAS、同一镜像 mnemo:20261130-dry、同一 118 条语料与就绪口径；不同台机器或换版本没验",
+   "scope": "只证明「两个独立空库扫出来的曲线一样」；曲线本身对不对由 C-077 与 C-067 管，这一条只管复现性",
    "status": "active"
   },
   {
@@ -1093,6 +1097,22 @@
     ]
    },
    "scope": "只覆盖「拒答那一半」：地板抬高后 inject 的命中@3 掉多少，要整卷重跑才算，仍在 C-067 里按人工口径写；这条与 C-067 说的是同一批数，来源不同（这条只看 top1 分数表，可离线复算）",
+   "status": "active"
+  },
+  {
+   "id": "C-078",
+   "say": "真假分数完全交错：假题 top1 落在 0.218–0.628，真题落在 0.216–0.689，用 top1 单个信号区分真假的 AUC 只有 0.639——所以任何 floor 都只能在「漏掉假题」和「误拒真题」之间挪",
+   "kind": "auc",
+   "source": "bench/results/refuse_scores.json",
+   "verify": "mbench claims：取 rows[0] 的 fake_top1 / real_top1，按「真题>假题算赢、并列算一半」算 AUC，并量两侧的最小最大",
+   "metrics": {
+    "auc": 0.639,
+    "fake_max": 0.628,
+    "fake_min": 0.218,
+    "real_max": 0.689,
+    "real_min": 0.216
+   },
+   "scope": "只管 top1 这一个信号的判别力；「14 道假题第一次被拒的档位 14/14 可预测」那一半仍在 C-074 人工口径里（要跑 tools\\拒答分数.py 的预测对账）",
    "status": "active"
   }
  ]
