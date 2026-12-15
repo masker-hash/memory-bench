@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -244,12 +245,27 @@ def pick_qset(questions, qset):
     return [q for q in questions if q["id"] in keep]
 
 
+def ndcg5_of(top, need):
+    """nDCG@5：前五条里金标排得越靠前分越高；非金标挤在金标前面就扣分。
+    加这一维的原因：@1/@3/@5 只问「金标进没进前 k」，混进来的错条目零惩罚——
+    召回高和前五条干净是两件事。need 多于一条时，理想排序是它们占前几位。"""
+    if not need:
+        return None
+    dcg = sum(1.0 / math.log2(i + 2) for i, t in enumerate(top[:5]) if t in need)
+    m = min(len(need), 5)
+    idcg = sum(1.0 / math.log2(i + 2) for i in range(m))
+    if idcg <= 0:
+        return None
+    return dcg / idcg
+
+
 def grade(qs, ng, answers, qset=62):
     m = {a["id"]: a for a in answers}
     qs = pick_qset(qs, qset)                      # 先说清这一档判哪几道，再往下数
     hit = n = at3 = at5 = 0
     rows_out = []                                 # 原始答案留一份，--out 时能回拖进网页
     mn = m5 = m3 = 0          # 多答案题：题数 / 两条都在前五 / 两条都在前三
+    nd, nd_n = 0.0, 0         # nDCG@5：金标排得靠前加分，非金标挤在金标前面扣分
     bands, ranks = {}, {}
     for q in qs:
         a = m.get(q["id"])
@@ -261,6 +277,10 @@ def grade(qs, ng, answers, qset=62):
         gold = q.get("gold") or []
         ok = any(g in top[:1] for g in gold)          # 照抄网页：任一标准答案在第 1 位
         need = q.get("needs") or gold            # needs：题目声明「必须这几条都找到」（不参与指纹）
+        v = ndcg5_of(top, need)
+        if v is not None:
+            nd += v
+            nd_n += 1
         if len(need) > 1:
             mn += 1
             if all(g in top[:5] for g in need):
@@ -307,6 +327,7 @@ def grade(qs, ng, answers, qset=62):
         "hit5": at5,
         "multi_n": mn, "multi_at5": m5, "multi_at3": m3,
         "multi_rate": round(100 * m5 / mn, 1) if mn else None,
+        "ndcg5": round(nd / nd_n, 3) if nd_n else None,
         "absent_total": neg_n, "absent_answered": neg_answered, "absent_low": neg_low if neg_n else None,
         "bands": bands, "ranks": ranks, "rows": rows_out,
     }
@@ -324,6 +345,8 @@ def show(r):
         return
     print("做了 %d 题：第一名命中 %d 题，@1 = %.1f%%" % (r["n"], r["hit"], r["at1"]))
     print("前三条里 %s%%，前五条里 %s%%" % (r["at3"], r.get("at5")))
+    if r.get("ndcg5") is not None:
+        print("前五条排得好不好 nDCG@5 = %.3f（金标靠前加分，错的挤在金标前面扣分）" % r["ndcg5"])
     if r.get("multi_n"):
         print("其中 %d 道题得两条都翻出来才算答全：两条都在前五 %d 道（%.1f%%），都在前三 %d 道"
               % (r["multi_n"], r["multi_at5"], r["multi_rate"], r["multi_at3"]))
