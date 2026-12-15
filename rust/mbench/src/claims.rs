@@ -516,6 +516,116 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             }
             Ok(format!("复算 {}", said.join(" / ")))
         }
+        // 五个信号各算一次 AUC：C-075 说的「count 反向 0.669 最好」以前只能人工跑
+        // tools\拒答分数.py --multi。逐题信号都躺在 refuse_sig.json 的 rows[0] 里，能离线重算。
+        // 但 top2 / gap 只在「命中两条以上」的题上有值，分母比 top1 小——这里连分母一起查，
+        // 否则「五个 AUC 摆一桌」等于把 94/13 和 100/14 混着比。
+        "sig" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let row = v
+                .get("rows")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .ok_or_else(|| format!("{} 里没有 rows[0]", src))?;
+            let fake = row
+                .get("fake_sig")
+                .and_then(Value::as_object)
+                .ok_or_else(|| format!("{} 的 rows[0] 里没有 fake_sig（逐题五信号）", src))?;
+            let real = row
+                .get("real_sig")
+                .and_then(Value::as_object)
+                .ok_or_else(|| format!("{} 的 rows[0] 里没有 real_sig（逐题五信号）", src))?;
+            let pick = |tb: &serde_json::Map<String, Value>, s: &str| -> Vec<f64> {
+                tb.values()
+                    .filter_map(|q| q.get(s))
+                    .filter_map(Value::as_f64)
+                    .collect()
+            };
+            let mut auc: BTreeMap<String, (f64, usize, usize)> = BTreeMap::new();
+            for s in ["top1", "top2", "mean", "gap", "count"] {
+                let (rv, fv) = (pick(real, s), pick(fake, s));
+                if rv.is_empty() || fv.is_empty() {
+                    return Err(format!("{} 里 {} 这个信号真假两侧不全", src, s));
+                }
+                if let Some(n) = m.get("n").and_then(|x| x.get(s)).and_then(Value::as_array) {
+                    let want: Vec<f64> = n.iter().filter_map(Value::as_f64).collect();
+                    if want.len() != 2
+                        || (want[0] - rv.len() as f64).abs() > 0.01
+                        || (want[1] - fv.len() as f64).abs() > 0.01
+                    {
+                        return Err(format!(
+                            "{} 的分母写 {:.0}/{:.0}，实际有值的是 {}/{} 道",
+                            s,
+                            want.first().copied().unwrap_or(-1.0),
+                            want.get(1).copied().unwrap_or(-1.0),
+                            rv.len(),
+                            fv.len()
+                        ));
+                    }
+                }
+                let mut wins = 0.0f64;
+                for r in &rv {
+                    for f in &fv {
+                        if r > f {
+                            wins += 1.0;
+                        } else if (r - f).abs() < 1e-12 {
+                            wins += 0.5;
+                        }
+                    }
+                }
+                let a = wins / (rv.len() as f64 * fv.len() as f64);
+                auc.insert(s.to_string(), (a, rv.len(), fv.len()));
+            }
+            let mut said = Vec::new();
+            for (s, (a, _, _)) in &auc {
+                if let Some(want) = m.get("signals").and_then(|x| x.get(s)).and_then(Value::as_f64) {
+                    if (want - a).abs() > 0.0015 {
+                        return Err(format!("{} 写 {:.3}，复算 {:.3}", s, want, a));
+                    }
+                    said.push(format!("{} {:.3}", s, a));
+                }
+            }
+            if said.is_empty() {
+                return Err("sig 类要给 signals：五个信号各一条 AUC".into());
+            }
+            // 「哪个信号最能分真假」按离 0.5 最远算：count 是反向的（假题命中条数反而多）
+            let rev = |a: f64| if a >= 0.5 { a } else { 1.0 - a };
+            let mut best = (String::new(), 0.0f64);
+            for (s, (a, _, _)) in &auc {
+                let r = rev(*a);
+                if r > best.1 {
+                    best = (s.clone(), r);
+                }
+            }
+            if let Some(want) = m.get("best").and_then(Value::as_str) {
+                if want != best.0 {
+                    return Err(format!(
+                        "写最好的是 {}，实际离 0.5 最远的是 {}（反向 {:.3}）",
+                        want, best.0, best.1
+                    ));
+                }
+            }
+            if let Some(want) = num(&m, "best_rev") {
+                if (want - best.1).abs() > 0.0015 {
+                    return Err(format!("最好那个信号反向 AUC 写 {:.3}，复算 {:.3}", want, best.1));
+                }
+            }
+            // 「最好的也只比 top1 高三个百分点」这句话本身也要能算：差值写成 metrics 才守得住
+            if let (Some(want), Some((t1, _, _))) = (num(&m, "over_top1"), auc.get("top1")) {
+                let got = best.1 - t1;
+                if (want - got).abs() > 0.0015 {
+                    return Err(format!("「最好比 top1 高多少」写 {:.3}，复算 {:.3}", want, got));
+                }
+            }
+            Ok(format!(
+                "{} 条信号复算 {}，最能分真假的是 {}（反向 {:.3}）",
+                said.len(),
+                said.join(" / "),
+                best.0,
+                best.1
+            ))
+        }
         // 假题的「首拒档位可预测」：每题只给一个最高分，八档门槛里最先高过它的那档，
         // 它就该在那档被拒。扫描文件每档都留了 pass 名单，「实际首拒档」也是现成的。
         // C-074 的后半句就是它——不用重跑，两份文件摆着就能复算。
@@ -1163,6 +1273,39 @@ mod tests {
         ));
         let _ = std::fs::remove_file(&tmp);
         assert!(e.contains("N02") && e.contains("八档全放过") && e.contains("0.12"), "{}", e);
+    }
+
+    #[test]
+    fn 把信号auc写高必须报错() {
+        // 0.639 是「top1 分不开真假」的证据；写成 0.7 就成了「还行」，必须红
+        let e = err_of(&c(
+            "sig",
+            "bench/results/refuse_sig.json",
+            json!({"signals": {"top1": 0.700}}),
+        ));
+        assert!(e.contains("top1 写 0.700") && e.contains("0.639"), "{}", e);
+    }
+
+    #[test]
+    fn 把最好的信号写成别的必须报错() {
+        // gap 只有 0.529（几乎瞎猜），写成它「最好」是把结论说反
+        let e = err_of(&c(
+            "sig",
+            "bench/results/refuse_sig.json",
+            json!({"signals": {"top1": 0.639}, "best": "gap"}),
+        ));
+        assert!(e.contains("实际离 0.5 最远的是 count"), "{}", e);
+    }
+
+    #[test]
+    fn 信号分母不同必须写清楚() {
+        // top2 / gap 只在命中两条以上的题上有值：按 100/14 报就等于把两套分母混着比
+        let e = err_of(&c(
+            "sig",
+            "bench/results/refuse_sig.json",
+            json!({"signals": {"top1": 0.639}, "n": {"top2": [100, 14]}}),
+        ));
+        assert!(e.contains("top2 的分母写 100/14") && e.contains("94/13"), "{}", e);
     }
 
     #[test]

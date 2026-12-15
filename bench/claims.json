@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 91 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 94 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 91
+        "tests": 94
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -1021,20 +1021,45 @@
     },
     {
       "id": "C-075",
-      "say": "换成别的信号也救不了：五个信号的 AUC 分别是 top1 0.639、top2 0.648、mean 0.664、gap 0.529、count 反向 0.669；最好的单信号只比 top1 高三个百分点，所以「分不出真假」不是信号选错而是这套分数体系没有那个信息；gap 几乎完全无用说明「头名甩得开」不携带真假信息",
-      "kind": "manual",
-      "source": "docs/拒答第二信号-20261216.md",
-      "verify": "python tools\\拒答分数.py --scores bench\\results\\refuse_sig.json --multi：五个 AUC 如上，最好的是 count 反向 0.669",
+      "say": "换成别的信号也救不了：五个信号的 AUC 分别是 top1 0.639、top2 0.648、mean 0.664、gap 0.529、count 反向 0.669；最好的单信号只比 top1 高三个百分点，所以「分不出真假」不是信号选错而是这套分数体系没有那个信息；gap 几乎完全无用说明「头名甩得开」不携带真假信息（top2 与 gap 只在「命中两条以上」的题上有值，分母是 94 道真题 / 13 道假题，不是 100 / 14）",
+      "kind": "sig",
+      "source": "bench/results/refuse_sig.json",
+      "verify": "mbench claims：取 rows[0] 的 fake_sig / real_sig 两张逐题信号表，五个信号各算一次 AUC（真题>假题算赢、并列半分），并检查每个信号的分母",
       "metrics": {
-        "auc_top1_x1000": 639,
-        "auc_top2_x1000": 648,
-        "auc_mean_x1000": 664,
-        "auc_gap_x1000": 529,
-        "auc_count_rev_x1000": 669,
-        "real_count_med": 3,
-        "fake_count_med": 5
+        "signals": {
+          "top1": 0.639,
+          "top2": 0.648,
+          "mean": 0.664,
+          "gap": 0.529,
+          "count": 0.331
+        },
+        "n": {
+          "top1": [
+            100,
+            14
+          ],
+          "top2": [
+            94,
+            13
+          ],
+          "mean": [
+            100,
+            14
+          ],
+          "gap": [
+            94,
+            13
+          ],
+          "count": [
+            100,
+            14
+          ]
+        },
+        "best": "count",
+        "best_rev": 0.669,
+        "over_top1": 0.03
       },
-      "scope": "五个信号各算各的，没做融合；14 道假题让 AUC 区间很宽，0.639 与 0.669 在统计上分不开；同版本同语料",
+      "scope": "五个信号各算各的，没做融合；top2 / gap 分母比 top1 小（94/13），与 100/14 那三个不完全可比；14 道假题让 AUC 区间很宽，0.639 与 0.669 在统计上分不开；同版本同语料",
       "status": "active"
     },
     {
