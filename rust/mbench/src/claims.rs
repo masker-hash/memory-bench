@@ -17,7 +17,8 @@
 //! 3. active 的 `source` 必须存在**且已入库**——只在本机、没进 git 的文件，外人复算不了；
 //! 4. 按 `kind` 当场复算：`score100` 用判分器重跑、`band` 重算某档、`det` 查多遍一致、
 //!    `multi` 重算多答案题、`det` 查多遍一致、`lines` 数行、`bytes` 量体积、`ratio` 验算术、
-//!    `manual` 必须给出复算命令；
+//!    `floor` 反算整条拒答曲线、`auc` 重算真假分离度、`scan` 逐档比两份扫描、
+//!    `predict` 反算每道假题的首拒档位、`manual` 必须给出复算命令；
 //! 5. `say` 里出现的百分数，必须在 `metrics` 里有对应值（防「说法改了、数字没改」）。
 //!
 //! 另加两条纪律：同一 `kind`+`source` 的两条 active 不许对同一个指标给出不同数值；
@@ -514,6 +515,113 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 return Err("auc 类要给 auc（可另给 fake_max / fake_min / real_max / real_min）".into());
             }
             Ok(format!("复算 {}", said.join(" / ")))
+        }
+        // 假题的「首拒档位可预测」：每题只给一个最高分，八档门槛里最先高过它的那档，
+        // 它就该在那档被拒。扫描文件每档都留了 pass 名单，「实际首拒档」也是现成的。
+        // C-074 的后半句就是它——不用重跑，两份文件摆着就能复算。
+        "predict" => {
+            let load = |rel: &str| -> Result<Value, String> {
+                let p = root.join(rel);
+                let txt = fs::read_to_string(&p).map_err(|e| format!("读不了 {}：{}", rel, e))?;
+                serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", rel, e))
+            };
+            let sv = load(src)?;
+            let top = sv
+                .get("rows")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .and_then(|r| r.get("fake_top1"))
+                .and_then(Value::as_object)
+                .ok_or_else(|| format!("{} 的 rows[0] 里没有 fake_top1 字典", src))?
+                .clone();
+            let other = m
+                .get("second")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "predict 类要给 second：扫描结果文件（每档带 floor 与 fake_pass_ids）".to_string())?
+                .to_string();
+            let scan = load(&other)?;
+            let mut rows: Vec<&Value> = scan
+                .get("rows")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().collect())
+                .ok_or_else(|| format!("{} 里没有 rows 数组", other))?;
+            let fl = |r: &Value| r.get("floor").and_then(Value::as_f64).unwrap_or(-1.0);
+            if rows.iter().any(|r| fl(r) < 0.0) {
+                return Err(format!("{} 里有档位没写 floor", other));
+            }
+            rows.sort_by(|a, b| fl(a).partial_cmp(&fl(b)).unwrap_or(std::cmp::Ordering::Equal));
+            let floors: Vec<f64> = rows.iter().map(|r| fl(r)).collect();
+            let passed = |r: &Value, id: &str| -> bool {
+                r.get("fake_pass_ids")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(Value::as_str).any(|x| x == id))
+                    .unwrap_or(false)
+            };
+            // 实际首拒档：按 floor 从低到高，第一个把它踢出 pass 名单的那档。
+            let actual = |id: &str| -> Option<f64> { rows.iter().find(|r| !passed(r, id)).map(|r| fl(r)) };
+            // 预测首拒档：门槛第一次高过它的最高分，它就该被拒。
+            let predict = |v: f64| -> Option<f64> { floors.iter().copied().find(|f| v < *f) };
+            let label_of = |x: Option<f64>| -> String {
+                match x {
+                    Some(f) => format!("在 {:.2} 档被拒", f),
+                    None => "八档全放过".to_string(),
+                }
+            };
+            let mut ids: Vec<&String> = top.keys().collect();
+            ids.sort();
+            let mut bad: Vec<String> = Vec::new();
+            let mut all_pass: Vec<String> = Vec::new();
+            for id in &ids {
+                let v = match top.get(id.as_str()).and_then(Value::as_f64) {
+                    Some(v) => v,
+                    None => return Err(format!("{} 里 {} 的最高分不是数", src, id)),
+                };
+                let g = predict(v);
+                let a = actual(id);
+                if g.is_none() {
+                    all_pass.push(id.to_string());
+                }
+                let same = match (g, a) {
+                    (None, None) => true,
+                    (Some(x), Some(y)) => (x - y).abs() < 0.001,
+                    _ => false,
+                };
+                if !same {
+                    bad.push(format!("{} 最高分 {:.3}：该{}，实际{}", id, v, label_of(g), label_of(a)));
+                }
+            }
+            if !bad.is_empty() {
+                return Err(format!(
+                    "{} 道里只对上 {} 道，对不上的：{}",
+                    ids.len(),
+                    ids.len() - bad.len(),
+                    bad.join("；")
+                ));
+            }
+            if let Some(want) = num(&m, "match") {
+                if (want - ids.len() as f64).abs() > 0.01 {
+                    return Err(format!(
+                        "写「{} 道全对上」，八档逐题比下来是 {} 道全对上",
+                        want,
+                        ids.len()
+                    ));
+                }
+            }
+            if let Some(want) = m.get("all_pass").and_then(Value::as_array) {
+                let w: Vec<&str> = want.iter().filter_map(Value::as_str).collect();
+                if w != all_pass.iter().map(String::as_str).collect::<Vec<_>>() {
+                    return Err(format!(
+                        "写「八档全放过的是 {}」，实际是 {}",
+                        if w.is_empty() { "（空）".to_string() } else { w.join(",") },
+                        if all_pass.is_empty() { "（空）".to_string() } else { all_pass.join(",") }
+                    ));
+                }
+            }
+            Ok(format!(
+                "{} 道假题的首拒档位逐题对上（{} 道八档全放过）",
+                ids.len(),
+                all_pass.len()
+            ))
         }
         // 两条独立空库扫出来的曲线是否逐档相同：C-070 的全部内容就是这个「全同」，
         // 所以它不该挂在人工口径上——两份结果文件摆着，逐档比一遍就够了。
@@ -1012,6 +1120,49 @@ mod tests {
         ));
         let _ = std::fs::remove_file(&tmp);
         assert!(e.contains("第 3 档") && e.contains("fake_refused"), "{}", e);
+    }
+
+    #[test]
+    fn 首拒档位预测多算一道必须报错() {
+        // 14 道全对上就写 14；写 15 等于吹了一句没人能验的话，必须红
+        let e = err_of(&c(
+            "predict",
+            "bench/results/refuse_scores.json",
+            json!({"second": "bench/results/refuse_scan.json", "match": 15}),
+        ));
+        assert!(e.contains("写「15 道全对上」") && e.contains("14 道全对上"), "{}", e);
+    }
+
+    #[test]
+    fn 八档全放过的名单写错必须报错() {
+        // 报数一样（14 道对得上），但「哪三道八档全放过」写错也得红：这两件是两回事
+        let e = err_of(&c(
+            "predict",
+            "bench/results/refuse_scores.json",
+            json!({"second": "bench/results/refuse_scan.json", "match": 14, "all_pass": ["N02", "N04"]}),
+        ));
+        assert!(e.contains("N02,N04,N05") && e.contains("八档全放过的是"), "{}", e);
+    }
+
+    #[test]
+    fn 首拒档位对不上要点名哪道题() {
+        // 造一份「0.12 档就把 N02 拒了」的副本：预测说它八档全放过，实际说 0.12，
+        // 必须点到 N02、并说清两边各是什么，而不是只报个总数
+        let src = root().join("bench/results/refuse_scan.json");
+        let txt = std::fs::read_to_string(&src).unwrap();
+        let mut v: Value = serde_json::from_str(&txt).unwrap();
+        let arr = v["rows"][1]["fake_pass_ids"].as_array().unwrap().clone();
+        let left: Vec<Value> = arr.into_iter().filter(|x| x.as_str() != Some("N02")).collect();
+        v["rows"][1]["fake_pass_ids"] = Value::Array(left);
+        let tmp = std::env::temp_dir().join("mb_predict_diff_test.json");
+        std::fs::write(&tmp, serde_json::to_string(&v).unwrap()).unwrap();
+        let e = err_of(&c(
+            "predict",
+            "bench/results/refuse_scores.json",
+            json!({"second": tmp.to_string_lossy()}),
+        ));
+        let _ = std::fs::remove_file(&tmp);
+        assert!(e.contains("N02") && e.contains("八档全放过") && e.contains("0.12"), "{}", e);
     }
 
     #[test]
