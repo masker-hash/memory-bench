@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 98 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 104 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 98
+        "tests": 104
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -1012,14 +1012,24 @@
     {
       "id": "C-073",
       "say": "假题晚被拒与「问句字面落在语料上的覆盖率」只有弱正相关（秩相关 0.389，14 道），且两处矛盾：N10 覆盖率 0.100 属最低一档却在 0.35 才被拒、N06 覆盖率 0.417 最高也最晚被拒；所以上一轮「问法同构把不存在的实体拽回来」的猜测撤回，字面解释不了可拒性",
-      "kind": "manual",
+      "kind": "diff",
       "source": "docs/字面重合与可拒性-20261216.md",
-      "verify": "python tools\\假题难度.py：rho = 0.389；N10 覆盖率 0.100、N06 覆盖率 0.417，14 道全部低于 0.50",
+      "verify": "mbench claims：从 bench/v2/questions_absent.jsonl 与 bench/v2/corpus.jsonl 按 tools\\假题难度.py 的二字词口径重算 14 道假题的覆盖率，再从 bench/results/refuse_scan.json 取每个的首拒档位，算秩相关",
       "metrics": {
+        "absent": "bench/v2/questions_absent.jsonl",
+        "corpus": "bench/v2/corpus.jsonl",
+        "scan": "bench/results/refuse_scan.json",
         "n": 14,
-        "rho_x1000": 389,
-        "max_cover_x1000": 417,
-        "n10_cover_x1000": 100
+        "rho": 0.389,
+        "max_cover": 0.417,
+        "cover": {
+          "N10": 0.1,
+          "N06": 0.417
+        },
+        "first_refused": {
+          "N10": 0.35,
+          "N06": 0.5
+        }
       },
       "scope": "字面二字词不认同义与语序，度量本身有天花板（N05 的字面最近邻是「汇报材料」）；14 道只当方向，不当显著性",
       "status": "active"
@@ -1088,13 +1098,33 @@
     {
       "id": "C-076",
       "say": "100 道题里「一旧一新共用同一金标」的只有 2 对：EX15 与 S02 共用 m049（判为正确，问的是旧说法还作不作数）、EX16 与 S01 共用 m005（判为口径偏严：语义更贴的 m006 排第 3，而金标 m005 排第 4）；所以现在报的 @3 是保守数，按语义定标会是 96 而不是 95",
-      "kind": "manual",
+      "kind": "goldpair",
       "source": "docs/金标体检-20261216.md",
-      "verify": "python tools\\金标体检.py：报出 2 对；名次取自 bench\\results\\gt_base.json，EX16 金标第 4、m006 第 3",
+      "verify": "mbench claims：按 tools\\金标体检.py 的词表从 bench/v2/questions.jsonl 重算「一旧一新共用金标」的题对；名次与 @3 取自 bench/results/gt_base.json 的 detail.http 与 summary",
       "metrics": {
-        "pairs": 2,
-        "ex16_gold_rank": 4,
-        "ex16_better_rank": 3,
+        "run": "bench/results/gt_base.json",
+        "questions": "bench/v2/questions.jsonl",
+        "pairs": [
+          [
+            "EX15",
+            "S02",
+            "m049"
+          ],
+          [
+            "EX16",
+            "S01",
+            "m005"
+          ]
+        ],
+        "n_old": 2,
+        "n_new": 16,
+        "skipped": 2,
+        "retarget": {
+          "id": "EX16",
+          "alt": "m006",
+          "gold_rank": 4,
+          "alt_rank": 3
+        },
         "at3_now": 95,
         "at3_if_retarget": 96
       },

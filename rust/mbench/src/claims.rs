@@ -19,6 +19,7 @@
 //!    `multi` 重算多答案题、`det` 查多遍一致、`lines` 数行、`bytes` 量体积、`ratio` 验算术、
 //!    `floor` 反算整条拒答曲线、`auc` 重算真假分离度、`scan` 逐档比两份扫描、
 //!    `predict` 反算每道假题的首拒档位、`sig` 五个信号各算一次 AUC、`strat` 按构造方式分层看谁先被拒、
+//!    `goldpair` 重算一旧一新共用金标的题对与金标名次、`diff` 重算字面覆盖率与秩相关、
 //!    `manual` 必须给出复算命令；
 //! 5. `say` 里出现的百分数，必须在 `metrics` 里有对应值（防「说法改了、数字没改」）。
 //!
@@ -122,6 +123,105 @@ fn read_lines_count(p: &Path) -> Result<u64, String> {
 
 fn num(m: &Value, k: &str) -> Option<f64> {
     m.get(k).and_then(Value::as_f64)
+}
+
+/// 读一份 JSONL。goldpair 与 diff 两个 kind 要逐行读题库 / 语料，不走 include_str! 的嵌入版——
+/// 这两个检查要的正是「磁盘上这份跟说法对不对得上」。
+fn read_jsonl(root: &Path, rel: &str) -> Result<Vec<Value>, String> {
+    let p = root.join(rel);
+    let txt = fs::read_to_string(&p).map_err(|e| format!("读不了 {}：{}", rel, e))?;
+    txt.lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str::<Value>(l).map_err(|e| format!("{} 有一行不是合法 JSON：{}", rel, e)))
+        .collect()
+}
+
+/// 问句的「字面词」：中文连续段取二字词（单字段留单字），英文数字整词小写。
+/// 与 tools\假题难度.py 的 grams() 同一口径。
+fn grams(text: &str) -> std::collections::BTreeSet<String> {
+    let mut out = std::collections::BTreeSet::new();
+    let mut han: Vec<char> = Vec::new();
+    let mut word = String::new();
+    let flush_han = |han: &mut Vec<char>, out: &mut std::collections::BTreeSet<String>| {
+        if han.len() == 1 {
+            out.insert(han[0].to_string());
+        }
+        for i in 0..han.len().saturating_sub(1) {
+            let s: String = han[i..i + 2].iter().collect();
+            out.insert(s);
+        }
+        han.clear();
+    };
+    let flush_word = |word: &mut String, out: &mut std::collections::BTreeSet<String>| {
+        if !word.is_empty() {
+            out.insert(word.clone());
+            word.clear();
+        }
+    };
+    for c in text.chars() {
+        if ('\u{4e00}'..='\u{9fff}').contains(&c) {
+            flush_word(&mut word, &mut out);
+            han.push(c);
+        } else if c.is_ascii_alphanumeric() {
+            flush_han(&mut han, &mut out);
+            word.push(c.to_ascii_lowercase());
+        } else {
+            flush_han(&mut han, &mut out);
+            flush_word(&mut word, &mut out);
+        }
+    }
+    flush_han(&mut han, &mut out);
+    flush_word(&mut word, &mut out);
+    out
+}
+
+/// 问句二字词被一条语料覆盖了几成。
+fn cover(q: &str, ctxt: &str) -> f64 {
+    let gq = grams(q);
+    if gq.is_empty() {
+        return 0.0;
+    }
+    let gc = grams(ctxt);
+    let hit = gq.iter().filter(|x| gc.contains(*x)).count() as f64;
+    hit / gq.len() as f64
+}
+
+/// 秩相关（并列取平均秩，不依赖第三方库）。与 tools\假题难度.py 的 spearman() 同一口径。
+fn spearman(xs: &[f64], ys: &[f64]) -> f64 {
+    fn ranks(v: &[f64]) -> Vec<f64> {
+        let mut order: Vec<usize> = (0..v.len()).collect();
+        order.sort_by(|&a, &b| v[a].partial_cmp(&v[b]).unwrap_or(std::cmp::Ordering::Equal));
+        let mut r = vec![0.0; v.len()];
+        let mut i = 0;
+        while i < v.len() {
+            let mut j = i;
+            while j + 1 < v.len() && v[order[j + 1]] == v[order[i]] {
+                j += 1;
+            }
+            let avg = (i + j) as f64 / 2.0 + 1.0;
+            for k in i..=j {
+                r[order[k]] = avg;
+            }
+            i = j + 1;
+        }
+        r
+    }
+    let n = xs.len();
+    if n < 3 || ys.len() != n {
+        return 0.0;
+    }
+    let rx = ranks(xs);
+    let ry = ranks(ys);
+    let mx = rx.iter().sum::<f64>() / n as f64;
+    let my = ry.iter().sum::<f64>() / n as f64;
+    let num: f64 = rx.iter().zip(&ry).map(|(a, b)| (a - mx) * (b - my)).sum();
+    let dx = rx.iter().map(|a| (a - mx) * (a - mx)).sum::<f64>().sqrt();
+    let dy = ry.iter().map(|b| (b - my) * (b - my)).sum::<f64>().sqrt();
+    if dx == 0.0 || dy == 0.0 {
+        0.0
+    } else {
+        num / (dx * dy)
+    }
 }
 
 /// 按 kind 当场复算。Ok(一句人话)，Err(对不上的具体位置)。
@@ -955,6 +1055,287 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             }
             Ok(format!("{}/{} 档在 {} 个字段上逐档相同", a.len(), a.len(), fields.len()))
         }
+        // 一旧一新共用同一金标：C-076 那两对（EX15/S02 共用 m049、EX16/S01 共用 m005）是从
+        // questions.jsonl 的问句与金标算出来的（词表和 tools\金标体检.py 同一套，收窄过）；
+        // EX16 的金标排第 4、更贴的 m006 排第 3、换金标后 @3 从 95 变 96，是从 gt_base.json 读的。
+        // 词表与分类判据一样是人定的——机器只管「按这套词表数出来是不是这两对、名次对不对」。
+        "goldpair" => {
+            let qrel = m.get("questions").and_then(Value::as_str).unwrap_or("bench/v2/questions.jsonl");
+            let qs = read_jsonl(root, qrel)?;
+            let old_words = ["早先", "原来", "原先", "以前", "当初", "最早"];
+            let new_words = ["现在", "目前", "如今", "最新"];
+            let qtext = |v: &Value| v.get("q").and_then(Value::as_str).unwrap_or("").to_string();
+            let idof = |v: &Value| v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+            let golds = |v: &Value| -> Vec<String> {
+                v.get("gold")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                    .unwrap_or_default()
+            };
+            let mut olds: Vec<(String, Vec<String>)> = Vec::new();
+            let mut news: Vec<(String, Vec<String>)> = Vec::new();
+            let mut skipped = 0usize;
+            for q in &qs {
+                let t = qtext(q);
+                let g = golds(q);
+                let has_old = old_words.iter().any(|w| t.contains(w));
+                let has_new = new_words.iter().any(|w| t.contains(w));
+                if has_old && has_new && g.len() > 1 {
+                    skipped += 1;
+                } else if has_old {
+                    olds.push((idof(q), g));
+                } else if has_new {
+                    news.push((idof(q), g));
+                }
+            }
+            let mut pairs: Vec<(String, String, String)> = Vec::new();
+            for (oid, og) in &olds {
+                for (nid, ng) in &news {
+                    let mut share: Vec<String> = og.iter().filter(|x| ng.contains(x)).cloned().collect();
+                    share.sort();
+                    share.dedup();
+                    for s in share {
+                        pairs.push((oid.clone(), nid.clone(), s));
+                    }
+                }
+            }
+            pairs.sort();
+            let fmt_pairs = |v: &[(String, String, String)]| -> String {
+                if v.is_empty() {
+                    "（空）".to_string()
+                } else {
+                    v.iter().map(|(a, b, c)| format!("{}/{} 共用 {}", a, b, c)).collect::<Vec<_>>().join("；")
+                }
+            };
+            if let Some(want) = m.get("pairs").and_then(Value::as_array) {
+                let mut w: Vec<(String, String, String)> = want
+                    .iter()
+                    .filter_map(|p| {
+                        let a = p.as_array()?;
+                        Some((
+                            a.first()?.as_str()?.to_string(),
+                            a.get(1)?.as_str()?.to_string(),
+                            a.get(2)?.as_str()?.to_string(),
+                        ))
+                    })
+                    .collect();
+                w.sort();
+                if w != pairs {
+                    return Err(format!(
+                        "题对写 {} 对（{}），复算是 {} 对（{}）",
+                        w.len(),
+                        fmt_pairs(&w),
+                        pairs.len(),
+                        fmt_pairs(&pairs)
+                    ));
+                }
+            }
+            let mut said = vec![format!("题对 {} 对：{}", pairs.len(), fmt_pairs(&pairs))];
+            for (k, got) in [("n_old", olds.len()), ("n_new", news.len()), ("skipped", skipped)] {
+                if let Some(w) = num(&m, k) {
+                    if (w - got as f64).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, w, got));
+                    }
+                }
+            }
+            if let Some(run) = m.get("run").and_then(Value::as_str) {
+                let rtxt = fs::read_to_string(root.join(run)).map_err(|e| format!("读不了 {}：{}", run, e))?;
+                let rv: Value =
+                    serde_json::from_str(&rtxt).map_err(|e| format!("{} 不是合法 JSON：{}", run, e))?;
+                let det = rv
+                    .get("detail")
+                    .and_then(|d| d.get("http"))
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| format!("{} 里没有 detail.http 数组", run))?;
+                let at3 = rv
+                    .get("summary")
+                    .and_then(|s| s.get("http"))
+                    .and_then(|h| h.get("hit@3"))
+                    .and_then(Value::as_f64)
+                    .ok_or_else(|| format!("{} 里没有 summary.http.hit@3", run))?;
+                if let Some(want) = num(&m, "at3_now") {
+                    if (want - at3).abs() > 0.01 {
+                        return Err(format!("当前 @3 写 {:.0}，{} 的 summary 是 {:.0}", want, run, at3));
+                    }
+                }
+                if let Some(ret) = m.get("retarget").and_then(Value::as_object) {
+                    let id = ret.get("id").and_then(Value::as_str).ok_or("retarget 缺 id")?;
+                    let alt = ret.get("alt").and_then(Value::as_str).ok_or("retarget 缺 alt")?;
+                    let row = det
+                        .iter()
+                        .find(|r| r.get("id").and_then(Value::as_str) == Some(id))
+                        .ok_or_else(|| format!("{} 的 detail.http 里没有 {}", run, id))?;
+                    let gold_rank = row
+                        .get("rank")
+                        .and_then(Value::as_f64)
+                        .ok_or_else(|| format!("{} 那行没有 rank", id))?;
+                    let top: Vec<String> = row
+                        .get("top")
+                        .and_then(Value::as_array)
+                        .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                        .unwrap_or_default();
+                    let alt_rank = top
+                        .iter()
+                        .position(|x| x == alt)
+                        .map(|i| i as f64 + 1.0)
+                        .ok_or_else(|| format!("{} 的前五条里没有 {}，换金标无从谈起", id, alt))?;
+                    if let Some(w) = ret.get("gold_rank").and_then(Value::as_f64) {
+                        if (w - gold_rank).abs() > 0.01 {
+                            return Err(format!(
+                                "{} 的金标名次写 {:.0}，{} 里是 {:.0}",
+                                id, w, run, gold_rank
+                            ));
+                        }
+                    }
+                    if let Some(w) = ret.get("alt_rank").and_then(Value::as_f64) {
+                        if (w - alt_rank).abs() > 0.01 {
+                            return Err(format!(
+                                "{} 的备选 {} 名次写 {:.0}，{} 的前五条里排第 {:.0}",
+                                id, alt, w, run, alt_rank
+                            ));
+                        }
+                    }
+                    if let Some(w) = num(&m, "at3_if_retarget") {
+                        let gain = if alt_rank <= 3.0 && gold_rank > 3.0 { 1.0 } else { 0.0 };
+                        let got = at3 + gain;
+                        if (w - got).abs() > 0.01 {
+                            return Err(format!(
+                                "换金标后 @3 写 {:.0}，复算 {:.0}（{} 金标第 {:.0}、备选 {} 第 {:.0}）",
+                                w, got, id, gold_rank, alt, alt_rank
+                            ));
+                        }
+                    }
+                    said.push(format!(
+                        "{} 金标第 {:.0}、备选 {} 第 {:.0}，当前 @3 {:.0}",
+                        id, gold_rank, alt, alt_rank, at3
+                    ));
+                }
+            }
+            Ok(format!("复算 {}", said.join(" / ")))
+        }
+        // 假题「可拒性」与问句字面重合度的秩相关：C-073 的 rho 0.389、最高覆盖 0.417、
+        // N10 的 0.100 全都能从 questions_absent.jsonl + corpus.jsonl + refuse_scan.json 算出来。
+        // 二字词怎么切、秩并列怎么平均，与 tools\假题难度.py 逐条对齐。
+        "diff" => {
+            let arel = m.get("absent").and_then(Value::as_str).unwrap_or("bench/v2/questions_absent.jsonl");
+            let crel = m.get("corpus").and_then(Value::as_str).unwrap_or("bench/v2/corpus.jsonl");
+            let srel = m.get("scan").and_then(Value::as_str).unwrap_or("bench/results/refuse_scan.json");
+            let absent = read_jsonl(root, arel)?;
+            let cs = read_jsonl(root, crel)?;
+            let stxt = fs::read_to_string(root.join(srel)).map_err(|e| format!("读不了 {}：{}", srel, e))?;
+            let sv: Value =
+                serde_json::from_str(&stxt).map_err(|e| format!("{} 不是合法 JSON：{}", srel, e))?;
+            let mut rows: Vec<&Value> = sv
+                .get("rows")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().collect())
+                .ok_or_else(|| format!("{} 里没有 rows 数组", srel))?;
+            let fl = |r: &Value| r.get("floor").and_then(Value::as_f64).unwrap_or(-1.0);
+            if rows.iter().any(|r| fl(r) < 0.0) {
+                return Err(format!("{} 里有档位没写 floor", srel));
+            }
+            rows.sort_by(|a, b| fl(a).partial_cmp(&fl(b)).unwrap_or(std::cmp::Ordering::Equal));
+            let top_floor = rows.last().map(|r| fl(r)).unwrap_or(0.0);
+            let passed = |r: &Value, id: &str| -> bool {
+                r.get("fake_pass_ids")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(Value::as_str).any(|x| x == id))
+                    .unwrap_or(false)
+            };
+            let ctext: Vec<(String, String)> = cs
+                .iter()
+                .map(|c| {
+                    let title = c.get("title").and_then(Value::as_str).unwrap_or("").to_string();
+                    let content = c.get("content").and_then(Value::as_str).unwrap_or("").to_string();
+                    (title, content)
+                })
+                .collect();
+            let mut xs: Vec<f64> = Vec::new();
+            let mut ys: Vec<f64> = Vec::new();
+            let mut cover_of: BTreeMap<String, f64> = BTreeMap::new();
+            let mut refused_of: BTreeMap<String, Option<f64>> = BTreeMap::new();
+            for q in &absent {
+                let id = q.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                let qt = q.get("q").and_then(Value::as_str).unwrap_or("").to_string();
+                let mut best = -1.0f64;
+                for (title, content) in &ctext {
+                    let cv = cover(&qt, &format!("{}。{}", title, content));
+                    if cv > best {
+                        best = cv;
+                    }
+                }
+                let rounded = (best * 1000.0).round() / 1000.0;
+                let fr = rows
+                    .iter()
+                    .find(|r| !passed(r, &id))
+                    .map(|r| fl(r));
+                xs.push(rounded);
+                ys.push(fr.unwrap_or(top_floor + 0.05));
+                cover_of.insert(id.clone(), rounded);
+                refused_of.insert(id, fr);
+            }
+            let n = xs.len();
+            let rho = spearman(&xs, &ys);
+            let max_cover = xs.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+            let mut said = Vec::new();
+            if let Some(w) = num(&m, "n") {
+                if (w - n as f64).abs() > 0.01 {
+                    return Err(format!("道数写 {:.0}，{} 里有 {} 道假题", w, arel, n));
+                }
+            }
+            if let Some(w) = num(&m, "rho") {
+                if (w - rho).abs() > 0.0015 {
+                    return Err(format!("rho 写 {:.3}，复算 {:.3}", w, rho));
+                }
+                said.push(format!("rho {:.3}（{} 道）", rho, n));
+            }
+            if let Some(w) = num(&m, "max_cover") {
+                if (w - max_cover).abs() > 0.0015 {
+                    return Err(format!("最高覆盖率写 {:.3}，复算 {:.3}", w, max_cover));
+                }
+                said.push(format!("最高覆盖 {:.3}", max_cover));
+            }
+            if let Some(mc) = m.get("cover").and_then(Value::as_object) {
+                for (id, wv) in mc {
+                    let got = cover_of
+                        .get(id)
+                        .copied()
+                        .ok_or_else(|| format!("{} 里没有假题 {}", arel, id))?;
+                    if let Some(w) = wv.as_f64() {
+                        if (w - got).abs() > 0.0015 {
+                            return Err(format!("{} 的覆盖率写 {:.3}，复算 {:.3}", id, w, got));
+                        }
+                        said.push(format!("{} 覆盖 {:.3}", id, got));
+                    }
+                }
+            }
+            if let Some(fr) = m.get("first_refused").and_then(Value::as_object) {
+                for (id, wv) in fr {
+                    let got = refused_of
+                        .get(id)
+                        .copied()
+                        .ok_or_else(|| format!("{} 里没有假题 {}", arel, id))?;
+                    let (w, g) = match (wv.as_f64(), got) {
+                        (Some(w), Some(g)) => (w, g),
+                        (None, None) => continue,
+                        (Some(w), None) => {
+                            return Err(format!("{} 的首拒档位写 {:.2}，实际八档全放过", id, w))
+                        }
+                        (None, Some(g)) => {
+                            return Err(format!("{} 写「八档全放过」，实际在 {:.2} 档就被拒", id, g))
+                        }
+                    };
+                    if (w - g).abs() > 0.001 {
+                        return Err(format!("{} 的首拒档位写 {:.2}，复算 {:.2}", id, w, g));
+                    }
+                    said.push(format!("{} 首拒 {:.2}", id, g));
+                }
+            }
+            if said.is_empty() {
+                return Err("diff 类要给 rho（可另给 n / max_cover / cover / first_refused）".into());
+            }
+            Ok(format!("复算 {}", said.join(" / ")))
+        }
         "manual" => {
             let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
             if v.trim().is_empty() {
@@ -1509,6 +1890,71 @@ mod tests {
                    "refused_at_top": {"total": 12}}),
         ));
         assert!(e.contains("一共拒 12 道") && e.contains("复算是 11 道"), "{}", e);
+    }
+
+    #[test]
+    fn 金标题对写少一对必须报错() {
+        // 100 道里只有 EX15/S02 与 EX16/S01 两对；写成一对等于把 EX16 那处「就低不就高」漏掉
+        let e = err_of(&c(
+            "goldpair",
+            "docs/金标体检-20261216.md",
+            json!({"pairs": [["EX15", "S02", "m049"]]}),
+        ));
+        assert!(e.contains("题对写 1 对") && e.contains("复算是 2 对") && e.contains("EX16/S01 共用 m005"), "{}", e);
+    }
+
+    #[test]
+    fn 金标名次写错必须报错() {
+        // 「金标第 4、备选第 3」是这个说法成立的全部依据：名次写成 3 就自相矛盾了
+        let e = err_of(&c(
+            "goldpair",
+            "docs/金标体检-20261216.md",
+            json!({"run": "bench/results/gt_base.json",
+                   "retarget": {"id": "EX16", "alt": "m006", "gold_rank": 3, "alt_rank": 3}}),
+        ));
+        assert!(e.contains("EX16 的金标名次写 3") && e.contains("是 4"), "{}", e);
+    }
+
+    #[test]
+    fn 换金标后的at3写错必须报错() {
+        // 换金标 @3 由 95 变 96：写 95 等于说「换了也白换」
+        let e = err_of(&c(
+            "goldpair",
+            "docs/金标体检-20261216.md",
+            json!({"run": "bench/results/gt_base.json",
+                   "retarget": {"id": "EX16", "alt": "m006", "gold_rank": 4, "alt_rank": 3},
+                   "at3_now": 95, "at3_if_retarget": 95}),
+        ));
+        assert!(e.contains("换金标后 @3 写 95") && e.contains("复算 96"), "{}", e);
+    }
+
+    #[test]
+    fn 秩相关写高必须报错() {
+        // rho 0.389 只是弱正相关：写着写着变成 0.9 就成了「字面重合能解释可拒性」
+        let e = err_of(&c("diff", "docs/字面重合与可拒性-20261216.md", json!({"rho": 0.9})));
+        assert!(e.contains("rho 写 0.900") && e.contains("0.389"), "{}", e);
+    }
+
+    #[test]
+    fn 假题覆盖率写错必须报错() {
+        // N10 的 0.100 是「最低一档却到 0.35 才被拒」那处矛盾的一半
+        let e = err_of(&c(
+            "diff",
+            "docs/字面重合与可拒性-20261216.md",
+            json!({"rho": 0.389, "cover": {"N10": 0.2}}),
+        ));
+        assert!(e.contains("N10 的覆盖率写 0.200") && e.contains("0.100"), "{}", e);
+    }
+
+    #[test]
+    fn 假题首拒档位写错必须报错() {
+        // N10 在 0.35 才被拒；写成 0.30 那处「矛盾」就不存在了
+        let e = err_of(&c(
+            "diff",
+            "docs/字面重合与可拒性-20261216.md",
+            json!({"rho": 0.389, "first_refused": {"N10": 0.3}}),
+        ));
+        assert!(e.contains("N10 的首拒档位写 0.30") && e.contains("0.35"), "{}", e);
     }
 
     #[test]
