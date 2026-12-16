@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 112 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 116 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 112
+        "tests": 116
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -793,9 +793,9 @@
     {
       "id": "C-060",
       "say": "71 与 72 的差是别名表缓存 60 秒没刷：同一份语料，灌完 0.1 秒跑全卷得 71 且 S01 第 2，同库等 90 秒得 72 且 S01 第 1，另起一库把 alias.ttl_s 设成 1 再灌完立刻跑也得 72 且逐题与等 90 秒那份额零差异；把 alias.on 关掉回到 71、只有 S01 掉回第 2，所以这条通道在 100 题上总共值 1 道，灌完即测那段时间它等于关闭",
-      "kind": "manual",
+      "kind": "ixcmp",
       "source": "bench/results/ix_cmp.json",
-      "verify": "python tools\\别名缓存.py --compare bench\\results\\ix_a.json bench\\results\\ix_b.json（应只有 S01 2→1）；python tools\\别名缓存.py --compare bench\\results\\ix_b.json bench\\results\\ix_c.json（应零差异）；python tools\\别名缓存.py --compare bench\\results\\ix_c.json bench\\results\\ix_d.json（应只有 S01 1→2）",
+      "verify": "mbench claims：读 bench/results/ix_a.json / ix_b.json / ix_c.json / ix_d.json 四份成绩单，逐题比名次（a→b 只有 S01 2→1、b→c 零差异、c→d 只有 S01 1→2、b 与 d 差 1 道），四份的 hit@1 分别为 71 / 72 / 72 / 71，并与 ix_cmp.json 的 a_at1 / b_at1 / result 对账",
       "metrics": {
         "at1_cache_stale": 71,
         "at1_ready": 72,
@@ -805,7 +805,16 @@
         "diff_bc": 0,
         "diff_cd": 1,
         "ttl_s": 60,
-        "alias_net_questions": 1
+        "alias_net_questions": 1,
+        "files": [
+          "ix_a.json",
+          "ix_b.json",
+          "ix_c.json",
+          "ix_d.json"
+        ],
+        "n": 100,
+        "flip_ab": "S01 2→1",
+        "flip_cd": "S01 1→2"
       },
       "scope": "0.6.87 / 118 条 / 默认 policy，四个全新空库（7837–7840）。源码侧证据：search_chan._chan_alias 整表缓存 alias.ttl_s（默认 60），全仓 _alias_cache 只有读写两处、没有清；注释声称 write_ops 会刷表，实际没有。只测了单进程容器，多 worker 没测",
       "status": "active"

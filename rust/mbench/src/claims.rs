@@ -1674,6 +1674,172 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             }
             Ok(format!("复算 {}", said))
         }
+        // 别名缓存隔离实验（C-060）：四份成绩单 a（灌完即测）/ b（等 90 秒）/ c（ttl=1 立刻）/ d（关 alias），
+        // 核各自 hit@1、相邻两份差几道 / 差的是谁从第几到第几、b 与 d 差几道（这条通道总共值几道），
+        // 并用 source（ix_cmp.json）里 a 与 b 的汇总对一遍。
+        "ixcmp" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results").to_string();
+            let mut files: Vec<String> = m
+                .get("files")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                .unwrap_or_default();
+            if files.is_empty() {
+                files = vec![
+                    "ix_a.json".into(),
+                    "ix_b.json".into(),
+                    "ix_c.json".into(),
+                    "ix_d.json".into(),
+                ];
+            }
+            if files.len() != 4 {
+                return Err(format!(
+                    "ixcmp 要恰好 4 份成绩单（a/b/c/d 四个空库），给了 {} 份",
+                    files.len()
+                ));
+            }
+            let mut at1s: Vec<f64> = Vec::new();
+            let mut ranks: Vec<BTreeMap<String, i64>> = Vec::new();
+            for f in &files {
+                let rel = format!("{}/{}", dir, f);
+                let txt = fs::read_to_string(root.join(&rel)).map_err(|e| format!("读不了 {}：{}", rel, e))?;
+                let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", rel, e))?;
+                let a1 = v
+                    .get("summary")
+                    .and_then(|s| s.get("http"))
+                    .and_then(|h| h.get("hit@1"))
+                    .and_then(Value::as_f64)
+                    .ok_or_else(|| format!("{} 缺 summary.http.hit@1", rel))?;
+                at1s.push(a1);
+                let det = v
+                    .get("detail")
+                    .and_then(|d| d.get("http"))
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| format!("{} 缺 detail.http", rel))?;
+                let mut mp = BTreeMap::new();
+                for r in det {
+                    let id = r.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                    let rk = r
+                        .get("rank")
+                        .and_then(Value::as_i64)
+                        .ok_or_else(|| format!("{} 里 {} 没有 rank", rel, id))?;
+                    mp.insert(id, rk);
+                }
+                ranks.push(mp);
+            }
+            let diff_of = |x: &BTreeMap<String, i64>, y: &BTreeMap<String, i64>| -> Vec<(String, i64, i64)> {
+                let mut ids: Vec<String> = x.keys().chain(y.keys()).cloned().collect();
+                ids.sort();
+                ids.dedup();
+                let mut out = Vec::new();
+                for id in ids {
+                    let (p, q) = (x.get(&id).copied(), y.get(&id).copied());
+                    if p != q {
+                        out.push((id.clone(), p.unwrap_or(0), q.unwrap_or(0)));
+                    }
+                }
+                out
+            };
+            let ab = diff_of(&ranks[0], &ranks[1]);
+            let bc = diff_of(&ranks[1], &ranks[2]);
+            let cd = diff_of(&ranks[2], &ranks[3]);
+            let bd = diff_of(&ranks[1], &ranks[3]);
+            let fmt_move = |v: &[(String, i64, i64)]| -> String {
+                if v.is_empty() {
+                    "（无）".to_string()
+                } else {
+                    v.iter().map(|(i, a, b)| format!("{} {}→{}", i, a, b)).collect::<Vec<_>>().join("、")
+                }
+            };
+            for (i, k) in ["at1_cache_stale", "at1_ready", "at1_ttl1", "at1_alias_off"].iter().enumerate() {
+                if let Some(w) = num(&m, k) {
+                    if (w - at1s[i]).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, w, at1s[i]));
+                    }
+                }
+            }
+            for (k, got) in [("diff_ab", ab.len()), ("diff_bc", bc.len()), ("diff_cd", cd.len())] {
+                if let Some(w) = num(&m, k) {
+                    if (w - got as f64).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {}", k, w, got));
+                    }
+                }
+            }
+            for (k, got) in [("flip_ab", &ab), ("flip_cd", &cd)] {
+                if let Some(w) = m.get(k).and_then(Value::as_str) {
+                    let g = fmt_move(got);
+                    if w.trim() != g {
+                        return Err(format!("{} 写「{}」，复算是「{}」", k, w.trim(), g));
+                    }
+                }
+            }
+            if let Some(w) = num(&m, "alias_net_questions") {
+                if (w - bd.len() as f64).abs() > 0.01 {
+                    return Err(format!(
+                        "alias_net_questions 写 {:.0}，b 与 d 差 {} 道（{}）",
+                        w,
+                        bd.len(),
+                        fmt_move(&bd)
+                    ));
+                }
+            }
+            let n0 = ranks[0].len() as f64;
+            if let Some(w) = num(&m, "n") {
+                if (w - n0).abs() > 0.01 {
+                    return Err(format!("n 写 {:.0}，复算 {:.0}", w, n0));
+                }
+            }
+            // source 汇总对账（ix_cmp.json 记的是 a 与 b）
+            let txtc = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let cv: Value = serde_json::from_str(&txtc).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            for (k, got) in [("a_at1", at1s[0]), ("b_at1", at1s[1])] {
+                if let Some(w) = cv.get(k).and_then(Value::as_f64) {
+                    if (w - got).abs() > 0.01 {
+                        return Err(format!("{} 里 {} 写 {:.0}，四份成绩单复算 {:.0}", src, k, w, got));
+                    }
+                }
+            }
+            if let Some(r) = cv.get("result") {
+                if let Some(w) = r.get("n").and_then(Value::as_f64) {
+                    if (w - n0).abs() > 0.01 {
+                        return Err(format!("{} 的 result.n 写 {:.0}，成绩单里有 {:.0} 道", src, w, n0));
+                    }
+                }
+                if let Some(w) = r.get("same").and_then(Value::as_f64) {
+                    if (w - (n0 - ab.len() as f64)).abs() > 0.01 {
+                        return Err(format!(
+                            "{} 的 result.same 写 {:.0}，复算 {:.0}",
+                            src,
+                            w,
+                            n0 - ab.len() as f64
+                        ));
+                    }
+                }
+                if let Some(arr) = r.get("diff").and_then(Value::as_array) {
+                    if arr.len() != ab.len() {
+                        return Err(format!("{} 的 result.diff 列了 {} 道，a 与 b 复算差 {} 道", src, arr.len(), ab.len()));
+                    }
+                    for (i, e) in arr.iter().enumerate() {
+                        let id = e.get("id").and_then(Value::as_str).unwrap_or("");
+                        if id != ab[i].0 {
+                            return Err(format!("{} 的 result.diff 第 {} 条是 {}，复算第 {} 条是 {}", src, i + 1, id, i + 1, ab[i].0));
+                        }
+                        for (k, got) in [("a", ab[i].1), ("b", ab[i].2)] {
+                            if let Some(w) = e.get(k).and_then(Value::as_f64) {
+                                if (w - got as f64).abs() > 0.01 {
+                                    return Err(format!("{} 的 {} 名次写 {:.0}，复算 {}", id, k, w, got));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(format!(
+                "四份 @1 {:.0}/{:.0}/{:.0}/{:.0}；相邻差 ab {}（{}）、bc {}、cd {}（{}）；b 与 d 差 {} 道",
+                at1s[0], at1s[1], at1s[2], at1s[3],
+                ab.len(), fmt_move(&ab), bc.len(), cd.len(), fmt_move(&cd), bd.len()
+            ))
+        }
         "manual" => {
             let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
             if v.trim().is_empty() {
@@ -2388,6 +2554,50 @@ mod tests {
                    "alt": {"file": "discrim_ready.json", "both": 51, "only_sys": 20, "only_base": 5}}),
         ));
         assert!(e.contains("alt.both 写 51") && e.contains("复算 52"), "{}", e);
+    }
+
+    #[test]
+    fn 别名缓存_at1写错必须报错() {
+        // 等 90 秒那份是 72 写成 71，就把「71 与 72 的差全靠别名缓存」这句话说没了
+        let e = err_of(&c(
+            "ixcmp",
+            "bench/results/ix_cmp.json",
+            json!({"at1_cache_stale": 71, "at1_ready": 71, "at1_ttl1": 72, "at1_alias_off": 71}),
+        ));
+        assert!(e.contains("at1_ready 写 71") && e.contains("复算 72"), "{}", e);
+    }
+
+    #[test]
+    fn 别名缓存_相邻差异数写错必须报错() {
+        // b 与 c「零差异」写成差 1 道，ttl=1 那份就不算逐题复现了
+        let e = err_of(&c(
+            "ixcmp",
+            "bench/results/ix_cmp.json",
+            json!({"diff_ab": 1, "diff_bc": 1, "diff_cd": 1}),
+        ));
+        assert!(e.contains("diff_bc 写 1") && e.contains("复算 0"), "{}", e);
+    }
+
+    #[test]
+    fn 别名缓存_翻转方向写错必须报错() {
+        // 「关掉 alias 回来」是 1→2 不是 2→1；方向反了就是把掉分说成回血
+        let e = err_of(&c(
+            "ixcmp",
+            "bench/results/ix_cmp.json",
+            json!({"flip_ab": "S01 1→2"}),
+        ));
+        assert!(e.contains("flip_ab 写「S01 1→2」") && e.contains("S01 2→1"), "{}", e);
+    }
+
+    #[test]
+    fn 别名缓存_通道净值写错必须报错() {
+        // 「这条通道在 100 题上总共值 1 道」——b 与 d 差几道写大就把通道说贵了
+        let e = err_of(&c(
+            "ixcmp",
+            "bench/results/ix_cmp.json",
+            json!({"alias_net_questions": 7}),
+        ));
+        assert!(e.contains("alias_net_questions 写 7") && e.contains("b 与 d 差 1 道"), "{}", e);
     }
 
     #[test]
