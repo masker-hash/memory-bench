@@ -2072,6 +2072,135 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 cnt[0], cnt[1], cnt[2]
             ))
         }
+        // 临界筛查（C-028）：flaky_scan.json 的 rows 每行带 margin（融合分第一第二之差）与 gold_sim / peer_sim。
+        // 按 margin < margin_thr 复算「贴身」名单、按 gold_sim < peer_sim 复算「字面反超」名单，
+        // 与文件里的 tight / literal 对；再核那 3 道「发布那次与今天差的题」全在贴身名单里。
+        "flakyscan" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let rows = v
+                .get("rows")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{} 里没有 rows", src))?;
+            let thr = v
+                .get("margin_thr")
+                .and_then(Value::as_f64)
+                .ok_or_else(|| format!("{} 里没有 margin_thr", src))?;
+            let n_file = v.get("n").and_then(Value::as_f64).unwrap_or(rows.len() as f64);
+            if (rows.len() as f64 - n_file).abs() > 0.01 {
+                return Err(format!("{} 写 n={:.0}，rows 有 {} 行", src, n_file, rows.len()));
+            }
+            let mut tight_calc: Vec<String> = Vec::new();
+            let mut lit_calc: Vec<String> = Vec::new();
+            for r in rows {
+                let id = r.get("id").and_then(Value::as_str).unwrap_or("?").to_string();
+                if let Some(mg) = r.get("margin").and_then(Value::as_f64) {
+                    if mg < thr {
+                        tight_calc.push(id.clone());
+                    }
+                }
+                if let (Some(gs), Some(ps)) = (
+                    r.get("gold_sim").and_then(Value::as_f64),
+                    r.get("peer_sim").and_then(Value::as_f64),
+                ) {
+                    if gs < ps {
+                        lit_calc.push(id);
+                    }
+                }
+            }
+            tight_calc.sort();
+            lit_calc.sort();
+            let get_list = |key: &str| -> Result<Vec<String>, String> {
+                let mut a: Vec<String> = v
+                    .get(key)
+                    .and_then(Value::as_array)
+                    .map(|x| x.iter().filter_map(|y| y.as_str().map(String::from)).collect())
+                    .unwrap_or_default();
+                if a.is_empty() {
+                    return Err(format!("{} 里没有 {}", src, key));
+                }
+                a.sort();
+                a.dedup();
+                Ok(a)
+            };
+            let diff_ids = |a: &[String], b: &[String]| -> String {
+                let mut out: Vec<String> = Vec::new();
+                for x in a {
+                    if !b.contains(x) {
+                        out.push(format!("多了 {}", x));
+                    }
+                }
+                for x in b {
+                    if !a.contains(x) {
+                        out.push(format!("少了 {}", x));
+                    }
+                }
+                out.join("、")
+            };
+            let ft = get_list("tight")?;
+            let fl = get_list("literal")?;
+            if ft != tight_calc {
+                return Err(format!(
+                    "{} 的 tight 名单与按 margin < {:.2} 数出来的对不上：{}",
+                    src,
+                    thr,
+                    diff_ids(&ft, &tight_calc)
+                ));
+            }
+            if fl != lit_calc {
+                return Err(format!(
+                    "{} 的 literal 名单与按 gold_sim < peer_sim 数出来的对不上：{}",
+                    src,
+                    diff_ids(&fl, &lit_calc)
+                ));
+            }
+            for (k, w) in [
+                ("n", num(&m, "n")),
+                ("k", num(&m, "k")),
+                ("tight", num(&m, "tight")),
+                ("literal", num(&m, "literal")),
+            ] {
+                if let Some(w) = w {
+                    let got = match k {
+                        "n" => n_file,
+                        "k" => v.get("k").and_then(Value::as_f64).unwrap_or(f64::NAN),
+                        "tight" => tight_calc.len() as f64,
+                        _ => lit_calc.len() as f64,
+                    };
+                    if (w - got).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, w, got));
+                    }
+                }
+            }
+            if let Some(w) = num(&m, "margin_thr") {
+                if (w - thr).abs() > 0.0001 {
+                    return Err(format!("margin_thr 写 {:.4}，文件里是 {:.4}", w, thr));
+                }
+            }
+            let mut diff_n = 0usize;
+            if let Some(arr) = m.get("diff").and_then(Value::as_array) {
+                let ids: Vec<String> = arr.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+                for id in &ids {
+                    if !tight_calc.contains(id) {
+                        return Err(format!("{} 不在贴身名单里（tight 只有 {} 道）", id, tight_calc.len()));
+                    }
+                }
+                diff_n = ids.len();
+                if let Some(w) = num(&m, "diff_n") {
+                    if (w - diff_n as f64).abs() > 0.01 {
+                        return Err(format!("diff_n 写 {:.0}，diff 列了 {} 道", w, diff_n));
+                    }
+                }
+            }
+            Ok(format!(
+                "{} 道：贴身 {}（margin < {:.2}）、字面反超 {}；差题 {} 道全在贴身名单里",
+                rows.len(),
+                tight_calc.len(),
+                thr,
+                lit_calc.len(),
+                diff_n
+            ))
+        }
         "manual" => {
             let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
             if v.trim().is_empty() {
@@ -2922,6 +3051,50 @@ mod tests {
             json!({"first3": ["S17", "A01", "S04"]}),
         ));
         assert!(e.contains("first3 写「S17,A01,S04」") && e.contains("S17,S04,A01"), "{}", e);
+    }
+
+    #[test]
+    fn 临界筛查_贴身数写错必须报错() {
+        // 贴身 10 道写成 11 道，等于把「会摇的只有 10 道」说多
+        let e = err_of(&c(
+            "flakyscan",
+            "bench/results/flaky_scan.json",
+            json!({"n": 100, "k": 5, "margin_thr": 0.02, "tight": 11, "literal": 32}),
+        ));
+        assert!(e.contains("tight 写 11") && e.contains("复算 10"), "{}", e);
+    }
+
+    #[test]
+    fn 临界筛查_字面反超数写错必须报错() {
+        // 字面反超 32 道写成 30 道，向量层不占优的范围就缩水
+        let e = err_of(&c(
+            "flakyscan",
+            "bench/results/flaky_scan.json",
+            json!({"n": 100, "k": 5, "margin_thr": 0.02, "tight": 10, "literal": 30}),
+        ));
+        assert!(e.contains("literal 写 30") && e.contains("复算 32"), "{}", e);
+    }
+
+    #[test]
+    fn 临界筛查_差题不在贴身名单必须报错() {
+        // 「发布那次与今天差的 3 道全在贴身里」——P08 不在贴身名单里，写进去这句就假了
+        let e = err_of(&c(
+            "flakyscan",
+            "bench/results/flaky_scan.json",
+            json!({"diff": ["A01", "P08"], "diff_n": 2}),
+        ));
+        assert!(e.contains("P08 不在贴身名单里"), "{}", e);
+    }
+
+    #[test]
+    fn 临界筛查_阈值写错必须报错() {
+        // 门槛 0.02 写成 0.05，贴身名单就不是同一批了
+        let e = err_of(&c(
+            "flakyscan",
+            "bench/results/flaky_scan.json",
+            json!({"margin_thr": 0.05}),
+        ));
+        assert!(e.contains("margin_thr 写 0.0500") && e.contains("文件里是 0.0200"), "{}", e);
     }
 
     #[test]

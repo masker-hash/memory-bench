@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 124 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 128 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 124
+        "tests": 128
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -342,11 +342,24 @@
     {
       "id": "C-028",
       "say": "100 道题里 10 道的融合分第一与第二只差不到 0.02（贴身），另有 32 道在向量层就被干扰条压过（干扰条 sim 高于金标）；发布那次与今天的 3 道差（A01、LD06、S05）全在这 10 道里",
-      "kind": "manual",
+      "kind": "flakyscan",
       "source": "bench/results/flaky_scan.json",
-      "verify": "python tools\\临界筛查.py --base <已灌 118 条语料的库> --token <t> --out bench\\results\\flaky_scan.json（紧凑输出会列 tight 与 literal 两张名单）",
+      "verify": "mbench claims：读 bench/results/flaky_scan.json 的 rows（100 行），按 margin < margin_thr 复算贴身名单（10 道）、按 gold_sim < peer_sim 复算字面反超名单（32 道），与文件里的 tight / literal 对；再核发布那次与今天差的 3 道（A01、LD06、S05）全在贴身名单里",
       "scope": "bench-f1：118 条语料 / 0.6.86 / 默认 policy / @1 72。「字面反超」不等于「一定会翻」，只说明金标在向量层不占优；改问句或补语料都会动指纹，必须跟版本一起走",
-      "status": "active"
+      "status": "active",
+      "metrics": {
+        "n": 100,
+        "k": 5,
+        "margin_thr": 0.02,
+        "tight": 10,
+        "literal": 32,
+        "diff": [
+          "A01",
+          "LD06",
+          "S05"
+        ],
+        "diff_n": 3
+      }
     },
     {
       "id": "C-029",
