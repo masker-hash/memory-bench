@@ -67,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: cargo test（104 项：14 金标准 + 9 台账 + 3 自检 + 4 体检 + 2 总检 + 4 页面 + 5 数字 + 5 失手标签 + 4 预演 + 2 严口径 + 12 对比 + 2 打包 + 2 清单页 + 1 源码条数 + 1 指纹与页脚 + 3 nDCG + 1 成绩单 + 1 页面排序块 + 3 真假首拒 + 3 信号 AUC + 4 分层 + 6 金标字面 + 7 统计）
+      - name: cargo test（108 项：14 金标准 + 9 台账 + 3 自检 + 4 体检 + 2 总检 + 4 页面 + 5 数字 + 5 失手标签 + 4 预演 + 2 严口径 + 12 对比 + 2 打包 + 2 清单页 + 1 源码条数 + 1 指纹与页脚 + 3 nDCG + 1 成绩单 + 1 页面排序块 + 3 真假首拒 + 3 信号 AUC + 4 分层 + 6 金标字面 + 4 重建多跳 + 7 统计）
         working-directory: rust/mbench
         run: cargo test --release
       - name: mbench verify（磁盘副本与内嵌题库逐字节一致）

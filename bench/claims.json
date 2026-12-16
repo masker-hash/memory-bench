@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 104 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 108 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 104
+        "tests": 108
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -665,16 +665,31 @@
     {
       "id": "C-054",
       "say": "七次独立建库（原序两次、打乱两次、打乱另一颗种子一次、同一库重启两次），100 道里 98 道名次一次没动，只有 S01（第 1 与第 2）和 A01（第 3 与第 4）会动；@1 落在 71 与 72 之间、@3 落在 95 与 96 之间、@5 七次全 99",
-      "kind": "manual",
+      "kind": "runs",
       "source": "bench/results/rebuild.json",
-      "verify": "python tools\\重建一致.py bench\\results\\rebuild_orig.json bench\\results\\rebuild_orig2.json bench\\results\\rebuild_s1.json bench\\results\\rebuild_s1b.json bench\\results\\rebuild_s7.json（每对相邻对比的一栏应只有 S01 或 A01）",
+      "verify": "mbench claims：把七份 rebuild_*.json 的 summary.http 与 detail.http 逐题名次摆在一起比：@1/@3 的最小最大、@5 是否恒定、哪些题的名次不是每份都一样",
       "metrics": {
+        "dir": "bench/results",
+        "files": [
+          "rebuild_orig.json",
+          "rebuild_orig2.json",
+          "rebuild_s1.json",
+          "rebuild_s1b.json",
+          "rebuild_s7.json",
+          "rebuild_orig_restart.json",
+          "rebuild_orig_restart2.json"
+        ],
+        "runs": 7,
+        "n": 100,
         "at1_min": 71,
         "at1_max": 72,
         "at3_min": 95,
         "at3_max": 96,
-        "moved_questions": 2,
-        "runs": 7
+        "at5_all": 99,
+        "moved": [
+          "A01",
+          "S01"
+        ]
       },
       "scope": "0.6.87 / 118 条语料 / 默认 policy / 5 个空库 + 同一库重启两次。S01 是平票题：同配方（shuffle:1、edges 都是 374）建两次也一 1 一 2，七次里 4 次第 1、3 次第 2；A01 只随写入顺序动（edges 376 / 374 / 370）。对照同库连问三遍 114/114 一致",
       "status": "active"
@@ -839,14 +854,25 @@
     {
       "id": "C-064",
       "say": "题面带 needs 的多跳题共 7 道：@1 答全 0 道、@3 答全 3 道、@5 答全 7 道。多跳题要 2 到 3 条同时在榜，@1 只给一条，结构上不可能答全，所以 @1 这个指标对这 7 道不适用，不是系统在那里丢分",
-      "kind": "manual",
-      "source": "docs/失手图谱-20261215.md",
-      "verify": "python tools\\失手图谱.py --run bench\\results\\gt_base.json --out bench\\results\\missmap.json，看末尾「带 needs 的多跳题 7 道」那段：all1=0 all3=3 all5=7",
+      "kind": "needs",
+      "source": "bench/results/gt_base.json",
+      "verify": "mbench claims：拿 bench/v2/questions.jsonl 里带 needs 的题，在 bench/results/gt_base.json 的 detail.http 里逐题比「needs 那几条是不是同时在前 1 / 前 3 / 前 5」",
       "metrics": {
+        "run": "bench/results/gt_base.json",
+        "questions": "bench/v2/questions.jsonl",
         "multihop": 7,
         "all1": 0,
         "all3": 3,
-        "all5": 7
+        "all5": 7,
+        "ids": [
+          "S10",
+          "T02",
+          "T03",
+          "T04",
+          "T06",
+          "T07",
+          "T08"
+        ]
       },
       "scope": "就绪口径成绩单 gt_base.json（100 题）与 bench/v2/questions.jsonl 的 needs 字段；needs 是出题时人工写的，判分不读它，所以这条量的是答全，与 @1/@3/@5 不是同一口径",
       "status": "active"

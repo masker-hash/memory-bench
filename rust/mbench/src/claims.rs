@@ -20,6 +20,7 @@
 //!    `floor` 反算整条拒答曲线、`auc` 重算真假分离度、`scan` 逐档比两份扫描、
 //!    `predict` 反算每道假题的首拒档位、`sig` 五个信号各算一次 AUC、`strat` 按构造方式分层看谁先被拒、
 //!    `goldpair` 重算一旧一新共用金标的题对与金标名次、`diff` 重算字面覆盖率与秩相关、
+//!    `runs` 比多份成绩单的逐题名次、`needs` 重算多跳题的「同时在榜」、
 //!    `manual` 必须给出复算命令；
 //! 5. `say` 里出现的百分数，必须在 `metrics` 里有对应值（防「说法改了、数字没改」）。
 //!
@@ -1055,6 +1056,212 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             }
             Ok(format!("{}/{} 档在 {} 个字段上逐档相同", a.len(), a.len(), fields.len()))
         }
+        // 重建一致：七次独立建库的逐题名次摆在一起，C-054 那句「98 道名次一次没动、
+        // 只有 S01 与 A01 会动、@1 落在 71 与 72 之间」就是把这七份成绩单逐题比出来的。
+        // 以前要 python tools\重建一致.py，现在 mbench claims 自己比。
+        "runs" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results").to_string();
+            let files: Vec<String> = m
+                .get("files")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                .unwrap_or_default();
+            if files.is_empty() {
+                return Err("runs 类要给 files：要比的几份成绩单".into());
+            }
+            let mut at1s: Vec<f64> = Vec::new();
+            let mut at3s: Vec<f64> = Vec::new();
+            let mut at5s: Vec<f64> = Vec::new();
+            let mut ranks: BTreeMap<String, Vec<i64>> = BTreeMap::new();
+            for f in &files {
+                let rel = format!("{}/{}", dir, f);
+                let txt = fs::read_to_string(root.join(&rel)).map_err(|e| format!("读不了 {}：{}", rel, e))?;
+                let v: Value =
+                    serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", rel, e))?;
+                let sm = v
+                    .get("summary")
+                    .and_then(|s| s.get("http"))
+                    .ok_or_else(|| format!("{} 里没有 summary.http", rel))?;
+                at1s.push(sm.get("hit@1").and_then(Value::as_f64).ok_or_else(|| format!("{} 缺 hit@1", rel))?);
+                at3s.push(sm.get("hit@3").and_then(Value::as_f64).ok_or_else(|| format!("{} 缺 hit@3", rel))?);
+                at5s.push(sm.get("hit@5").and_then(Value::as_f64).ok_or_else(|| format!("{} 缺 hit@5", rel))?);
+                let det = v
+                    .get("detail")
+                    .and_then(|d| d.get("http"))
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| format!("{} 里没有 detail.http", rel))?;
+                for r in det {
+                    let id = r.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                    let rk = r
+                        .get("rank")
+                        .and_then(Value::as_i64)
+                        .ok_or_else(|| format!("{} 里 {} 没有 rank", rel, id))?;
+                    ranks.entry(id).or_default().push(rk);
+                }
+            }
+            let short: Vec<String> = ranks
+                .iter()
+                .filter(|(_, v)| v.len() != files.len())
+                .map(|(k, _)| k.clone())
+                .collect();
+            if !short.is_empty() {
+                return Err(format!(
+                    "{} 这份里有的题不是每份成绩单都在：{}",
+                    files.len(),
+                    short.join(",")
+                ));
+            }
+            let minv = |v: &[f64]| v.iter().cloned().fold(f64::INFINITY, f64::min);
+            let maxv = |v: &[f64]| v.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+            let (a1min, a1max) = (minv(&at1s), maxv(&at1s));
+            let (a3min, a3max) = (minv(&at3s), maxv(&at3s));
+            if (minv(&at5s) - maxv(&at5s)).abs() > 0.01 {
+                return Err(format!(
+                    "@5 在几份成绩单里不一样：{:.0} 到 {:.0}（说法是「@5 恒定」）",
+                    minv(&at5s),
+                    maxv(&at5s)
+                ));
+            }
+            let a5all = minv(&at5s);
+            let moved: Vec<String> = ranks
+                .iter()
+                .filter(|(_, v)| {
+                    let lo = v.iter().min().cloned().unwrap_or(0);
+                    let hi = v.iter().max().cloned().unwrap_or(0);
+                    lo != hi
+                })
+                .map(|(k, _)| k.clone())
+                .collect();
+            let mut said = Vec::new();
+            if let Some(w) = num(&m, "runs") {
+                if (w - files.len() as f64).abs() > 0.01 {
+                    return Err(format!("写 {} 次建库，files 里是 {} 份", w, files.len()));
+                }
+            }
+            if let Some(w) = num(&m, "n") {
+                if (w - ranks.len() as f64).abs() > 0.01 {
+                    return Err(format!("写 {} 道题，几份成绩单里是 {} 道", w, ranks.len()));
+                }
+            }
+            for (k, w, got) in [
+                ("at1_min", num(&m, "at1_min"), a1min),
+                ("at1_max", num(&m, "at1_max"), a1max),
+                ("at3_min", num(&m, "at3_min"), a3min),
+                ("at3_max", num(&m, "at3_max"), a3max),
+                ("at5_all", num(&m, "at5_all"), a5all),
+            ] {
+                if let Some(w) = w {
+                    if (w - got).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, w, got));
+                    }
+                }
+            }
+            if let Some(want) = m.get("moved").and_then(Value::as_array) {
+                let mut w: Vec<String> = want.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+                w.sort();
+                if w != moved {
+                    return Err(format!(
+                        "名次会动的题写「{}」，复算是「{}」",
+                        if w.is_empty() { "（无）".to_string() } else { w.join(",") },
+                        if moved.is_empty() { "（无）".to_string() } else { moved.join(",") }
+                    ));
+                }
+            }
+            said.push(format!(
+                "{} 份成绩单：@1 {:.0}–{:.0}、@3 {:.0}–{:.0}、@5 恒 {:.0}，名次会动的只有 {}（{} 道）",
+                files.len(), a1min, a1max, a3min, a3max, a5all,
+                if moved.is_empty() { "（无）".to_string() } else { moved.join(",") },
+                ranks.len()
+            ));
+            Ok(said.remove(0))
+        }
+        // 带 needs 的多跳题：C-064 的「7 道多跳题 @1 答全 0、@3 答全 3、@5 答全 7」
+        // 就是拿 questions.jsonl 的 needs 跟成绩单的 top 逐题比「要的几条是不是同时在榜」。
+        "needs" => {
+            let runrel = m
+                .get("run")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "needs 类要给 run：成绩单路径".to_string())?
+                .to_string();
+            let qrel = m.get("questions").and_then(Value::as_str).unwrap_or("bench/v2/questions.jsonl");
+            let rtxt = fs::read_to_string(root.join(&runrel)).map_err(|e| format!("读不了 {}：{}", runrel, e))?;
+            let rv: Value =
+                serde_json::from_str(&rtxt).map_err(|e| format!("{} 不是合法 JSON：{}", runrel, e))?;
+            let det = rv
+                .get("detail")
+                .and_then(|d| d.get("http"))
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{} 里没有 detail.http 数组", runrel))?;
+            let qs = read_jsonl(root, qrel)?;
+            let mut mh = 0usize;
+            let mut all1 = 0usize;
+            let mut all3 = 0usize;
+            let mut all5 = 0usize;
+            let mut ids: Vec<String> = Vec::new();
+            for q in &qs {
+                let nd: Vec<String> = q
+                    .get("needs")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                    .unwrap_or_default();
+                if nd.is_empty() {
+                    continue;
+                }
+                let id = q.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                let row = det
+                    .iter()
+                    .find(|r| r.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                    .ok_or_else(|| format!("{} 里没有 {} 这行（多跳题不能不在成绩单里）", runrel, id))?;
+                let top: Vec<String> = row
+                    .get("top")
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                    .unwrap_or_default();
+                mh += 1;
+                ids.push(id);
+                if nd.iter().all(|x| top.iter().take(1).any(|t| t == x)) {
+                    all1 += 1;
+                }
+                if nd.iter().all(|x| top.iter().take(3).any(|t| t == x)) {
+                    all3 += 1;
+                }
+                if nd.iter().all(|x| top.iter().take(5).any(|t| t == x)) {
+                    all5 += 1;
+                }
+            }
+            ids.sort();
+            for (k, got) in [
+                ("multihop", mh as f64),
+                ("all1", all1 as f64),
+                ("all3", all3 as f64),
+                ("all5", all5 as f64),
+            ] {
+                if let Some(w) = num(&m, k) {
+                    if (w - got).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, w, got));
+                    }
+                }
+            }
+            if let Some(want) = m.get("ids").and_then(Value::as_array) {
+                let mut w: Vec<String> = want.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+                w.sort();
+                if w != ids {
+                    return Err(format!(
+                        "多跳题名单写「{}」，复算是「{}」",
+                        w.join(","),
+                        ids.join(",")
+                    ));
+                }
+            }
+            Ok(format!(
+                "带 needs 的多跳题 {} 道（{}）：@1 答全 {}、@3 答全 {}、@5 答全 {}",
+                mh,
+                ids.join(","),
+                all1,
+                all3,
+                all5
+            ))
+        }
         // 一旧一新共用同一金标：C-076 那两对（EX15/S02 共用 m049、EX16/S01 共用 m005）是从
         // questions.jsonl 的问句与金标算出来的（词表和 tools\金标体检.py 同一套，收窄过）；
         // EX16 的金标排第 4、更贴的 m006 排第 3、换金标后 @3 从 95 变 96，是从 gt_base.json 读的。
@@ -1955,6 +2162,56 @@ mod tests {
             json!({"rho": 0.389, "first_refused": {"N10": 0.3}}),
         ));
         assert!(e.contains("N10 的首拒档位写 0.30") && e.contains("0.35"), "{}", e);
+    }
+
+    #[test]
+    fn 重建一致的at1范围写错必须报错() {
+        // 七份成绩单 @1 只有 71 与 72 两种；写 73 等于把「重建有波动」说大了一档
+        let e = err_of(&c(
+            "runs",
+            "bench/results/rebuild.json",
+            json!({"files": ["rebuild_orig.json", "rebuild_orig2.json", "rebuild_s1.json",
+                             "rebuild_s1b.json", "rebuild_s7.json",
+                             "rebuild_orig_restart.json", "rebuild_orig_restart2.json"],
+                   "at1_max": 73}),
+        ));
+        assert!(e.contains("at1_max 写 73") && e.contains("复算 72"), "{}", e);
+    }
+
+    #[test]
+    fn 名次会动的题写错必须报错() {
+        // 「只有 S01 与 A01 会动」——少写一个就是「只有一处会动」，结论就变了
+        let e = err_of(&c(
+            "runs",
+            "bench/results/rebuild.json",
+            json!({"files": ["rebuild_orig.json", "rebuild_orig2.json", "rebuild_s1.json",
+                             "rebuild_s1b.json", "rebuild_s7.json",
+                             "rebuild_orig_restart.json", "rebuild_orig_restart2.json"],
+                   "moved": ["A01"]}),
+        ));
+        assert!(e.contains("名次会动的题写「A01」") && e.contains("A01,S01"), "{}", e);
+    }
+
+    #[test]
+    fn 多跳题答全数写错必须报错() {
+        // 「@3 答全 3 道」写 4 就把「@1 只给一条、结构上不可能答全」那层说虚了
+        let e = err_of(&c(
+            "needs",
+            "bench/results/gt_base.json",
+            json!({"run": "bench/results/gt_base.json", "all3": 4}),
+        ));
+        assert!(e.contains("all3 写 4") && e.contains("复算 3"), "{}", e);
+    }
+
+    #[test]
+    fn 多跳题名单写错必须报错() {
+        // 7 道多跳题是哪些，是「结构上不可能答全」那句话说给谁听的依据
+        let e = err_of(&c(
+            "needs",
+            "bench/results/gt_base.json",
+            json!({"run": "bench/results/gt_base.json", "ids": ["S10"]}),
+        ));
+        assert!(e.contains("多跳题名单写「S10」") && e.contains("T08"), "{}", e);
     }
 
     #[test]
