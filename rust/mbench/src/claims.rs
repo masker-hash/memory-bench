@@ -1543,6 +1543,137 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             }
             Ok(format!("复算 {}", said.join(" / ")))
         }
+        // 判别力四格（C-056）：系统与基线各自对/错摆成 2×2，system=both+only_sys，
+        // base=both+only_base，McNemar 精确 p 用 only_sys / only_base 当场算。
+        // 另可用 alt 挂另一份同格式文件（就绪口径 discrim_ready.json）核它的四格。
+        "discrim" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let counts_of = |v: &Value, rel: &str| -> Result<([u64; 4], u64), String> {
+                let g = v
+                    .get("grid")
+                    .and_then(Value::as_object)
+                    .ok_or_else(|| format!("{} 里没有 grid", rel))?;
+                let mut cnt = [0u64; 4];
+                let mut seen: Vec<String> = Vec::new();
+                for (i, k) in ["both", "only_sys", "only_base", "neither"].iter().enumerate() {
+                    let arr = g
+                        .get(*k)
+                        .and_then(Value::as_array)
+                        .ok_or_else(|| format!("{} 的 grid 缺 {}", rel, k))?;
+                    cnt[i] = arr.len() as u64;
+                    for x in arr {
+                        let id = x.as_str().unwrap_or("").to_string();
+                        if seen.contains(&id) {
+                            return Err(format!("{} 的 grid 里 {} 落在两个格子里", rel, id));
+                        }
+                        seen.push(id);
+                    }
+                }
+                Ok((cnt, seen.len() as u64))
+            };
+            let (cnt, total) = counts_of(&v, src)?;
+            let n = num(&m, "n")
+                .or_else(|| v.get("n").and_then(Value::as_f64))
+                .ok_or_else(|| format!("{} 没有 n", src))?;
+            if (total as f64 - n).abs() > 0.01 {
+                return Err(format!("四格合起来 {} 道，不是 n={:.0}", total, n));
+            }
+            if let Some(w) = v.get("n").and_then(Value::as_f64) {
+                if (w - total as f64).abs() > 0.01 {
+                    return Err(format!("{} 里写 n={:.0}，四格合起来 {} 道", src, w, total));
+                }
+            }
+            let (both, os, ob) = (cnt[0], cnt[1], cnt[2]);
+            let sys = both + os;
+            let base = both + ob;
+            for (key, got) in [("sys_hit", sys), ("base_hit", base)] {
+                if let Some(w) = num(&m, key) {
+                    if (w - got as f64).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，四格复算 {:.0}", key, w, got));
+                    }
+                }
+                if let Some(w) = v.get(key).and_then(Value::as_f64) {
+                    if (w - got as f64).abs() > 0.01 {
+                        return Err(format!("{} 里 {} 写 {:.0}，四格复算 {:.0}", src, key, w, got));
+                    }
+                }
+            }
+            let p = crate::stats::mcnemar_exact(os, ob);
+            if let Some(mc) = v.get("mcnemar") {
+                if let Some(w) = mc.get("b").and_then(Value::as_f64) {
+                    if (w - os as f64).abs() > 0.01 {
+                        return Err(format!("{} 里 mcnemar.b 写 {:.0}，only_sys 是 {}", src, w, os));
+                    }
+                }
+                if let Some(w) = mc.get("c").and_then(Value::as_f64) {
+                    if (w - ob as f64).abs() > 0.01 {
+                        return Err(format!("{} 里 mcnemar.c 写 {:.0}，only_base 是 {}", src, w, ob));
+                    }
+                }
+                if let Some(w) = mc.get("p").and_then(Value::as_f64) {
+                    if (w - p).abs() > 0.0006 {
+                        return Err(format!("{} 里 mcnemar.p 写 {:.4}，复算 {:.4}", src, w, p));
+                    }
+                }
+            }
+            if let Some(w) = num(&m, "mcnemar_p") {
+                if (w - p).abs() > 0.0006 {
+                    return Err(format!("mcnemar_p 写 {:.4}，复算 {:.4}", w, p));
+                }
+            }
+            for (i, k) in ["both", "only_sys", "only_base", "neither"].iter().enumerate() {
+                if let Some(w) = num(&m, k) {
+                    if (w - cnt[i] as f64).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, w, cnt[i]));
+                    }
+                }
+            }
+            if let Some(w) = num(&m, "k") {
+                let fk = v
+                    .get("k")
+                    .and_then(Value::as_f64)
+                    .ok_or_else(|| format!("{} 里没有 k", src))?;
+                if (w - fk).abs() > 0.01 {
+                    return Err(format!("k 写 {:.0}，{} 里是 {:.0}", w, src, fk));
+                }
+            }
+            let mut said = format!(
+                "四格 {} / {} / {} / {} → 系统 {} 对基线 {}，McNemar p = {:.4}",
+                both, os, ob, cnt[3], sys, base, p
+            );
+            if let Some(r) = m.get("alt").and_then(Value::as_object) {
+                let file = r
+                    .get("file")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| "discrim 的 alt 要给 file".to_string())?;
+                let dir = path.parent().unwrap_or_else(|| Path::new("."));
+                let txt2 = fs::read_to_string(dir.join(file)).map_err(|e| format!("读不了 {}：{}", file, e))?;
+                let v2: Value = serde_json::from_str(&txt2).map_err(|e| format!("{} 不是合法 JSON：{}", file, e))?;
+                let (c2, t2) = counts_of(&v2, file)?;
+                if t2 != total {
+                    return Err(format!("{} 四格合起来 {} 道，与 {} 的 {} 道不一样", file, t2, src, total));
+                }
+                for (i, k) in ["both", "only_sys", "only_base", "neither"].iter().enumerate() {
+                    if let Some(w) = r.get(*k).and_then(Value::as_f64) {
+                        if (w - c2[i] as f64).abs() > 0.01 {
+                            return Err(format!("alt.{} 写 {:.0}，{} 里复算 {:.0}", k, w, file, c2[i]));
+                        }
+                    }
+                }
+                if let Some(w) = r.get("sys_hit").and_then(Value::as_f64) {
+                    let g = c2[0] + c2[1];
+                    if (w - g as f64).abs() > 0.01 {
+                        return Err(format!("alt.sys_hit 写 {:.0}，{} 里复算 {}", w, file, g));
+                    }
+                }
+                said.push_str(&format!(
+                    "；{}：{} / {} / {} / {}",
+                    file, c2[0], c2[1], c2[2], c2[3]
+                ));
+            }
+            Ok(format!("复算 {}", said))
+        }
         "manual" => {
             let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
             if v.trim().is_empty() {
@@ -2212,6 +2343,51 @@ mod tests {
             json!({"run": "bench/results/gt_base.json", "ids": ["S10"]}),
         ));
         assert!(e.contains("多跳题名单写「S10」") && e.contains("T08"), "{}", e);
+    }
+
+    #[test]
+    fn 判别力送分题写多必须报错() {
+        // 送分 51 写成 52，等于说「系统比基线多答对的只有 19 道」，McNemar 也跟着变
+        let e = err_of(&c(
+            "discrim",
+            "bench/results/discrim.json",
+            json!({"both": 52, "only_sys": 20, "only_base": 6, "neither": 23, "mcnemar_p": 0.0094}),
+        ));
+        assert!(e.contains("both 写 52") && e.contains("复算 51"), "{}", e);
+    }
+
+    #[test]
+    fn 判别力退步数写错必须报错() {
+        // 被基线反超 6 道写成 5 道，等于把「退步」说轻
+        let e = err_of(&c(
+            "discrim",
+            "bench/results/discrim.json",
+            json!({"both": 51, "only_sys": 20, "only_base": 5, "neither": 23, "mcnemar_p": 0.0094}),
+        ));
+        assert!(e.contains("only_base 写 5") && e.contains("复算 6"), "{}", e);
+    }
+
+    #[test]
+    fn 判别力_p值写不显著必须报错() {
+        // p 0.0094 写成 0.05 就变成「不显著」，20 比 6 的结论就翻了
+        let e = err_of(&c(
+            "discrim",
+            "bench/results/discrim.json",
+            json!({"both": 51, "only_sys": 20, "only_base": 6, "neither": 23, "mcnemar_p": 0.05}),
+        ));
+        assert!(e.contains("mcnemar_p 写 0.0500") && e.contains("复算 0.0094"), "{}", e);
+    }
+
+    #[test]
+    fn 判别力就绪口径送分写错必须报错() {
+        // 换 S01 排第 1 的成绩单：送分是 52、退步 5、真增益 20 不变；alt 也要核
+        let e = err_of(&c(
+            "discrim",
+            "bench/results/discrim.json",
+            json!({"both": 51, "only_sys": 20, "only_base": 6, "neither": 23, "mcnemar_p": 0.0094,
+                   "alt": {"file": "discrim_ready.json", "both": 51, "only_sys": 20, "only_base": 5}}),
+        ));
+        assert!(e.contains("alt.both 写 51") && e.contains("复算 52"), "{}", e);
     }
 
     #[test]

@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 108 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 112 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 108
+        "tests": 112
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -714,15 +714,27 @@
     {
       "id": "C-056",
       "say": "100 道题里 51 道连词面向量融合的基线都答得对（送分），真正只有系统答对的 20 道，另有 6 道被基线反超；能区分系统的只有 26 道，系统 20 比基线 6，McNemar 精确 p = 0.0094；换三种基线、换前 5 名判定线，真增益都在 10 到 26 道之间、前 5 名这一层退步 0 道",
-      "kind": "manual",
+      "kind": "discrim",
       "source": "bench/results/discrim.json",
-      "verify": "python bench\\run_bench.py --backend all --set 100 --out bench\\results\\baselines_100.json；再跑 python tools\\判别力.py --system bench\\results\\rebuild_orig.json --base bench\\results\\baselines_100.json --k 1 --out bench\\results\\discrim.json（grid.both 应为 51、only_sys 20、only_base 6；--baseline lex|vec、--k 5 各跑一次）",
+      "verify": "mbench claims：读 bench/results/discrim.json 的四格名单（both / only_sys / only_base / neither），核系统答对 = both + only_sys、基线答对 = both + only_base、McNemar 精确 p 用 only_sys 与 only_base 复算；另核 discrim_ready.json 那份额（送分 52、退步 5、真增益 20 不变）",
       "metrics": {
         "both": 51,
         "only_sys": 20,
         "only_base": 6,
         "neither": 23,
-        "mcnemar_p": 0.0094
+        "mcnemar_p": 0.0094,
+        "n": 100,
+        "k": 1,
+        "sys_hit": 71,
+        "base_hit": 57,
+        "alt": {
+          "file": "discrim_ready.json",
+          "both": 52,
+          "only_sys": 20,
+          "only_base": 5,
+          "neither": 23,
+          "sys_hit": 72
+        }
       },
       "scope": "系统成绩单 rebuild_orig（0.6.87 / 118 条 / 默认 policy，@1 71），基线是离线 BM25 与本地哈希向量（不代表任何具体竞品）。零分三档：scope 5 道 0 命中且 2 道被基线反超、count 3 道 0 命中、expire 6 道 2 命中。换 S01 排第 1 的成绩单（rebuild_s1）则送分 52、退步 5、真增益 20 不变",
       "status": "active"
