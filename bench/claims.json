@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 116 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 120 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 116
+        "tests": 120
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -742,16 +742,23 @@
     {
       "id": "C-057",
       "say": "scope 与 count 两类共 7 道零分题，金标全都在前三名、前五名，没有一道是找不到；占住第一名的：3 道是别人的同类事实（爸妈家/公司），2 道是同一件东西的旧版本，2 道否证与计数题（这两道基线排第 99）",
-      "kind": "manual",
+      "kind": "zeroband",
       "source": "bench/results/zero_bands.json",
-      "verify": "python tools\\零分档.py --bands scope,count --k 1 --out bench\\results\\zero_bands.json（rows 应为 8 条，each in_top3 全 true；机器线索统计 像别人的同类 4 / 像旧版本 2 / 看不出同类 2）",
+      "verify": "mbench claims：读 bench/results/zero_bands.json 的 rows（8 行），核每行 band 属于 bands，按 excluded 剔掉 S01 后数 7 道、in_top3 / in_top5 是否全真，并按 rivals[0].tags 给占第一名的分类（像别人的同类 / 像旧版本 / 看不出同类）",
       "metrics": {
         "zero_n": 7,
         "in_top3": 7,
         "in_top5": 7,
         "rival_other": 3,
         "rival_stale": 2,
-        "rival_none": 2
+        "rival_none": 2,
+        "rows": 8,
+        "excluded": [
+          "S01"
+        ],
+        "all_other": 4,
+        "all_stale": 2,
+        "all_none": 2
       },
       "scope": "0.6.87 / 118 条 / 灌完即测口径。2026-12-16 更正：原来记 8 道，多的那道是 S01（路由器型号），它卡在别名表缓存 60 秒没刷，就绪后是第 1，不该算零分",
       "status": "active"

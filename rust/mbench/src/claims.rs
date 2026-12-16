@@ -1840,6 +1840,131 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 ab.len(), fmt_move(&ab), bc.len(), cd.len(), fmt_move(&cd), bd.len()
             ))
         }
+        // 零分档（C-057）：scope / count 两类 @1 全零的题（zero_bands.json 的 rows）。
+        // S01 是别名缓存假失手（就绪后第 1），按 excluded 剔掉再数：剔后 7 道金标都在前三与 前五，
+        // 占第一名的按 rivals[0].tags 分类（像别人的同类 / 像旧版本 / 看不出同类），全 8 行也顺手数一份。
+        "zeroband" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let rows = v
+                .get("rows")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{} 里没有 rows", src))?;
+            let bands: Vec<String> = v
+                .get("bands")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                .unwrap_or_default();
+            let excl: Vec<String> = m
+                .get("excluded")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                .unwrap_or_default();
+            let cls_of = |r: &Value| -> Result<(&'static str, String), String> {
+                let id = r.get("id").and_then(Value::as_str).unwrap_or("?").to_string();
+                let top0 = r
+                    .get("top")
+                    .and_then(Value::as_array)
+                    .and_then(|a| a.first())
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
+                let rs = r
+                    .get("rivals")
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| format!("{} 里 {} 没有 rivals", src, id))?;
+                let first = rs
+                    .first()
+                    .ok_or_else(|| format!("{} 里 {} 的 rivals 是空的", src, id))?;
+                let rid = first.get("id").and_then(Value::as_str).unwrap_or("");
+                if rid != top0 {
+                    return Err(format!(
+                        "{} 里 {} 的 rivals[0] 是 {}，不是 top[0]（{}）",
+                        src, id, rid, top0
+                    ));
+                }
+                let tg = first
+                    .get("tags")
+                    .and_then(Value::as_array)
+                    .and_then(|a| a.first())
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
+                match tg {
+                    "像别人的同类" => Ok(("other", id)),
+                    "像旧版本" => Ok(("stale", id)),
+                    "看不出同类" => Ok(("none", id)),
+                    _ => Err(format!(
+                        "{} 里 {} 占第一名的标签「{}」认不出（只认 像别人的同类 / 像旧版本 / 看不出同类）",
+                        src, id, tg
+                    )),
+                }
+            };
+            let mut all = [0u64; 3];
+            let mut kept = [0u64; 3];
+            let mut kept_n = 0u64;
+            let mut top3 = 0u64;
+            let mut top5 = 0u64;
+            let mut seen_excl: Vec<String> = Vec::new();
+            for r in rows {
+                let (c, id) = cls_of(r)?;
+                let b = r.get("band").and_then(Value::as_str).unwrap_or("");
+                if !bands.is_empty() && !bands.iter().any(|x| x == b) {
+                    return Err(format!("{} 里 {} 的 band 是 {}，不在 bands {:?} 里", src, id, b, bands));
+                }
+                let i = match c {
+                    "other" => 0,
+                    "stale" => 1,
+                    _ => 2,
+                };
+                all[i] += 1;
+                if excl.iter().any(|x| *x == id) {
+                    seen_excl.push(id);
+                    continue;
+                }
+                kept[i] += 1;
+                kept_n += 1;
+                if r.get("in_top3").and_then(Value::as_bool) == Some(true) {
+                    top3 += 1;
+                }
+                if r.get("in_top5").and_then(Value::as_bool) == Some(true) {
+                    top5 += 1;
+                }
+            }
+            for e in &excl {
+                if !seen_excl.iter().any(|x| x == e) {
+                    return Err(format!("excluded 里写的 {} 不在 {} 的 rows 里", e, src));
+                }
+            }
+            let checks: [(&str, Option<f64>, f64); 11] = [
+                ("rows", num(&m, "rows"), rows.len() as f64),
+                ("zero_n", num(&m, "zero_n"), kept_n as f64),
+                ("in_top3", num(&m, "in_top3"), top3 as f64),
+                ("in_top5", num(&m, "in_top5"), top5 as f64),
+                ("rival_other", num(&m, "rival_other"), kept[0] as f64),
+                ("rival_stale", num(&m, "rival_stale"), kept[1] as f64),
+                ("rival_none", num(&m, "rival_none"), kept[2] as f64),
+                ("all_other", num(&m, "all_other"), all[0] as f64),
+                ("all_stale", num(&m, "all_stale"), all[1] as f64),
+                ("all_none", num(&m, "all_none"), all[2] as f64),
+                ("excluded", num(&m, "excluded"), excl.len() as f64),
+            ];
+            for (k, w, got) in checks {
+                if let Some(w) = w {
+                    if (w - got).abs() > 0.01 {
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, w, got));
+                    }
+                }
+            }
+            Ok(format!(
+                "{} 行；剔掉 {} 后 {} 道：前三 {} 前五 {}；占第一名 别人的同类 {} / 旧版本 {} / 看不出同类 {}（全 {} 行时 {}/{}/{}）",
+                rows.len(),
+                if excl.is_empty() { "（无）".to_string() } else { excl.join(",") },
+                kept_n,
+                top3,
+                top5,
+                kept[0], kept[1], kept[2],
+                rows.len(), all[0], all[1], all[2]
+            ))
+        }
         "manual" => {
             let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
             if v.trim().is_empty() {
@@ -2598,6 +2723,54 @@ mod tests {
             json!({"alias_net_questions": 7}),
         ));
         assert!(e.contains("alias_net_questions 写 7") && e.contains("b 与 d 差 1 道"), "{}", e);
+    }
+
+    #[test]
+    fn 零分档_道数没剔假失手必须报错() {
+        // 8 行里有 1 行是别名缓存假失手（S01），说「7 道零分题」写成 8 就把冤枉账又算回去
+        let e = err_of(&c(
+            "zeroband",
+            "bench/results/zero_bands.json",
+            json!({"rows": 8, "excluded": ["S01"], "zero_n": 8, "in_top3": 7, "in_top5": 7,
+                   "rival_other": 3, "rival_stale": 2, "rival_none": 2}),
+        ));
+        assert!(e.contains("zero_n 写 8") && e.contains("复算 7"), "{}", e);
+    }
+
+    #[test]
+    fn 零分档_占位分类写错必须报错() {
+        // 占第一名「别人的同类 3 道」写成 4 道，7 道的结构就说错了
+        let e = err_of(&c(
+            "zeroband",
+            "bench/results/zero_bands.json",
+            json!({"rows": 8, "excluded": ["S01"], "zero_n": 7, "in_top3": 7, "in_top5": 7,
+                   "rival_other": 4, "rival_stale": 2, "rival_none": 2}),
+        ));
+        assert!(e.contains("rival_other 写 4") && e.contains("复算 3"), "{}", e);
+    }
+
+    #[test]
+    fn 零分档_前五在榜数写错必须报错() {
+        // 「金标全在 前五」写成 6 道，就有 1 道找不到，说法直接翻面
+        let e = err_of(&c(
+            "zeroband",
+            "bench/results/zero_bands.json",
+            json!({"rows": 8, "excluded": ["S01"], "zero_n": 7, "in_top3": 7, "in_top5": 6,
+                   "rival_other": 3, "rival_stale": 2, "rival_none": 2}),
+        ));
+        assert!(e.contains("in_top5 写 6") && e.contains("复算 7"), "{}", e);
+    }
+
+    #[test]
+    fn 零分档_剔错题必须报错() {
+        // 剔错成 S17（「像旧版本」那道）而把假失手 S01 留在里面：道数还是 7，但「别人的同类」从 3 变 4
+        let e = err_of(&c(
+            "zeroband",
+            "bench/results/zero_bands.json",
+            json!({"rows": 8, "excluded": ["S17"], "zero_n": 7, "in_top3": 7, "in_top5": 7,
+                   "rival_other": 3, "rival_stale": 2, "rival_none": 2}),
+        ));
+        assert!(e.contains("rival_other 写 3") && e.contains("复算 4"), "{}", e);
     }
 
     #[test]
