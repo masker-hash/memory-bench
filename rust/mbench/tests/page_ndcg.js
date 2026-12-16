@@ -15,7 +15,7 @@ if (!pagePath) {
 }
 const html = fs.readFileSync(pagePath, 'utf8');
 
-const HEAD = '  // 2026-12-15（0.53）：排序质量这一栏只显示、不计算。';
+const HEAD = '  // 2026-12-15（0.54）：排序质量这一栏只显示、不计算。';
 const CARD = "  document.getElementById('myres').innerHTML =";
 const a = html.indexOf(HEAD);
 const b = html.indexOf(CARD);
