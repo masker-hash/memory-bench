@@ -122,14 +122,14 @@
     },
     {
       "id": "C-010",
-      "say": "自检 57 项、发版前总检 22 项、cargo test 120 项",
+      "say": "自检 57 项、发版前总检 22 项、cargo test 124 项",
       "kind": "manual",
       "source": "rust/mbench/README.md",
       "verify": "mbench selfcheck && cargo test --release && mbench preflight --unzip <解包目录>",
       "metrics": {
         "selfcheck": 57,
         "preflight": 22,
-        "tests": 120
+        "tests": 124
       },
       "scope": "工作区自检口径",
       "status": "active"
@@ -766,16 +766,26 @@
     {
       "id": "C-058",
       "say": "金标不在第一的 14 道按分差排出来：最接近翻盘的是 S17（差 0.0050 分，挡路是旧版本扫地机原计划），其次 S04（0.0186，公司体检）、A01（0.0264，会议室旧笔记本）；挡路者里别人的同类 6 道、旧版本 3 道、同场景或长文 5 道；旧版本三道全修 @1 的上限是 74，旧版本加最便宜两道归属是 76",
-      "kind": "manual",
+      "kind": "lastmile",
       "source": "bench/results/lastmile.json",
-      "verify": "python tools\\最后一公里.py --probe --base <空库> --token <t> --out bench\\results\\lastmile_scores.json 再跑 python tools\\最后一公里.py --scores bench\\results\\lastmile_scores.json --system bench\\results\\lm_base.json --top 14（首行应为 S17，gap -0.005）",
+      "verify": "mbench claims：读 bench/results/lastmile.json 的 rows（14 行），核按分差从小到大排、分差最小 0.0050 / 最大 0.0812、挡路者分类（rival_kind：旧版本 3 / 别人的同类 6 / 其余 5）、头三 S17 / S04 / A01 及其分差",
       "metrics": {
         "rows": 14,
         "gap_min": 0.005,
         "gap_max": 0.0812,
         "stale": 3,
         "other": 6,
-        "misc": 5
+        "misc": 5,
+        "first3": [
+          "S17",
+          "S04",
+          "A01"
+        ],
+        "first3_gaps": {
+          "S17": 0.005,
+          "S04": 0.0186,
+          "A01": 0.0264
+        }
       },
       "scope": "全新空库 0.6.87 / 118 条 / 默认 policy / 灌完即测 @1 71（S01 第 2）。分差是融合分 score 的差，不是名次差；同一名次下差 0.005 与差 0.08 施工难度差一个量级。收益 74 / 76 是估算，不承诺。上一轮「零分档」那 8 道里有 5 道在这张单子上（S01 因此在灌完即测口径下不在单上）",
       "status": "active"

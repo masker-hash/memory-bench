@@ -1965,6 +1965,113 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 rows.len(), all[0], all[1], all[2]
             ))
         }
+        // 最后一公里（C-058）：@1 金标不在第一的 14 道按分差排（lastmile.json 的 rows）。
+        // 核 14 行、确实是按分差从小到大排、分差最小/最大、挡路者分类（旧版本 / 别人的同类 / 其余）、
+        // 头三名是谁以及各差多少。
+        "lastmile" => {
+            let txt = fs::read_to_string(&path).map_err(|e| format!("读不了 {}：{}", src, e))?;
+            let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", src, e))?;
+            let rows = v
+                .get("rows")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{} 里没有 rows", src))?;
+            if rows.is_empty() {
+                return Err(format!("{} 的 rows 是空的", src));
+            }
+            let mut diffs: Vec<f64> = Vec::new();
+            let mut ids: Vec<String> = Vec::new();
+            let mut cnt = [0u64; 3]; // 旧版本 / 别人的同类 / 其余
+            for (i, r) in rows.iter().enumerate() {
+                let id = r.get("id").and_then(Value::as_str).unwrap_or("?").to_string();
+                let gap = r
+                    .get("gap")
+                    .and_then(Value::as_f64)
+                    .ok_or_else(|| format!("{} 里 {} 没有 gap", src, id))?;
+                if gap >= 0.0 {
+                    return Err(format!("{} 里 {} 的 gap 是 {:.4}，不是负的（金标落后）", src, id, gap));
+                }
+                let d = -gap;
+                if let Some(prev) = diffs.last() {
+                    if d < *prev - 1e-9 {
+                        return Err(format!(
+                            "{} 没按分差从小到大排：第 {} 行 {} 差 {:.4}，比上一行 {:.4} 还大",
+                            src,
+                            i + 1,
+                            id,
+                            d,
+                            prev
+                        ));
+                    }
+                }
+                diffs.push(d);
+                ids.push(id.clone());
+                let kind = r.get("rival_kind").and_then(Value::as_str).unwrap_or("");
+                match kind {
+                    "旧版本" => cnt[0] += 1,
+                    "别人的同类" => cnt[1] += 1,
+                    "别的" | "长文/话题" => cnt[2] += 1,
+                    _ => {
+                        return Err(format!(
+                            "{} 里 {} 的 rival_kind「{}」认不出（只认 旧版本 / 别人的同类 / 别的 / 长文/话题）",
+                            src, id, kind
+                        ))
+                    }
+                }
+            }
+            let gmin = diffs.iter().cloned().fold(f64::INFINITY, f64::min);
+            let gmax = diffs.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+            let checks: [(&str, Option<f64>, f64, f64); 6] = [
+                ("rows", num(&m, "rows"), rows.len() as f64, 0.01),
+                ("gap_min", num(&m, "gap_min"), gmin, 0.00015),
+                ("gap_max", num(&m, "gap_max"), gmax, 0.00015),
+                ("stale", num(&m, "stale"), cnt[0] as f64, 0.01),
+                ("other", num(&m, "other"), cnt[1] as f64, 0.01),
+                ("misc", num(&m, "misc"), cnt[2] as f64, 0.01),
+            ];
+            for (k, w, got, tol) in checks {
+                if let Some(w) = w {
+                    if (w - got).abs() > tol {
+                        if tol < 0.01 {
+                            return Err(format!("{} 写 {:.4}，复算 {:.4}", k, w, got));
+                        }
+                        return Err(format!("{} 写 {:.0}，复算 {:.0}", k, w, got));
+                    }
+                }
+            }
+            if let Some(w) = m.get("first3").and_then(Value::as_array) {
+                let w: Vec<String> = w.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+                let g: Vec<String> = ids.iter().take(3).cloned().collect();
+                if w != g {
+                    return Err(format!(
+                        "first3 写「{}」，复算是「{}」",
+                        w.join(","),
+                        g.join(",")
+                    ));
+                }
+            }
+            if let Some(fg) = m.get("first3_gaps").and_then(Value::as_object) {
+                for (id, wv) in fg {
+                    let w = wv.as_f64().unwrap_or(f64::NAN);
+                    let pos = ids.iter().position(|x| x == id);
+                    let got = match pos {
+                        Some(p) => diffs[p],
+                        None => return Err(format!("first3_gaps 里的 {} 不在 rows 里", id)),
+                    };
+                    if (w - got).abs() > 0.00015 {
+                        return Err(format!("{} 的分差写 {:.4}，复算 {:.4}", id, w, got));
+                    }
+                }
+            }
+            Ok(format!(
+                "{} 道按分差排出：{} 最小 {:.4}、{} 最大 {:.4}；旧版本 {} / 别人的同类 {} / 其余 {}",
+                rows.len(),
+                ids[0],
+                gmin,
+                ids.last().cloned().unwrap_or_default(),
+                gmax,
+                cnt[0], cnt[1], cnt[2]
+            ))
+        }
         "manual" => {
             let v = c.get("verify").and_then(Value::as_str).unwrap_or("");
             if v.trim().is_empty() {
@@ -2771,6 +2878,50 @@ mod tests {
                    "rival_other": 3, "rival_stale": 2, "rival_none": 2}),
         ));
         assert!(e.contains("rival_other 写 3") && e.contains("复算 4"), "{}", e);
+    }
+
+    #[test]
+    fn 最后一公里_道数写错必须报错() {
+        // 14 道写成 13 道，这张「最后一公里」清单就少记一道
+        let e = err_of(&c(
+            "lastmile",
+            "bench/results/lastmile.json",
+            json!({"rows": 13, "gap_min": 0.005, "gap_max": 0.0812, "stale": 3, "other": 6, "misc": 5}),
+        ));
+        assert!(e.contains("rows 写 13") && e.contains("复算 14"), "{}", e);
+    }
+
+    #[test]
+    fn 最后一公里_分差上界写错必须报错() {
+        // 最大分差 0.0812 写成 0.09，等于说最远那道还差得更远
+        let e = err_of(&c(
+            "lastmile",
+            "bench/results/lastmile.json",
+            json!({"rows": 14, "gap_min": 0.005, "gap_max": 0.09, "stale": 3, "other": 6, "misc": 5}),
+        ));
+        assert!(e.contains("gap_max 写 0.0900") && e.contains("复算 0.0812"), "{}", e);
+    }
+
+    #[test]
+    fn 最后一公里_占位分类写错必须报错() {
+        // 挡路者「别人的同类 6 道」写成 5 道，分类结构就说漏一类
+        let e = err_of(&c(
+            "lastmile",
+            "bench/results/lastmile.json",
+            json!({"rows": 14, "gap_min": 0.005, "gap_max": 0.0812, "stale": 3, "other": 5, "misc": 5}),
+        ));
+        assert!(e.contains("other 写 5") && e.contains("复算 6"), "{}", e);
+    }
+
+    #[test]
+    fn 最后一公里_头三名单写错必须报错() {
+        // 最接近翻盘的前三是 S17 / S04 / A01，换成 S17 / A01 / S04 就把第二第三说反了
+        let e = err_of(&c(
+            "lastmile",
+            "bench/results/lastmile.json",
+            json!({"first3": ["S17", "A01", "S04"]}),
+        ));
+        assert!(e.contains("first3 写「S17,A01,S04」") && e.contains("S17,S04,A01"), "{}", e);
     }
 
     #[test]
