@@ -44,7 +44,7 @@ BAND_ORDER = ["fact", "alias", "hard", "superseded", "scope", "pref", "event", "
               "multi", "longdoc", "count", "expire", "conflict"]
 # 这一版打出来的日期，只给「成绩单是哪版判的」那个标签用。以前这里是写死的「2026-12-13 0.50」，
 # 发版没人记得改，导出成绩单会一路带着旧版本号；现在跟 Rust 的 bank::RELEASED 对齐，一处改两处跟。
-BENCH_DATE = "2026-12-15"
+BENCH_DATE = "2026-12-16"
 
 
 # ---------------------------------------------------------------- 读题
@@ -339,7 +339,7 @@ def grade(qs, ng, answers, qset=62):
     worst5 = [{"id": i, "band": b, "ndcg": round(v, 3), "pos": p} for v, i, b, p in worst[:5]]
 
     return {
-        "build": "0.53", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
+        "build": "0.54", "fingerprint": fingerprint(qs, ng if qset >= 114 else []),
         "qset": qset, "qset_n": len(qs),
         "n": n, "hit": hit, "at1": round(100 * hit / n, 1) if n else None,
         "at3": round(100 * at3 / n, 1) if n else None,

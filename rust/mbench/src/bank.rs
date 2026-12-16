@@ -12,10 +12,10 @@ pub const QUESTIONS_RAW: &str = include_str!("../../../bench/v2/questions.jsonl"
 pub const ABSENT_RAW: &str = include_str!("../../../bench/v2/questions_absent.jsonl");
 pub const CORPUS_RAW: &str = include_str!("../../../bench/v2/corpus.jsonl");
 
-pub const BUILD: &str = "0.53";
+pub const BUILD: &str = "0.54";
 /// 这一版打出来的日期，只给成绩单的「这份成绩是哪版判的」标签用。
 /// 以前这个地方是硬编码的「2026-12-14 0.51」，发版时没人记得改，导出成绩单会一路带着旧版本号。
-pub const RELEASED: &str = "2026-12-15";
+pub const RELEASED: &str = "2026-12-16";
 /// 题面指纹（id|gold|q，不掺档位）：题面一动就必须重跑
 pub const CONTENT_FP: &str = "060076cc38923a76";
 /// 114 题（100 真题 + 14 假题）

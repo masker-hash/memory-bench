@@ -21,6 +21,10 @@
 //!    `predict` 反算每道假题的首拒档位、`sig` 五个信号各算一次 AUC、`strat` 按构造方式分层看谁先被拒、
 //!    `goldpair` 重算一旧一新共用金标的题对与金标名次、`diff` 重算字面覆盖率与秩相关、
 //!    `runs` 比多份成绩单的逐题名次、`needs` 重算多跳题的「同时在榜」、
+//!    `missmap` 数 @3 失手与问句覆盖、`restart`/`gate` 比重启与就绪闸前后两份成绩单、
+//!    `flaky` 比多库谁在翻、`control`/`order` 比 policy 开关与写库顺序、
+//!    `conc`/`through` 复算并发档位、吞吐与延迟、`wload` 复算写入压测、
+//!    `inject` 复算注入口径与 floor 档位、`style` 数报分口径巡检盘点、
 //!    `manual` 必须给出复算命令；
 //! 5. `say` 里出现的百分数，必须在 `metrics` 里有对应值（防「说法改了、数字没改」）。
 //!
@@ -222,6 +226,119 @@ fn spearman(xs: &[f64], ys: &[f64]) -> f64 {
         0.0
     } else {
         num / (dx * dy)
+    }
+}
+
+/// 拼成绩单相对路径：已经是相对仓库根的路径（含 /）就不再加目录。
+fn under(dir: &str, f: &str) -> String {
+    if f.contains('/') {
+        f.to_string()
+    } else {
+        format!("{}/{}", dir, f)
+    }
+}
+
+/// 读一个成绩单 JSON（相对仓库根）。
+fn load_json(root: &Path, rel: &str) -> Result<Value, String> {
+    let txt = fs::read_to_string(root.join(rel)).map_err(|e| format!("读不了 {}：{}", rel, e))?;
+    serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", rel, e))
+}
+
+/// 成绩单里 detail.http 的 id → 名次。
+fn ranks_of(v: &Value, src: &str) -> Result<BTreeMap<String, i64>, String> {
+    let det = v
+        .get("detail")
+        .and_then(|d| d.get("http"))
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("{} 里没有 detail.http 数组", src))?;
+    let mut out = BTreeMap::new();
+    for r in det {
+        let id = r
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or_else(|| format!("{} 的 detail.http 有一行缺 id", src))?;
+        // 假题/缺席探针没有 rank，不参与名次比对
+        if let Some(rk) = r.get("rank").and_then(Value::as_i64) {
+            out.insert(id.to_string(), rk);
+        }
+    }
+    Ok(out)
+}
+
+/// 成绩单的 @1：两种写法（summary.http.hit@1 与对照单的 summary.http.at1）。
+fn at1_of(v: &Value, src: &str) -> Result<f64, String> {
+    let sm = v
+        .get("summary")
+        .and_then(|s| s.get("http"))
+        .ok_or_else(|| format!("{} 里没有 summary.http", src))?;
+    sm.get("hit@1")
+        .or_else(|| sm.get("at1"))
+        .and_then(Value::as_f64)
+        .ok_or_else(|| format!("{} 里没有 hit@1/at1", src))
+}
+
+fn sum_key(v: &Value, key: &str) -> Result<f64, String> {
+    let sm = v
+        .get("summary")
+        .and_then(|s| s.get("http"))
+        .ok_or_else(|| "没有 summary.http".to_string())?;
+    sm.get(key)
+        .and_then(Value::as_f64)
+        .ok_or_else(|| format!("summary.http 里没有 {}", key))
+}
+
+/// 逐题比名次：只比两边都有的题。
+fn diff_ranks(a: &BTreeMap<String, i64>, b: &BTreeMap<String, i64>) -> Vec<(String, i64, i64)> {
+    let mut out = Vec::new();
+    for (k, va) in a {
+        if let Some(vb) = b.get(k) {
+            if va != vb {
+                out.push((k.clone(), *va, *vb));
+            }
+        }
+    }
+    out
+}
+
+/// metrics 里写了这个数就必须跟复算值对得上；没写不管。
+fn expect_num(m: &Value, key: &str, got: f64, tol: f64) -> Result<(), String> {
+    if let Some(w) = m.get(key).and_then(Value::as_f64) {
+        if !(w - got).abs().le(&tol) && !(got.is_nan() && w.is_nan()) {
+            return Err(format!("{} 写 {}，复算 {}", key, w, got));
+        }
+    }
+    Ok(())
+}
+
+/// 成绩单 env.state 里的数（schema 可能是字符串 "20"）。
+fn state_num(v: &Value, key: &str) -> Option<f64> {
+    let x = v.get("env")?.get("state")?.get(key)?;
+    x.as_f64().or_else(|| x.as_str().and_then(|s| s.parse::<f64>().ok()))
+}
+
+fn same_list(m: &Value, key: &str, got: &[String]) -> Result<(), String> {
+    if let Some(arr) = m.get(key).and_then(Value::as_array) {
+        let mut w: Vec<String> = arr.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+        let mut g: Vec<String> = got.to_vec();
+        w.sort();
+        g.sort();
+        if w != g {
+            return Err(format!(
+                "{} 写「{}」，复算「{}」",
+                key,
+                if w.is_empty() { "（空）".to_string() } else { w.join(",") },
+                if g.is_empty() { "（空）".to_string() } else { g.join(",") }
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn moved_str(d: &[(String, i64, i64)]) -> String {
+    if d.is_empty() {
+        "（无）".to_string()
+    } else {
+        d.iter().map(|x| format!("{}({}→{})", x.0, x.1, x.2)).collect::<Vec<_>>().join("、")
     }
 }
 
@@ -1074,7 +1191,7 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             let mut at5s: Vec<f64> = Vec::new();
             let mut ranks: BTreeMap<String, Vec<i64>> = BTreeMap::new();
             for f in &files {
-                let rel = format!("{}/{}", dir, f);
+                let rel = under(&dir, &f);
                 let txt = fs::read_to_string(root.join(&rel)).map_err(|e| format!("读不了 {}：{}", rel, e))?;
                 let v: Value =
                     serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", rel, e))?;
@@ -1701,7 +1818,7 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
             let mut at1s: Vec<f64> = Vec::new();
             let mut ranks: Vec<BTreeMap<String, i64>> = Vec::new();
             for f in &files {
-                let rel = format!("{}/{}", dir, f);
+                let rel = under(&dir, &f);
                 let txt = fs::read_to_string(root.join(&rel)).map_err(|e| format!("读不了 {}：{}", rel, e))?;
                 let v: Value = serde_json::from_str(&txt).map_err(|e| format!("{} 不是合法 JSON：{}", rel, e))?;
                 let a1 = v
@@ -2199,6 +2316,627 @@ fn recompute(root: &Path, c: &Value) -> Result<String, String> {
                 thr,
                 lit_calc.len(),
                 diff_n
+            ))
+        }
+        // 失手图谱：@3 失手几道、near/far 怎么分、P08 掉到第几、问句二字词覆盖几成
+        // 对应 C-065。名次与覆盖是机器算的，人工归类（missmap_verdict）不在这里。
+        "missmap" => {
+            let run = m.get("run").and_then(Value::as_str).unwrap_or(src);
+            let v = load_json(root, run)?;
+            let det = v
+                .get("detail")
+                .and_then(|d| d.get("http"))
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{} 里没有 detail.http 数组", src))?;
+            let level = m.get("level").and_then(Value::as_f64).unwrap_or(3.0);
+            let mut miss: Vec<(String, i64)> = Vec::new();
+            for r in det {
+                let id = r.get("id").and_then(Value::as_str).unwrap_or("?").to_string();
+                let rk = r.get("rank").and_then(Value::as_i64).unwrap_or(99);
+                if rk as f64 > level {
+                    miss.push((id, rk));
+                }
+            }
+            let mut ids: Vec<String> = miss.iter().map(|x| x.0.clone()).collect();
+            ids.sort();
+            let near = miss.iter().filter(|x| x.1 as f64 - level <= 2.0).count();
+            let far = miss.len() - near;
+            let crel = m.get("corpus").and_then(Value::as_str).unwrap_or("bench/v2/corpus.jsonl");
+            let corpus: BTreeMap<String, String> = read_jsonl(root, crel)?
+                .into_iter()
+                .map(|c| {
+                    (
+                        c.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+                        c.get("content").and_then(Value::as_str).unwrap_or("").to_string(),
+                    )
+                })
+                .collect();
+            let mut p08_rank = f64::NAN;
+            let mut p08_cover = f64::NAN;
+            for r in det {
+                if r.get("id").and_then(Value::as_str) == Some("P08") {
+                    p08_rank = r.get("rank").and_then(Value::as_i64).unwrap_or(99) as f64;
+                    let q = r.get("q").and_then(Value::as_str).unwrap_or("");
+                    let g = r
+                        .get("gold")
+                        .and_then(Value::as_array)
+                        .and_then(|a| a.first())
+                        .and_then(Value::as_str)
+                        .unwrap_or("");
+                    let c0 = cover(q, corpus.get(g).map(|s| s.as_str()).unwrap_or(""));
+                    p08_cover = (c0 * 1000.0).round() / 1000.0;
+                }
+            }
+            expect_num(&m, "miss3", miss.len() as f64, 0.01)?;
+            expect_num(&m, "near", near as f64, 0.01)?;
+            expect_num(&m, "far", far as f64, 0.01)?;
+            expect_num(&m, "p08_rank", p08_rank, 0.01)?;
+            expect_num(&m, "p08_q_cover", p08_cover, 0.002)?;
+            same_list(&m, "ids", &ids)?;
+            Ok(format!(
+                "@{} 失手 {} 道（near {}、far {}）：{}；P08 第 {} 位、问句二字词覆盖 {:.3}",
+                level,
+                miss.len(),
+                near,
+                far,
+                ids.join(","),
+                p08_rank,
+                p08_cover
+            ))
+        }
+        // 同一个库只 restart 不重灌：前/后/再重启三份成绩单逐题比名次（C-055）。
+        "restart" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results");
+            let get = |key: &str| -> Result<String, String> {
+                m.get(key)
+                    .and_then(Value::as_str)
+                    .map(String::from)
+                    .ok_or_else(|| format!("restart 类要给 {}", key))
+            };
+            let bf = get("before")?;
+            let af = get("after")?;
+            let gf = get("again")?;
+            let before = load_json(root, &under(dir, &bf))?;
+            let after = load_json(root, &under(dir, &af))?;
+            let again = load_json(root, &under(dir, &gf))?;
+            let rb = ranks_of(&before, &bf)?;
+            let ra = ranks_of(&after, &af)?;
+            let rg = ranks_of(&again, &gf)?;
+            let moved = diff_ranks(&rb, &ra);
+            let again_moved = diff_ranks(&ra, &rg);
+            let (a1b, a1a) = (at1_of(&before, &bf)?, at1_of(&after, &af)?);
+            let (s1b, s1a) = (
+                state_num(&before, "schema").unwrap_or(f64::NAN),
+                state_num(&after, "schema").unwrap_or(f64::NAN),
+            );
+            expect_num(&m, "at1_before", a1b, 0.01)?;
+            expect_num(&m, "at1_after", a1a, 0.01)?;
+            expect_num(&m, "schema_before", s1b, 0.01)?;
+            expect_num(&m, "schema_after", s1a, 0.01)?;
+            expect_num(&m, "moved_n", moved.len() as f64, 0.01)?;
+            expect_num(&m, "again_moved_n", again_moved.len() as f64, 0.01)?;
+            same_list(&m, "moved", &moved.iter().map(|x| x.0.clone()).collect::<Vec<_>>())?;
+            Ok(format!(
+                "重启前 @1 {}、重启后 @1 {}（schema {}→{}）；动的 {} 道：{}；再重启一次动 {} 道",
+                a1b as i64,
+                a1a as i64,
+                s1b as i64,
+                s1a as i64,
+                moved.len(),
+                moved_str(&moved),
+                again_moved.len()
+            ))
+        }
+        // 开跑前把 alias.ttl_s 设成 1（闸）与不设（不开闸）两份成绩单逐题比（C-062）。
+        "gate" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results");
+            let gf = m.get("gated").and_then(Value::as_str).unwrap_or("gt_base.json");
+            let uf = m.get("ungated").and_then(Value::as_str).unwrap_or("rebuild_orig.json");
+            let g = load_json(root, &under(dir, &gf))?;
+            let u = load_json(root, &under(dir, &uf))?;
+            let diff = diff_ranks(&ranks_of(&g, gf)?, &ranks_of(&u, uf)?);
+            let (a1g, a1u) = (at1_of(&g, gf)?, at1_of(&u, uf)?);
+            let sg = state_num(&g, "schema").unwrap_or(f64::NAN);
+            let su = state_num(&u, "schema").unwrap_or(f64::NAN);
+            let eg = state_num(&g, "edges").unwrap_or(f64::NAN);
+            let eu = state_num(&u, "edges").unwrap_or(f64::NAN);
+            let ttl = state_num(&g, "alias_ttl_s").unwrap_or(f64::NAN);
+            if (sg - su).abs() > 0.01 {
+                return Err(format!("两份 schema 不一样：{} vs {}", sg, su));
+            }
+            if (eg - eu).abs() > 0.01 {
+                return Err(format!("两份 edges 不一样：{} vs {}", eg, eu));
+            }
+            expect_num(&m, "at1_gated", a1g, 0.01)?;
+            expect_num(&m, "at1_ungated", a1u, 0.01)?;
+            expect_num(&m, "schema", sg, 0.01)?;
+            expect_num(&m, "edges", eg, 0.01)?;
+            expect_num(&m, "alias_ttl_s", ttl, 0.01)?;
+            expect_num(&m, "moved_n", diff.len() as f64, 0.01)?;
+            same_list(&m, "moved", &diff.iter().map(|x| x.0.clone()).collect::<Vec<_>>())?;
+            Ok(format!(
+                "闸 @1 {} vs 不开闸 {}；两边 schema {}、edges {}；闸上 alias_ttl_s={}；差异 {} 道：{}",
+                a1g as i64,
+                a1u as i64,
+                sg as i64,
+                eg as i64,
+                ttl,
+                diff.len(),
+                moved_str(&diff)
+            ))
+        }
+        // 四个独立重建的空库：谁在翻、翻的是哪道、m114 与 m005 谁排第一（C-027）。
+        "flaky" => {
+            let v = load_json(root, src)?;
+            let runs = v
+                .get("runs")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{} 里没有 runs", src))?;
+            let mut rank_maps: Vec<BTreeMap<String, i64>> = Vec::new();
+            let mut tops: Vec<Vec<String>> = Vec::new();
+            let mut at1s: Vec<f64> = Vec::new();
+            for r in runs {
+                let f = r
+                    .get("file")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| format!("{} 的 runs 缺 file", src))?;
+                let rel = format!("bench/results/{}", f);
+                let d = load_json(root, &rel)?;
+                rank_maps.push(ranks_of(&d, &rel)?);
+                at1s.push(at1_of(&d, &rel)?);
+                let det = d
+                    .get("detail")
+                    .and_then(|x| x.get("http"))
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| format!("{} 没有 detail.http", rel))?;
+                let s01 = det.iter().find(|x| x.get("id").and_then(Value::as_str) == Some("S01"));
+                let top: Vec<String> = s01
+                    .and_then(|x| x.get("top"))
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(|y| y.as_str().map(String::from)).collect())
+                    .unwrap_or_default();
+                tops.push(top);
+            }
+            let m114_first = tops.iter().filter(|t| t.first().map(|s| s.as_str()) == Some("m114")).count();
+            let m005_first = tops.iter().filter(|t| t.first().map(|s| s.as_str()) == Some("m005")).count();
+            let mut moved_ids: Vec<String> = Vec::new();
+            if let Some(first) = rank_maps.first() {
+                for (k, v0) in first {
+                    if rank_maps.iter().any(|mp| mp.get(k).map(|x| x != v0).unwrap_or(false)) {
+                        moved_ids.push(k.clone());
+                    }
+                }
+            }
+            moved_ids.sort();
+            if let Some(wm) = v.get("moved").and_then(Value::as_object) {
+                let mut fk: Vec<String> = wm.keys().cloned().collect();
+                fk.sort();
+                if fk != moved_ids {
+                    return Err(format!(
+                        "{} 里记的 moved 名单是「{}」，逐份成绩单复算是「{}」",
+                        src,
+                        fk.join(","),
+                        moved_ids.join(",")
+                    ));
+                }
+            }
+            let mn = at1s.iter().cloned().fold(f64::INFINITY, f64::min);
+            let mx = at1s.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+            expect_num(&m, "libs", runs.len() as f64, 0.01)?;
+            expect_num(&m, "m114_first", m114_first as f64, 0.01)?;
+            expect_num(&m, "m005_first", m005_first as f64, 0.01)?;
+            expect_num(&m, "at1_range", mx - mn, 0.01)?;
+            same_list(&m, "moved", &moved_ids)?;
+            Ok(format!(
+                "{} 个独立库：@1 {:.0}–{:.0}，S01 由 m114 第一 {} 库、m005 第一 {} 库；会动的 {} 道：{}",
+                runs.len(),
+                mn,
+                mx,
+                m114_first,
+                m005_first,
+                moved_ids.len(),
+                moved_ids.join(",")
+            ))
+        }
+        // 三个 policy 开关各关一次，跟「什么都不改的对照」逐题比（C-025）。
+        "control" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results");
+            let cf = m.get("control").and_then(Value::as_str).unwrap_or("v52_114_control.json");
+            let cv = load_json(root, &under(dir, &cf))?;
+            let cr = ranks_of(&cv, cf)?;
+            for k in ["at1", "at3", "at5"] {
+                let got = sum_key(&cv, k)?;
+                expect_num(&m, k, got, 0.01)?;
+            }
+            let off = m
+                .get("off")
+                .and_then(Value::as_array)
+                .ok_or_else(|| "control 类要给 off 名单（关哪个键、挪几道）".to_string())?;
+            let mut union: Vec<String> = Vec::new();
+            let mut keys: Vec<String> = Vec::new();
+            let mut notes: Vec<String> = Vec::new();
+            for o in off {
+                let f = o.get("file").and_then(Value::as_str).ok_or_else(|| "off 里有一项缺 file".to_string())?;
+                let key = o.get("key").and_then(Value::as_str).ok_or_else(|| "off 里有一项缺 key".to_string())?;
+                let d = load_json(root, &under(dir, &f))?;
+                let ov = d
+                    .get("env")
+                    .and_then(|e| e.get("policy_overrides"))
+                    .and_then(Value::as_object)
+                    .ok_or_else(|| format!("{} 里没有 env.policy_overrides", f))?;
+                if ov.get(key).and_then(Value::as_bool) != Some(false) {
+                    return Err(format!("{} 的 policy_overrides 里 {} 不是 false（实际是 {:?}）", f, key, ov.get(key)));
+                }
+                let diff = diff_ranks(&cr, &ranks_of(&d, f)?);
+                let want = o.get("diff").and_then(Value::as_f64).ok_or_else(|| format!("{} 的 diff 没写", f))?;
+                if (want - diff.len() as f64).abs() > 0.01 {
+                    return Err(format!(
+                        "{} 与对照比写挪 {:.0} 道，复算 {} 道（{}）",
+                        f,
+                        want,
+                        diff.len(),
+                        moved_str(&diff)
+                    ));
+                }
+                for x in &diff {
+                    if !union.contains(&x.0) {
+                        union.push(x.0.clone());
+                    }
+                }
+                keys.push(key.to_string());
+                notes.push(format!("关 {} 动 {} 道（{}）", key, diff.len(), moved_str(&diff)));
+            }
+            if let Some(arr) = m.get("keys").and_then(Value::as_array) {
+                let mut w: Vec<String> = arr.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+                let mut g = keys.clone();
+                w.sort();
+                g.sort();
+                if w != g {
+                    return Err(format!("要关的键写「{}」，off 名单是「{}」", w.join(","), g.join(",")));
+                }
+            }
+            union.sort();
+            same_list(&m, "moved", &union)?;
+            Ok(format!("{}；与对照比的挪动并集：{}", notes.join("；"), union.join(",")))
+        }
+        // 写库顺序：倒序 / 打乱 各一份跟按文件顺序那份逐题比（C-026）。
+        "order" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results");
+            let get = |k: &str| m.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+            let (bf, rf, sf) = (get("base"), get("reverse"), get("shuffle"));
+            if bf.is_empty() || rf.is_empty() {
+                return Err("order 类要给 base 与 reverse 两个文件名".into());
+            }
+            let b = load_json(root, &under(dir, &bf))?;
+            let r = load_json(root, &under(dir, &rf))?;
+            let br = ranks_of(&b, &bf)?;
+            let dr = diff_ranks(&br, &ranks_of(&r, &rf)?);
+            expect_num(&m, "base_at1", at1_of(&b, &bf)?, 0.01)?;
+            expect_num(&m, "reverse_at1", at1_of(&r, &rf)?, 0.01)?;
+            expect_num(&m, "base_at3", sum_key(&b, "hit@3")?, 0.01)?;
+            expect_num(&m, "reverse_at3", sum_key(&r, "hit@3")?, 0.01)?;
+            expect_num(&m, "reverse_moved_n", dr.len() as f64, 0.01)?;
+            same_list(&m, "reverse_moved", &dr.iter().map(|x| x.0.clone()).collect::<Vec<_>>())?;
+            let mut sh_note = String::new();
+            if !sf.is_empty() {
+                let s = load_json(root, &under(dir, &sf))?;
+                let ds = diff_ranks(&br, &ranks_of(&s, &sf)?);
+                expect_num(&m, "shuffle_moved_n", ds.len() as f64, 0.01)?;
+                sh_note = format!("打乱动 {} 道（{}）", ds.len(), moved_str(&ds));
+            }
+            Ok(format!(
+                "倒序动 {} 道（{}），@1 {}→{}、@3 {}→{}；{}",
+                dr.len(),
+                moved_str(&dr),
+                at1_of(&b, &bf)? as i64,
+                at1_of(&r, &rf)? as i64,
+                sum_key(&b, "hit@3")? as i64,
+                sum_key(&r, "hit@3")? as i64,
+                sh_note
+            ))
+        }
+        // 并发压测的不变量：每档请求数、@1 命中数、逐轮命中、零错误（C-048）。
+        "conc" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results");
+            let mut files = vec![src.to_string()];
+            if let Some(a) = m.get("extra").and_then(Value::as_array) {
+                for x in a {
+                    if let Some(s) = x.as_str() {
+                        if !files.iter().any(|f| f == s) {
+                            files.push(s.to_string());
+                        }
+                    }
+                }
+            }
+            let want_req = num(&m, "requests");
+            let want_hit = num(&m, "hit1");
+            let want_round: Vec<i64> = m
+                .get("per_round_each")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(|x| x.as_i64()).collect())
+                .unwrap_or_default();
+            let mut n_tiers = 0usize;
+            let mut bad_req: Vec<String> = Vec::new();
+            let mut bad_hit: Vec<String> = Vec::new();
+            let mut bad_round: Vec<String> = Vec::new();
+            let mut total_err = 0.0;
+            for f in &files {
+                let rel = under(dir, &f);
+                let v = load_json(root, &rel)?;
+                let tiers = v
+                    .get("tiers")
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| format!("{} 里没有 tiers", rel))?;
+                for t in tiers {
+                    n_tiers += 1;
+                    let w = t.get("workers").and_then(Value::as_i64).unwrap_or(0);
+                    let req = t.get("requests").and_then(Value::as_f64).unwrap_or(-1.0);
+                    let hit = t.get("hit@1").and_then(Value::as_f64).unwrap_or(-1.0);
+                    let errs = t.get("errors").and_then(Value::as_f64).unwrap_or(-1.0);
+                    total_err += errs.max(0.0);
+                    let round: Vec<i64> = t
+                        .get("per_round@1")
+                        .and_then(Value::as_array)
+                        .map(|a| a.iter().filter_map(|x| x.as_i64()).collect())
+                        .unwrap_or_default();
+                    if let Some(wr) = want_req {
+                        if (wr - req).abs() > 0.01 {
+                            bad_req.push(format!("{} 并发 {} 是 {}", f, w, req));
+                        }
+                    }
+                    if let Some(wh) = want_hit {
+                        if (wh - hit).abs() > 0.01 {
+                            bad_hit.push(format!("{} 并发 {} 是 {}", f, w, hit));
+                        }
+                    }
+                    if !want_round.is_empty() && round != want_round {
+                        bad_round.push(format!("{} 并发 {} 是 {:?}", f, w, round));
+                    }
+                }
+            }
+            expect_num(&m, "tiers", n_tiers as f64, 0.01)?;
+            if !bad_req.is_empty() {
+                return Err(format!("requests 写 {}，有几档对不上：{}", want_req.unwrap_or(0.0) as i64, bad_req.join("；")));
+            }
+            if !bad_hit.is_empty() {
+                return Err(format!("hit@1 写 {}，有几档对不上：{}", want_hit.unwrap_or(0.0) as i64, bad_hit.join("；")));
+            }
+            if !bad_round.is_empty() {
+                return Err(format!("per_round@1 写 {:?}，对不上：{}", want_round, bad_round.join("；")));
+            }
+            expect_num(&m, "errors", total_err, 0.01)?;
+            Ok(format!(
+                "{} 档各 {} 次请求：@1 每档 {}、逐轮 {:?}，零错误",
+                n_tiers, want_req.unwrap_or(0.0) as i64, want_hit.unwrap_or(0.0) as i64, want_round
+            ))
+        }
+        // 吞吐与延迟：并发翻倍 p50 按人头排、qps 不涨；大库天花板低一截（C-049）。
+        "through" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results");
+            let small: Vec<String> = {
+                let a = m.get("files").and_then(Value::as_array);
+                let mut s: Vec<String> = a
+                    .map(|x| x.iter().filter_map(|y| y.as_str().map(String::from)).collect())
+                    .unwrap_or_default();
+                if s.is_empty() {
+                    s.push(src.to_string());
+                }
+                s
+            };
+            let mut qps: Vec<f64> = Vec::new();
+            let mut p50: Vec<f64> = Vec::new();
+            for f in &small {
+                let rel = under(dir, &f);
+                let v = load_json(root, &rel)?;
+                let tiers = v
+                    .get("tiers")
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| format!("{} 里没有 tiers", rel))?;
+                for t in tiers {
+                    qps.push(t.get("qps").and_then(Value::as_f64).ok_or_else(|| format!("{} 有一档缺 qps", rel))?);
+                    p50.push(t.get("p50").and_then(Value::as_f64).ok_or_else(|| format!("{} 有一档缺 p50", rel))?);
+                }
+            }
+            let mn = |v: &[f64]| v.iter().cloned().fold(f64::INFINITY, f64::min);
+            let mx = |v: &[f64]| v.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+            expect_num(&m, "qps_min", mn(&qps), 0.06)?;
+            expect_num(&m, "qps_max", mx(&qps), 0.06)?;
+            expect_num(&m, "p50_min", mn(&p50), 0.06)?;
+            expect_num(&m, "p50_max", mx(&p50), 0.06)?;
+            let mut extra_note = String::new();
+            if let Some(f) = m.get("warm").and_then(Value::as_str) {
+                let rel = under(dir, &f);
+                let v = load_json(root, &rel)?;
+                let tiers = v.get("tiers").and_then(Value::as_array).ok_or_else(|| format!("{} 里没有 tiers", rel))?;
+                let wq = tiers
+                    .iter()
+                    .filter_map(|t| t.get("qps").and_then(Value::as_f64))
+                    .fold(f64::NEG_INFINITY, f64::max);
+                expect_num(&m, "big_qps", wq, 0.06)?;
+                extra_note.push_str(&format!("；大库热态天花板 {:.1} qps", wq));
+            }
+            if let Some(f) = m.get("big").and_then(Value::as_str) {
+                let rel = under(dir, &f);
+                let v = load_json(root, &rel)?;
+                let tiers = v.get("tiers").and_then(Value::as_array).ok_or_else(|| format!("{} 里没有 tiers", rel))?;
+                let bp = tiers
+                    .iter()
+                    .find(|t| t.get("workers").and_then(Value::as_i64) == Some(8))
+                    .and_then(|t| t.get("p50").and_then(Value::as_f64))
+                    .ok_or_else(|| format!("{} 里没有 8 并发那一档", rel))?;
+                expect_num(&m, "big_p50", bp, 0.06)?;
+                extra_note.push_str(&format!("；大库 8 并发 p50 {:.1} 毫秒", bp));
+            }
+            Ok(format!(
+                "{} 档：吞吐 {:.1}–{:.1} qps，p50 {:.1}→{:.1} 毫秒{}",
+                qps.len(),
+                mn(&qps),
+                mx(&qps),
+                mn(&p50),
+                mx(&p50),
+                extra_note
+            ))
+        }
+        // 读压满 / 读闲着时写入对读的影响，以及写入本身变贵（C-050、C-051）。
+        "wload" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results");
+            let f8 = src.to_string();
+            let f1 = m
+                .get("file1")
+                .and_then(Value::as_str)
+                .unwrap_or("write_load_r1.json")
+                .to_string();
+            let v8 = load_json(root, &under(dir, &f8))?;
+            let v1 = load_json(root, &under(dir, &f1))?;
+            let g = |v: &Value, a: &str, b: &str| -> Result<f64, String> {
+                v.get(a)
+                    .and_then(|x| x.get(b))
+                    .and_then(Value::as_f64)
+                    .ok_or_else(|| format!("{} 里没有 {}.{}", src, a, b))
+            };
+            let p50_8_base = g(&v8, "read_baseline", "p50")?;
+            let p50_8_mixed = g(&v8, "mixed_read", "p50")?;
+            let qps_8_base = g(&v8, "read_baseline", "qps")?;
+            let qps_8_mixed = g(&v8, "mixed_read", "qps")?;
+            let p50_1_base = g(&v1, "read_baseline", "p50")?;
+            let p50_1_mixed = g(&v1, "mixed_read", "p50")?;
+            let qps_1_base = g(&v1, "read_baseline", "qps")?;
+            let qps_1_mixed = g(&v1, "mixed_read", "qps")?;
+            let ratio1 = ((p50_1_mixed / p50_1_base) * 100.0).round() / 100.0;
+            for (k, got, tol) in [
+                ("p50_8_base", p50_8_base, 0.06),
+                ("p50_8_mixed", p50_8_mixed, 0.06),
+                ("qps_8_base", qps_8_base, 0.06),
+                ("qps_8_mixed", qps_8_mixed, 0.06),
+                ("p50_1_base", p50_1_base, 0.06),
+                ("p50_1_mixed", p50_1_mixed, 0.06),
+                ("qps_1_base", qps_1_base, 0.06),
+                ("qps_1_mixed", qps_1_mixed, 0.06),
+                ("ratio1", ratio1, 0.02),
+                ("p50_w8", g(&v8, "write_pure", "p50")?, 0.06),
+                ("per_s_w8", g(&v8, "write_pure", "per_s")?, 0.06),
+                ("p50_w1", g(&v1, "write_pure", "p50")?, 0.06),
+                ("per_s_w1", g(&v1, "write_pure", "per_s")?, 0.06),
+                ("dedup_w8", g(&v8, "write_pure", "deduped")?, 0.01),
+                ("dedup_w1", g(&v1, "write_pure", "deduped")?, 0.01),
+            ] {
+                expect_num(&m, k, got, tol)?;
+            }
+            Ok(format!(
+                "8 并发读排满：读 p50 {:.1}→{:.1}、吞吐 {:.1}→{:.1} qps；1 并发读闲着：写时读 p50 {:.1}→{:.1}（×{:.2}）、吞吐 {:.1}→{:.1} qps；纯写 p50 {:.1}（{:.1}/s）→ {:.1}（{:.1}/s）",
+                p50_8_base, p50_8_mixed, qps_8_base, qps_8_mixed,
+                p50_1_base, p50_1_mixed, ratio1, qps_1_base, qps_1_mixed,
+                g(&v8, "write_pure", "p50")?, g(&v8, "write_pure", "per_s")?,
+                g(&v1, "write_pure", "p50")?, g(&v1, "write_pure", "per_s")?
+            ))
+        }
+        // 产品注入口径 vs 报分检索口径，以及 floor 八档里这几档（C-052、C-053）。
+        "inject" => {
+            let dir = m.get("dir").and_then(Value::as_str).unwrap_or("bench/results");
+            if let Some(floors) = m.get("floors").and_then(Value::as_array) {
+                let mut notes: Vec<String> = Vec::new();
+                for fl in floors {
+                    let f = fl.get("file").and_then(Value::as_str).ok_or_else(|| "floors 里有一项缺 file".to_string())?;
+                    let rel = under(dir, &f);
+                    let v = load_json(root, &rel)?;
+                    let fl_s = v.get("floor").and_then(Value::as_str).map(String::from)
+                        .or_else(|| v.get("floor").and_then(Value::as_f64).map(|x| format!("{}", x)))
+                        .unwrap_or_default();
+                    let want_fl = fl.get("floor").and_then(Value::as_str).map(String::from)
+                        .or_else(|| fl.get("floor").and_then(Value::as_f64).map(|x| format!("{}", x)))
+                        .unwrap_or_default();
+                    let same_floor = match (fl_s.parse::<f64>(), want_fl.parse::<f64>()) {
+                        (Ok(a), Ok(b)) => (a - b).abs() < 0.001,
+                        _ => fl_s == want_fl,
+                    };
+                    if !same_floor {
+                        return Err(format!("{} 的 floor 写 {}，文件里是 {}", f, want_fl, fl_s));
+                    }
+                    let sm = v.get("summary").and_then(|s| s.as_object()).ok_or_else(|| format!("{} 里没有 summary", rel))?;
+                    for k in ["hit@1", "hit@3", "hit@5", "empty"] {
+                        let got = sm.get(k).and_then(Value::as_f64).unwrap_or(f64::NAN);
+                        let short = match k {
+                            "hit@1" => "at1",
+                            "hit@3" => "at3",
+                            "hit@5" => "at5",
+                            _ => "empty",
+                        };
+                        if let Some(w) = fl.get(short).and_then(Value::as_f64) {
+                            if (w - got).abs() > 0.01 {
+                                return Err(format!("{} 的 {} 写 {}，复算 {}", f, short, w, got));
+                            }
+                        }
+                    }
+                    notes.push(format!(
+                        "floor {}：@1 {:.0} @3 {:.0} @5 {:.0} 零判 {}",
+                        fl_s,
+                        sm.get("hit@1").and_then(Value::as_f64).unwrap_or(0.0),
+                        sm.get("hit@3").and_then(Value::as_f64).unwrap_or(0.0),
+                        sm.get("hit@5").and_then(Value::as_f64).unwrap_or(0.0),
+                        sm.get("empty").and_then(Value::as_f64).unwrap_or(0.0)
+                    ));
+                }
+                return Ok(notes.join("；"));
+            }
+            let v = load_json(root, src)?;
+            let sm = v.get("summary").and_then(Value::as_object).ok_or_else(|| format!("{} 里没有 summary", src))?;
+            expect_num(&m, "at1", sm.get("hit@1").and_then(Value::as_f64).unwrap_or(f64::NAN), 0.01)?;
+            expect_num(&m, "at3", sm.get("hit@3").and_then(Value::as_f64).unwrap_or(f64::NAN), 0.01)?;
+            expect_num(&m, "at5", sm.get("hit@5").and_then(Value::as_f64).unwrap_or(f64::NAN), 0.01)?;
+            expect_num(&m, "mrr", sm.get("mrr").and_then(Value::as_f64).unwrap_or(f64::NAN), 0.002)?;
+            let cs = v
+                .get("compare")
+                .and_then(|c| c.get("search"))
+                .and_then(Value::as_object)
+                .ok_or_else(|| format!("{} 里没有 compare.search", src))?;
+            expect_num(&m, "search_at1", cs.get("hit@1").and_then(Value::as_f64).unwrap_or(f64::NAN), 0.01)?;
+            expect_num(&m, "search_at3", cs.get("hit@3").and_then(Value::as_f64).unwrap_or(f64::NAN), 0.01)?;
+            expect_num(&m, "search_at5", cs.get("hit@5").and_then(Value::as_f64).unwrap_or(f64::NAN), 0.01)?;
+            let diff_ids: Vec<String> = v
+                .get("compare")
+                .and_then(|c| c.get("diff"))
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|r| r.as_array().and_then(|x| x.first()).and_then(Value::as_str).map(String::from))
+                        .collect()
+                })
+                .unwrap_or_default();
+            same_list(&m, "diff", &diff_ids)?;
+            Ok(format!(
+                "注入 @1/3/5 {:.0}/{:.0}/{:.0}、MRR {:.3}；对照检索 {:?}；差异 {} 道：{}",
+                sm.get("hit@1").and_then(Value::as_f64).unwrap_or(0.0),
+                sm.get("hit@3").and_then(Value::as_f64).unwrap_or(0.0),
+                sm.get("hit@5").and_then(Value::as_f64).unwrap_or(0.0),
+                sm.get("mrr").and_then(Value::as_f64).unwrap_or(0.0),
+                diff_ids,
+                diff_ids.len(),
+                diff_ids.join(",")
+            ))
+        }
+        // 报分口径巡检的盘点：扫了几份文档、几段带分母、几段带检验、几处违规（C-047）。
+        "style" => {
+            let v = load_json(root, src)?;
+            let files = v.get("files").and_then(Value::as_array).ok_or_else(|| format!("{} 里没有 files", src))?;
+            let sum = |k: &str| -> f64 {
+                files.iter().map(|f| f.get(k).and_then(Value::as_f64).unwrap_or(0.0)).sum()
+            };
+            let viol = v.get("violations").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0);
+            let vc = v.get("violations_count").and_then(Value::as_f64).unwrap_or(f64::NAN);
+            if (vc - viol as f64).abs() > 0.01 {
+                return Err(format!("{} 写 violations_count={}，violations 有 {} 条", src, vc, viol));
+            }
+            expect_num(&m, "docs", files.len() as f64, 0.01)?;
+            expect_num(&m, "at1_paras", sum("at1_paras"), 0.01)?;
+            expect_num(&m, "boost_paras", sum("boost_paras"), 0.01)?;
+            expect_num(&m, "claims", v.get("claims").and_then(Value::as_f64).unwrap_or(f64::NAN), 0.01)?;
+            expect_num(&m, "violations_count", vc, 0.01)?;
+            Ok(format!(
+                "{} 份文档：{} 段说 @1 的全带分母、{} 段说变好的全带检验或否定；违规 {} 处",
+                files.len(),
+                sum("at1_paras") as i64,
+                sum("boost_paras") as i64,
+                viol
             ))
         }
         "manual" => {
@@ -3120,5 +3858,371 @@ mod tests {
     fn 来源文件不存在必须报错() {
         let e = err_of(&c("lines", "bench/results/没有这个文件.jsonl", json!({"lines": 1})));
         assert!(e.contains("读不了"), "{}", e);
+    }
+
+    #[test]
+    fn 失手图谱_失手数写少必须报错() {
+        let e = err_of(&c("missmap", "bench/results/gt_base.json", json!({"miss3": 4})));
+        assert!(e.contains("miss3 写 4") && e.contains("复算 5"), "{}", e);
+    }
+
+    #[test]
+    fn 失手图谱_near写多必须报错() {
+        let e = err_of(&c("missmap", "bench/results/gt_base.json", json!({"near": 5})));
+        assert!(e.contains("near 写 5") && e.contains("复算 4"), "{}", e);
+    }
+
+    #[test]
+    fn 失手图谱_p08名次写错必须报错() {
+        let e = err_of(&c("missmap", "bench/results/gt_base.json", json!({"p08_rank": 5})));
+        assert!(e.contains("p08_rank 写 5") && e.contains("复算 99"), "{}", e);
+    }
+
+    #[test]
+    fn 失手图谱_名单写错必须报错() {
+        let e = err_of(&c(
+            "missmap",
+            "bench/results/gt_base.json",
+            json!({"ids": ["A01", "A05", "P08", "T03"]}),
+        ));
+        assert!(e.contains("ids 写「A01,A05,P08,T03」") && e.contains("EX16"), "{}", e);
+    }
+
+    #[test]
+    fn 重启_改前at1写错必须报错() {
+        let e = err_of(&c(
+            "restart",
+            "bench/results/rebuild_orig_restart.json",
+            json!({"before": "rebuild_orig.json", "after": "rebuild_orig_restart.json",
+                   "again": "rebuild_orig_restart2.json", "at1_before": 72}),
+        ));
+        assert!(e.contains("at1_before 写 72") && e.contains("复算 71"), "{}", e);
+    }
+
+    #[test]
+    fn 重启_改后at1写错必须报错() {
+        let e = err_of(&c(
+            "restart",
+            "bench/results/rebuild_orig_restart.json",
+            json!({"before": "rebuild_orig.json", "after": "rebuild_orig_restart.json",
+                   "again": "rebuild_orig_restart2.json", "at1_after": 71}),
+        ));
+        assert!(e.contains("at1_after 写 71") && e.contains("复算 72"), "{}", e);
+    }
+
+    #[test]
+    fn 重启_动的题名单写错必须报错() {
+        let e = err_of(&c(
+            "restart",
+            "bench/results/rebuild_orig_restart.json",
+            json!({"before": "rebuild_orig.json", "after": "rebuild_orig_restart.json",
+                   "again": "rebuild_orig_restart2.json", "moved": ["A01"]}),
+        ));
+        assert!(e.contains("moved 写「A01」") && e.contains("复算「S01」"), "{}", e);
+    }
+
+    #[test]
+    fn 重启_再重启动数写错必须报错() {
+        let e = err_of(&c(
+            "restart",
+            "bench/results/rebuild_orig_restart.json",
+            json!({"before": "rebuild_orig.json", "after": "rebuild_orig_restart.json",
+                   "again": "rebuild_orig_restart2.json", "again_moved_n": 1}),
+        ));
+        assert!(e.contains("again_moved_n 写 1") && e.contains("复算 0"), "{}", e);
+    }
+
+    #[test]
+    fn 就绪闸_开闸at1写错必须报错() {
+        let e = err_of(&c("gate", "bench/results/gt_base.json", json!({"at1_gated": 71})));
+        assert!(e.contains("at1_gated 写 71") && e.contains("复算 72"), "{}", e);
+    }
+
+    #[test]
+    fn 就绪闸_不开闸at1写错必须报错() {
+        let e = err_of(&c("gate", "bench/results/gt_base.json", json!({"at1_ungated": 72})));
+        assert!(e.contains("at1_ungated 写 72") && e.contains("复算 71"), "{}", e);
+    }
+
+    #[test]
+    fn 就绪闸_缓存寿命写错必须报错() {
+        let e = err_of(&c("gate", "bench/results/gt_base.json", json!({"alias_ttl_s": 60})));
+        assert!(e.contains("alias_ttl_s 写 60") && e.contains("复算 1"), "{}", e);
+    }
+
+    #[test]
+    fn 就绪闸_差异名单写错必须报错() {
+        let e = err_of(&c("gate", "bench/results/gt_base.json", json!({"moved": []})));
+        assert!(e.contains("moved 写「（空）」") && e.contains("复算「S01」"), "{}", e);
+    }
+
+    #[test]
+    fn 脆弱库_m114第一数写错必须报错() {
+        let e = err_of(&c("flaky", "bench/results/v52_114_flaky.json", json!({"m114_first": 4})));
+        assert!(e.contains("m114_first 写 4") && e.contains("复算 3"), "{}", e);
+    }
+
+    #[test]
+    fn 脆弱库_m005第一数写错必须报错() {
+        let e = err_of(&c("flaky", "bench/results/v52_114_flaky.json", json!({"m005_first": 0})));
+        assert!(e.contains("m005_first 写 0") && e.contains("复算 1"), "{}", e);
+    }
+
+    #[test]
+    fn 脆弱库_at1范围写多必须报错() {
+        let e = err_of(&c("flaky", "bench/results/v52_114_flaky.json", json!({"at1_range": 2})));
+        assert!(e.contains("at1_range 写 2") && e.contains("复算 1"), "{}", e);
+    }
+
+    #[test]
+    fn 脆弱库_会动的题写错必须报错() {
+        let e = err_of(&c("flaky", "bench/results/v52_114_flaky.json", json!({"moved": ["A01", "S01"]})));
+        assert!(e.contains("moved 写「A01,S01」") && e.contains("复算「S01」"), "{}", e);
+    }
+
+    #[test]
+    fn 条件敏感_关键后挪动数写零必须报错() {
+        let e = err_of(&c(
+            "control",
+            "bench/results/v52_114_control.json",
+            json!({"off": [{"file": "v52_114_expand_off.json", "key": "expand.enabled", "diff": 0}]}),
+        ));
+        assert!(e.contains("v52_114_expand_off.json") && e.contains("复算 1 道"), "{}", e);
+    }
+
+    #[test]
+    fn 条件敏感_对照at1写错必须报错() {
+        let e = err_of(&c("control", "bench/results/v52_114_control.json", json!({"at1": 71})));
+        assert!(e.contains("at1 写 71") && e.contains("复算 72"), "{}", e);
+    }
+
+    #[test]
+    fn 条件敏感_三个键名写少必须报错() {
+        let e = err_of(&c(
+            "control",
+            "bench/results/v52_114_control.json",
+            json!({"off": [{"file": "v52_114_recency_off.json", "key": "recency_enabled", "diff": 0}],
+                   "keys": ["recency_enabled", "expand.enabled"]}),
+        ));
+        assert!(e.contains("要关的键写"), "{}", e);
+    }
+
+    #[test]
+    fn 条件敏感_挪动并集写错必须报错() {
+        let e = err_of(&c(
+            "control",
+            "bench/results/v52_114_control.json",
+            json!({"off": [{"file": "v52_114_expand_off.json", "key": "expand.enabled", "diff": 1},
+                            {"file": "v52_114_rewrite_off.json", "key": "query.rewrite", "diff": 1}],
+                   "moved": []}),
+        ));
+        assert!(e.contains("moved 写「（空）」") && e.contains("复算「M01」"), "{}", e);
+    }
+
+    #[test]
+    fn 写库顺序_倒序at3写错必须报错() {
+        let e = err_of(&c(
+            "order",
+            "bench/results/v52_114_reverse.json",
+            json!({"base": "v52_114.json", "reverse": "v52_114_reverse.json", "reverse_at3": 95}),
+        ));
+        assert!(e.contains("reverse_at3 写 95") && e.contains("复算 96"), "{}", e);
+    }
+
+    #[test]
+    fn 写库顺序_倒序挪动名单写错必须报错() {
+        let e = err_of(&c(
+            "order",
+            "bench/results/v52_114_reverse.json",
+            json!({"base": "v52_114.json", "reverse": "v52_114_reverse.json", "reverse_moved": ["M01"]}),
+        ));
+        assert!(e.contains("reverse_moved 写「M01」") && e.contains("复算「A01」"), "{}", e);
+    }
+
+    #[test]
+    fn 写库顺序_打乱挪动数写错必须报错() {
+        let e = err_of(&c(
+            "order",
+            "bench/results/v52_114_reverse.json",
+            json!({"base": "v52_114.json", "reverse": "v52_114_reverse.json",
+                   "shuffle": "v52_114_shuffle7.json", "shuffle_moved_n": 1}),
+        ));
+        assert!(e.contains("shuffle_moved_n 写 1") && e.contains("复算 0"), "{}", e);
+    }
+
+    #[test]
+    fn 写库顺序_逆序at1写错必须报错() {
+        let e = err_of(&c(
+            "order",
+            "bench/results/v52_114_reverse.json",
+            json!({"base": "v52_114.json", "reverse": "v52_114_reverse.json", "reverse_at1": 72}),
+        ));
+        assert!(e.contains("reverse_at1 写 72") && e.contains("复算 71"), "{}", e);
+    }
+
+    #[test]
+    fn 并发_档数写错必须报错() {
+        let e = err_of(&c(
+            "conc",
+            "bench/results/concurrency.json",
+            json!({"tiers": 4, "extra": ["concurrency32.json"]}),
+        ));
+        assert!(e.contains("tiers 写 4") && e.contains("复算 5"), "{}", e);
+    }
+
+    #[test]
+    fn 并发_每档命中写多必须报错() {
+        let e = err_of(&c(
+            "conc",
+            "bench/results/concurrency.json",
+            json!({"hit1": 217, "extra": ["concurrency32.json"]}),
+        ));
+        assert!(e.contains("hit@1 写 217") && e.contains("并发 1 是 216"), "{}", e);
+    }
+
+    #[test]
+    fn 并发_逐轮命中写错必须报错() {
+        let e = err_of(&c(
+            "conc",
+            "bench/results/concurrency.json",
+            json!({"per_round_each": [72, 72, 71], "extra": ["concurrency32.json"]}),
+        ));
+        assert!(e.contains("per_round@1 写 [72, 72, 71]"), "{}", e);
+    }
+
+    #[test]
+    fn 并发_错误数写多必须报错() {
+        let e = err_of(&c(
+            "conc",
+            "bench/results/concurrency.json",
+            json!({"errors": 1, "extra": ["concurrency32.json"]}),
+        ));
+        assert!(e.contains("errors 写 1") && e.contains("复算 0"), "{}", e);
+    }
+
+    #[test]
+    fn 吞吐_峰值qps写高必须报错() {
+        let e = err_of(&c(
+            "through",
+            "bench/results/concurrency.json",
+            json!({"files": ["concurrency.json", "concurrency32.json"], "qps_max": 21.0}),
+        ));
+        assert!(e.contains("qps_max 写 21") && e.contains("复算 20.2"), "{}", e);
+    }
+
+    #[test]
+    fn 吞吐_最大p50写错必须报错() {
+        let e = err_of(&c(
+            "through",
+            "bench/results/concurrency.json",
+            json!({"files": ["concurrency.json", "concurrency32.json"], "p50_max": 1900.0}),
+        ));
+        assert!(e.contains("p50_max 写 1900") && e.contains("复算 1950"), "{}", e);
+    }
+
+    #[test]
+    fn 吞吐_大库天花板写错必须报错() {
+        let e = err_of(&c(
+            "through",
+            "bench/results/concurrency.json",
+            json!({"files": ["concurrency.json", "concurrency32.json"],
+                   "warm": "concurrency_big_warm1.json", "big_qps": 10.0}),
+        ));
+        assert!(e.contains("big_qps 写 10") && e.contains("复算 13.4"), "{}", e);
+    }
+
+    #[test]
+    fn 吞吐_大库8并发p50写错必须报错() {
+        let e = err_of(&c(
+            "through",
+            "bench/results/concurrency.json",
+            json!({"files": ["concurrency.json", "concurrency32.json"],
+                   "big": "concurrency_big.json", "big_p50": 690.0}),
+        ));
+        assert!(e.contains("big_p50 写 690") && e.contains("复算 692.2"), "{}", e);
+    }
+
+    #[test]
+    fn 写压_读基线p50写错必须报错() {
+        let e = err_of(&c("wload", "bench/results/write_load.json", json!({"p50_8_base": 500.0})));
+        assert!(e.contains("p50_8_base 写 500") && e.contains("复算 493.3"), "{}", e);
+    }
+
+    #[test]
+    fn 写压_拖慢倍数写错必须报错() {
+        let e = err_of(&c("wload", "bench/results/write_load.json", json!({"ratio1": 2.5})));
+        assert!(e.contains("ratio1 写 2.5") && e.contains("复算 3.63"), "{}", e);
+    }
+
+    #[test]
+    fn 写压_单条写耗时写错必须报错() {
+        let e = err_of(&c("wload", "bench/results/write_load.json", json!({"p50_w1": 200.0})));
+        assert!(e.contains("p50_w1 写 200") && e.contains("复算 236.2"), "{}", e);
+    }
+
+    #[test]
+    fn 写压_去重条数写错必须报错() {
+        let e = err_of(&c("wload", "bench/results/write_load.json", json!({"dedup_w8": 20})));
+        assert!(e.contains("dedup_w8 写 20") && e.contains("复算 13"), "{}", e);
+    }
+
+    #[test]
+    fn 注入口径_命中写错必须报错() {
+        let e = err_of(&c("inject", "bench/results/inject_n3.json", json!({"at1": 71})));
+        assert!(e.contains("at1 写 71") && e.contains("复算 72"), "{}", e);
+    }
+
+    #[test]
+    fn 注入口径_差异名单写错必须报错() {
+        let e = err_of(&c(
+            "inject",
+            "bench/results/inject_n3.json",
+            json!({"diff": ["S01", "A01"]}),
+        ));
+        assert!(e.contains("diff 写「A01,S01」") && e.contains("复算「S01」"), "{}", e);
+    }
+
+    #[test]
+    fn 注入门限_低档at1写错必须报错() {
+        let e = err_of(&c(
+            "inject",
+            "bench/results/inject_n3.json",
+            json!({"floors": [{"file": "inject_n3_f0.3.json", "floor": "0.3", "at1": 60}]}),
+        ));
+        assert!(e.contains("inject_n3_f0.3.json 的 at1 写 60") && e.contains("复算 59"), "{}", e);
+    }
+
+    #[test]
+    fn 注入门限_高档零判写少必须报错() {
+        let e = err_of(&c(
+            "inject",
+            "bench/results/inject_n3.json",
+            json!({"floors": [{"file": "inject_n3_f0.5.json", "floor": "0.5", "empty": 70}]}),
+        ));
+        assert!(e.contains("inject_n3_f0.5.json 的 empty 写 70") && e.contains("复算 77"), "{}", e);
+    }
+
+    #[test]
+    fn 报分口径_分母段数写错必须报错() {
+        let e = err_of(&c("style", "bench/results/score_style.json", json!({"at1_paras": 50})));
+        assert!(e.contains("at1_paras 写 50") && e.contains("复算 54"), "{}", e);
+    }
+
+    #[test]
+    fn 报分口径_检验段数写错必须报错() {
+        let e = err_of(&c("style", "bench/results/score_style.json", json!({"boost_paras": 10})));
+        assert!(e.contains("boost_paras 写 10") && e.contains("复算 12"), "{}", e);
+    }
+
+    #[test]
+    fn 报分口径_文档数写错必须报错() {
+        let e = err_of(&c("style", "bench/results/score_style.json", json!({"docs": 33})));
+        assert!(e.contains("docs 写 33") && e.contains("复算 34"), "{}", e);
+    }
+
+    #[test]
+    fn 报分口径_违规数写多必须报错() {
+        let e = err_of(&c("style", "bench/results/score_style.json", json!({"violations_count": 3})));
+        assert!(e.contains("violations_count 写 3") && e.contains("复算 0"), "{}", e);
     }
 }

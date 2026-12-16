@@ -1,6 +1,6 @@
-# Memory Retrieval Bench 0.53 (English)
+# Memory Retrieval Bench 0.54 (English)
 
-中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.53（发布包 0.53）。0.53 一个字都没改题库，只把 0.52 挂账的「假题」那一维补测完。
+中文原版见 `README.md`；题目、判分口径和指纹与中文版完全一致，这一页只是给英文读者的入口。题库版本 0.54（发布包 0.54）。0.54 一个字都没改题库，只把 0.52 挂账的「假题」那一维补测完。
 
 **Online pages:** <https://masker-hash.github.io/memory-bench/> — seven single-file pages; to actually run the bench, start your memory store locally or download the package and follow `AGENT.md`.
 
@@ -47,7 +47,7 @@ Check `/health` first: `embed_quality` must name a real embedding model. If it s
 
 **It also names the five questions dragging the score down.** Every run prints the five worst-ranked questions (`worst5` in the score sheet: id, band, that question's nDCG, and where the gold landed). For this release they are `P08 pref 0.000` (gold outside the top five), `HO26 count 0.296` and `M09 multi 0.296` (both need three memories found, only one made the top five and at position 2), `M01 multi 0.307`, `A01 alias 0.387` (gold at position 5). If you want to move this number, start there instead of tuning blindly.
 
-## The abstention curve (what 0.53 added)
+## The abstention curve (what 0.54 added)
 
 Same empty store, same requests, 14 absent questions and 100 real questions asked side by side. Only the injection `floor` moves:
 
