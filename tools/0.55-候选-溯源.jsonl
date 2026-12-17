@@ -8,7 +8,23 @@
 {"id": "SRC08", "band": "provenance", "claim": "垃圾要等晚上八点以后才扔", "gold": ["m063"], "must_have": ["晚上八点"], "src_type": "supported"}
 {"id": "SRC09", "band": "provenance", "claim": "衣服每周三和周日洗，衬衫单独手洗", "gold": ["m061"], "must_have": ["周三", "周日", "衬衫单独手洗"], "src_type": "supported"}
 {"id": "SRC10", "band": "provenance", "claim": "备用钥匙放在门口消防栓箱上面", "gold": ["m082"], "must_have": ["消防栓"], "src_type": "supported"}
+{"id": "SRC11", "band": "provenance", "claim": "NAS 是两盘位，插了两块 8T 硬盘做镜像", "gold": ["m001"], "must_have": ["两盘位", "8T", "镜像"], "src_type": "supported"}
+{"id": "SRC12", "band": "provenance", "claim": "我一般十二点睡，早上七点起", "gold": ["m036"], "must_have": ["十二点", "七点起"], "src_type": "supported"}
+{"id": "SRC13", "band": "provenance", "claim": "记账表放在云盘「财务」文件夹，一年一个文件", "gold": ["m041"], "must_have": ["财务", "收支-年份"], "src_type": "supported"}
+{"id": "SRC14", "band": "provenance", "claim": "家里扫地机原来定每天上午十点扫，只扫客厅和卧室", "gold": ["m008"], "must_have": ["每天上午十点", "客厅和卧室"], "src_type": "supported"}
+{"id": "SRC15", "band": "provenance", "claim": "扫地机改到早上七点半，因为上午经常出门", "gold": ["m049"], "must_have": ["七点半", "出门"], "src_type": "supported"}
+{"id": "SRC16", "band": "provenance", "claim": "周会改到周二上午十点，因为周一上午客户有例会", "gold": ["m056"], "must_have": ["周二上午十点", "例会"], "src_type": "supported"}
+{"id": "SRC17", "band": "provenance", "claim": "智能音箱基本只当定时器和问天气用", "gold": ["m060"], "must_have": ["定时器", "天气"], "src_type": "supported"}
+{"id": "SRC18", "band": "provenance", "claim": "备用机是 8G 内存，只装了两个应用，专门收验证码", "gold": ["m132"], "must_have": ["8G", "验证码"], "src_type": "supported"}
+{"id": "SRC19", "band": "provenance", "claim": "公司门禁刷脸，访客要在一楼登记", "gold": ["m076"], "must_have": ["刷脸", "一楼登记"], "src_type": "supported"}
+{"id": "SRC20", "band": "provenance", "claim": "宽带千兆，实测能跑到九百多，上传只有五十", "gold": ["m077"], "must_have": ["千兆", "九百多", "五十"], "src_type": "supported"}
+{"id": "SRC21", "band": "provenance", "claim": "常备药放在厨房第二个抽屉：退烧药、肠胃药、创可贴", "gold": ["m035"], "must_have": ["厨房第二个抽屉", "退烧药"], "src_type": "supported"}
+{"id": "SRC22", "band": "provenance", "claim": "客户材料偏好结论先行，正文不超过十页，数据放附录", "gold": ["m026"], "must_have": ["结论先行", "十页", "附录"], "src_type": "supported"}
 {"id": "SRC-N01", "band": "provenance", "claim": "路由器是 2025 年 5 月换的", "gold": [], "must_have": [], "src_type": "contradicted"}
 {"id": "SRC-N02", "band": "provenance", "claim": "家里养了两只猫", "gold": [], "must_have": [], "src_type": "contradicted"}
 {"id": "SRC-N03", "band": "provenance", "claim": "仓库盘是 16T 的", "gold": [], "must_have": [], "src_type": "contradicted"}
 {"id": "SRC-N04", "band": "provenance", "claim": "体检改到了 11 月 20 号", "gold": [], "must_have": [], "src_type": "contradicted"}
+{"id": "SRC-N05", "band": "provenance", "claim": "我的驾照是 2020 年考的", "gold": [], "must_have": [], "src_type": "contradicted"}
+{"id": "SRC-N06", "band": "provenance", "claim": "家里养了一只狗叫团子", "gold": [], "must_have": [], "src_type": "contradicted"}
+{"id": "SRC-N07", "band": "provenance", "claim": "我夏天空调固定开 22 度", "gold": [], "must_have": [], "src_type": "contradicted"}
+{"id": "SRC-N08", "band": "provenance", "claim": "报销单每月 10 号前交", "gold": [], "must_have": [], "src_type": "contradicted"}
