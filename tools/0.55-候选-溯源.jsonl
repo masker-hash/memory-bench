@@ -1,0 +1,14 @@
+{"id": "SRC01", "band": "provenance", "claim": "路由器是 Wi-Fi 7 的，型号 BE6500", "gold": ["m005"], "must_have": ["BE6500", "Wi-Fi 7"], "src_type": "supported"}
+{"id": "SRC02", "band": "provenance", "claim": "主密码只写在纸上，收在书房抽屉", "gold": ["m033"], "must_have": ["主密码", "书房抽屉"], "src_type": "supported"}
+{"id": "SRC03", "band": "provenance", "claim": "台式机的显卡是 3060", "gold": ["m002"], "must_have": ["3060"], "src_type": "supported"}
+{"id": "SRC04", "band": "provenance", "claim": "笔记本内存是焊在主板上的，连插槽都没有", "gold": ["m010"], "must_have": ["焊在主板", "连插槽都没有"], "src_type": "supported"}
+{"id": "SRC05", "band": "provenance", "claim": "移动硬盘是 2T 的，专门放素材", "gold": ["m133"], "must_have": ["2T", "素材"], "src_type": "supported"}
+{"id": "SRC06", "band": "provenance", "claim": "体检改到 12 月 3 号，其他要求不变", "gold": ["m051"], "must_have": ["12 月 3 号"], "src_type": "supported"}
+{"id": "SRC07", "band": "provenance", "claim": "青禾一期上线推到 11 月底，客户那边盘点没做完", "gold": ["m052"], "must_have": ["11 月底", "盘点"], "src_type": "supported"}
+{"id": "SRC08", "band": "provenance", "claim": "垃圾要等晚上八点以后才扔", "gold": ["m063"], "must_have": ["晚上八点"], "src_type": "supported"}
+{"id": "SRC09", "band": "provenance", "claim": "衣服每周三和周日洗，衬衫单独手洗", "gold": ["m061"], "must_have": ["周三", "周日", "衬衫单独手洗"], "src_type": "supported"}
+{"id": "SRC10", "band": "provenance", "claim": "备用钥匙放在门口消防栓箱上面", "gold": ["m082"], "must_have": ["消防栓"], "src_type": "supported"}
+{"id": "SRC-N01", "band": "provenance", "claim": "路由器是 2025 年 5 月换的", "gold": [], "must_have": [], "src_type": "contradicted"}
+{"id": "SRC-N02", "band": "provenance", "claim": "家里养了两只猫", "gold": [], "must_have": [], "src_type": "contradicted"}
+{"id": "SRC-N03", "band": "provenance", "claim": "仓库盘是 16T 的", "gold": [], "must_have": [], "src_type": "contradicted"}
+{"id": "SRC-N04", "band": "provenance", "claim": "体检改到了 11 月 20 号", "gold": [], "must_have": [], "src_type": "contradicted"}
