@@ -48,3 +48,13 @@
 {"id": "SRC-N16", "band": "provenance", "claim": "爸妈家的扫地机改成七点半扫了", "gold": ["m128"], "must_have": ["还是每天上午十点扫"], "src_type": "contradicted"}
 {"id": "SRC-N17", "band": "provenance", "claim": "我的车现在还在开，没卖", "gold": ["m069"], "must_have": ["车去年卖了"], "src_type": "contradicted"}
 {"id": "SRC-N18", "band": "provenance", "claim": "家里现在用的还是第三方云盘", "gold": ["m054"], "must_have": ["不再用第三方"], "src_type": "contradicted"}
+{"id": "SRC-N19", "band": "provenance", "claim": "我爱人的生日是农历八月十六，每年按农历过。", "gold": ["m108"], "must_have": ["阳历 3 月 20 号", "阳历"], "src_type": "contradicted"}
+{"id": "SRC-N20", "band": "provenance", "claim": "公司工位上那台显示器是 27 寸 4K，字调大了一档。", "gold": ["m115"], "must_have": ["24 寸", "1080p"], "src_type": "contradicted"}
+{"id": "SRC-N21", "band": "provenance", "claim": "青禾那个客户喜欢细节全铺开，越厚越好。", "gold": ["m026"], "must_have": ["结论先行", "十页"], "src_type": "contradicted"}
+{"id": "SRC-N22", "band": "provenance", "claim": "上一个团队要求提交信息写成「类型: 一句话」，只用四种类型。", "gold": ["m127"], "must_have": ["写满三行", "影响范围"], "src_type": "contradicted"}
+{"id": "SRC-N23", "band": "provenance", "claim": "公司用的云盘也是自建的，不再用第三方。", "gold": ["m134"], "must_have": ["第三方", "企业版"], "src_type": "contradicted"}
+{"id": "SRC-N24", "band": "provenance", "claim": "二老住的那套旧房，物业费每月 5 号交，自动扣。", "gold": ["m101"], "must_have": ["每月 10 号", "柜台"], "src_type": "contradicted"}
+{"id": "SRC-N25", "band": "provenance", "claim": "自家屋里卧室那台空调常年开 28 度。", "gold": ["m012"], "must_have": ["26 度", "风口朝上"], "src_type": "contradicted"}
+{"id": "SRC-N26", "band": "provenance", "claim": "对象考本那年是 2018 年，准驾车型 C1。", "gold": ["m102"], "must_have": ["爱人的驾照", "2021 年"], "src_type": "contradicted"}
+{"id": "SRC-N27", "band": "provenance", "claim": "公司开会放 PPT 的那台电脑是 M2 Air，16G 内存。", "gold": ["m113"], "must_have": ["旧笔记本", "八年前"], "src_type": "contradicted"}
+{"id": "SRC-N28", "band": "provenance", "claim": "我个人的体检排在 11 月。", "gold": ["m051"], "must_have": ["12 月 3 号", "排不上"], "src_type": "contradicted"}
