@@ -38,3 +38,13 @@
 {"id": "SRC30", "band": "provenance", "claim": "给客户报价是按工作量折算的，每人每天 2500 元，税费包了但差旅另算", "gold": ["m072"], "must_have": ["按人天算", "含税不含差旅"], "src_type": "supported", "claim_style": "paraphrase"}
 {"id": "SRC31", "band": "provenance", "claim": "今年三月发过一次烧，最高到 38.5 度，吃药睡了一整天，没去医院", "gold": ["m083"], "must_have": ["烧到 38 度 5", "吃了退烧药睡一天就好了"], "src_type": "supported", "claim_style": "paraphrase"}
 {"id": "SRC32", "band": "provenance", "claim": "床品每半个月换洗一回，不跟衣服混在一起洗", "gold": ["m116"], "must_have": ["两周洗一次", "和衣服分开洗"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC-N09", "band": "provenance", "claim": "新手机是 12G 内存", "gold": ["m053"], "must_have": ["16G 内存"], "src_type": "contradicted"}
+{"id": "SRC-N10", "band": "provenance", "claim": "仓库盘换成 4T 了", "gold": ["m055"], "must_have": ["换成 8T"], "src_type": "contradicted"}
+{"id": "SRC-N11", "band": "provenance", "claim": "青禾一期原计划 12 月底上线", "gold": ["m024"], "must_have": ["10 月底"], "src_type": "contradicted"}
+{"id": "SRC-N12", "band": "provenance", "claim": "我喝咖啡会加糖加奶", "gold": ["m011"], "must_have": ["不加糖也不加奶"], "src_type": "contradicted"}
+{"id": "SRC-N13", "band": "provenance", "claim": "夏天空调固定开 24 度", "gold": ["m012"], "must_have": ["26 度"], "src_type": "contradicted"}
+{"id": "SRC-N14", "band": "provenance", "claim": "公司组织的体检排在 12 月", "gold": ["m130"], "must_have": ["11 月"], "src_type": "contradicted"}
+{"id": "SRC-N15", "band": "provenance", "claim": "羽毛球现在还是每周三晚上打", "gold": ["m050"], "must_have": ["改到周四晚上"], "src_type": "contradicted"}
+{"id": "SRC-N16", "band": "provenance", "claim": "爸妈家的扫地机改成七点半扫了", "gold": ["m128"], "must_have": ["还是每天上午十点扫"], "src_type": "contradicted"}
+{"id": "SRC-N17", "band": "provenance", "claim": "我的车现在还在开，没卖", "gold": ["m069"], "must_have": ["车去年卖了"], "src_type": "contradicted"}
+{"id": "SRC-N18", "band": "provenance", "claim": "家里现在用的还是第三方云盘", "gold": ["m054"], "must_have": ["不再用第三方"], "src_type": "contradicted"}
