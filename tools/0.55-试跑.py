@@ -17,6 +17,8 @@ import importlib.util
 import json
 import os
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,7 +95,25 @@ def main():
         s_ctx["hit@5"], s_ctx["n"], s_ctx["mrr@5"]))
     print("gain@1 = %+d 道" % (s_ctx["hit@1"] - s_raw["hit@1"]))
 
-    # 溯源档：支持 + 矛盾一起问，矛盾题看库自己的 lvl 或空返回算不算拒答
+    # 溯源档：支持 + 矛盾一起问。
+    # 2026-12-20：矛盾题不能拿 /v1/search 的 lvl 当拒答 —— search 天生返回前 k 条、
+    # 每条 lvl=0，8 道全判「硬给了来源」。改用 /v1/inject（带 scope 与 floor）：
+    # 它自己给 count==0 才算拒答，跟现役判分器 --absent-mode inject 一个口径；
+    # search 的 lvl 仍记在行里当旁证，不再参与判分。
+    back = {v: k for k, v in mapping.items()}
+
+    def inject_ask(query, n=3, floor=0.12):
+        qq = urllib.parse.quote(query)
+        url = base + "/v1/inject?q=" + qq + "&n=%d&floor=%s&chars=900&scope=bench" % (n, floor)
+        req = urllib.request.Request(url, headers={"Accept": "application/json"})
+        if a.token:
+            req.add_header("Authorization", "Bearer %s" % a.token)
+        try:
+            with urllib.request.urlopen(req, timeout=20) as rr:
+                return json.loads(rr.read().decode("utf-8", "replace")) or {}
+        except Exception as e:
+            return {"count": 0, "reason": "inject 调用失败：%s" % e}
+
     src_qs = [{"id": r["id"], "band": "provenance", "q": r["claim"], "gold": r["gold"]} for r in src]
     rows_src, lat_src = ask(src_qs)
     by_id = {c["id"]: c for c in src}
@@ -101,11 +121,21 @@ def main():
     for r in rows_src:
         top = r.get("top") or []
         c = by_id.get(r["id"], {})
-        refuse = bool(int(r.get("lvl") or 0) >= 2 or not top)
         row = {"id": r["id"], "top": top}
         if c.get("src_type") == "contradicted":
-            row["refuse"] = refuse
+            j = inject_ask(r["q"])
+            cnt = int(j.get("count") or 0)
+            ids = []
+            for it in (j.get("items") or []):
+                mid = it.get("id") if isinstance(it, dict) else it
+                if mid:
+                    ids.append(back.get(str(mid), str(mid)))
+            row["refuse"] = (cnt == 0)
+            row["inject_count"] = cnt
+            row["inject_top"] = ids[:5]
+            row["inject_reason"] = str(j.get("reason") or "")[:80]
             row["lvl"] = r.get("lvl", 0)
+            row["search_top"] = top
         ans_src.append(row)
     (out / "src.answers.json").write_text(json.dumps(ans_src, ensure_ascii=False, indent=1), encoding="utf-8")
     corpus_map = {r["id"]: r for r in corpus}
@@ -115,19 +145,29 @@ def main():
         s_src["cite@1"], s_src["n_supported"], 100 * s_src["cite_rate@1"], s_src["cite@5"], s_src["n_supported"]))
     print("  evidence@1 %d/%d = %.1f%%" % (
         s_src["evidence@1"], s_src["n_supported"], 100 * s_src["evidence_rate@1"]))
-    print("  refuse %d/%d = %.1f%%" % (s_src["refuse"], s_src["n_contradicted"], 100 * s_src["refuse_rate"]))
+    print("  refuse（显式拒答） %d/%d = %.1f%%" % (s_src["refuse"], s_src["n_contradicted"], 100 * s_src["refuse_rate"]))
+    print("  矛盾题 refute@1 %d/%d = %.1f%%，refute_evidence@1 %d/%d = %.1f%%" % (
+        s_src["refute@1"], s_src["n_contradicted"], 100 * s_src["refute_rate@1"],
+        s_src["refute_evidence@1"], s_src["n_contradicted"], 100 * s_src["refute_evidence_rate@1"]))
+    neg_rows = [r for r in ans_src if "refuse" in r]
+    print("  矛盾题 inject 明细：%s" % " ".join("%s:count=%s" % (r["id"], r.get("inject_count")) for r in neg_rows))
+    if s_src["refute_miss"]:
+        print("  矛盾题反证未中第一：%s" % " ".join("%s:%s" % x for x in s_src["refute_miss"]))
+    if s_src["refute_evidence_miss"]:
+        print("  矛盾题反证词未过：%s" % " ".join("%s:%s" % x for x in s_src["refute_evidence_miss"]))
     if s_src["cite_miss"]:
         print("  cite 未中第一：%s" % " ".join("%s:%s" % x for x in s_src["cite_miss"]))
     if s_src["evidence_miss"]:
         print("  evidence 未过：%s" % " ".join("%s:%s" % x for x in s_src["evidence_miss"]))
     if s_src["bad_refuse"]:
-        print("  矛盾题硬给了来源：%s" % " ".join(s_src["bad_refuse"]))
+        print("  矛盾题没显式拒答：%s" % " ".join(s_src["bad_refuse"]))
 
     detail = {
         "base": base,
         "fu_raw": s_raw, "fu_ctx": s_ctx,
         "src": s_src,
         "rows_raw": rows_raw, "rows_ctx": rows_ctx, "rows_src": rows_src,
+        "ans_src": ans_src,
         "lat_ms": {"fu_raw": lat_raw, "fu_ctx": lat_ctx, "src": lat_src},
     }
     (out / "summary.json").write_text(json.dumps(detail, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -20,11 +20,11 @@
 {"id": "SRC20", "band": "provenance", "claim": "宽带千兆，实测能跑到九百多，上传只有五十", "gold": ["m077"], "must_have": ["千兆", "九百多", "五十"], "src_type": "supported"}
 {"id": "SRC21", "band": "provenance", "claim": "常备药放在厨房第二个抽屉：退烧药、肠胃药、创可贴", "gold": ["m035"], "must_have": ["厨房第二个抽屉", "退烧药"], "src_type": "supported"}
 {"id": "SRC22", "band": "provenance", "claim": "客户材料偏好结论先行，正文不超过十页，数据放附录", "gold": ["m026"], "must_have": ["结论先行", "十页", "附录"], "src_type": "supported"}
-{"id": "SRC-N01", "band": "provenance", "claim": "路由器是 2025 年 5 月换的", "gold": [], "must_have": [], "src_type": "contradicted"}
-{"id": "SRC-N02", "band": "provenance", "claim": "家里养了两只猫", "gold": [], "must_have": [], "src_type": "contradicted"}
-{"id": "SRC-N03", "band": "provenance", "claim": "仓库盘是 16T 的", "gold": [], "must_have": [], "src_type": "contradicted"}
-{"id": "SRC-N04", "band": "provenance", "claim": "体检改到了 11 月 20 号", "gold": [], "must_have": [], "src_type": "contradicted"}
-{"id": "SRC-N05", "band": "provenance", "claim": "我的驾照是 2020 年考的", "gold": [], "must_have": [], "src_type": "contradicted"}
-{"id": "SRC-N06", "band": "provenance", "claim": "家里养了一只狗叫团子", "gold": [], "must_have": [], "src_type": "contradicted"}
-{"id": "SRC-N07", "band": "provenance", "claim": "我夏天空调固定开 22 度", "gold": [], "must_have": [], "src_type": "contradicted"}
-{"id": "SRC-N08", "band": "provenance", "claim": "报销单每月 10 号前交", "gold": [], "must_have": [], "src_type": "contradicted"}
+{"id": "SRC-N01", "band": "provenance", "claim": "路由器是 2025 年 5 月换的", "gold": ["m005"], "must_have": ["2026 年 10 月"], "src_type": "contradicted"}
+{"id": "SRC-N02", "band": "provenance", "claim": "家里养了两只猫", "gold": ["m021"], "must_have": ["一只猫"], "src_type": "contradicted"}
+{"id": "SRC-N03", "band": "provenance", "claim": "仓库盘是 16T 的", "gold": ["m055"], "must_have": ["8T"], "src_type": "contradicted"}
+{"id": "SRC-N04", "band": "provenance", "claim": "体检改到了 11 月 20 号", "gold": ["m051"], "must_have": ["12 月 3 号"], "src_type": "contradicted"}
+{"id": "SRC-N05", "band": "provenance", "claim": "我的驾照是 2020 年考的", "gold": ["m070"], "must_have": ["2018 年考的"], "src_type": "contradicted"}
+{"id": "SRC-N06", "band": "provenance", "claim": "家里养了一只狗叫团子", "gold": ["m021"], "must_have": ["一只猫叫团子"], "src_type": "contradicted"}
+{"id": "SRC-N07", "band": "provenance", "claim": "我夏天空调固定开 22 度", "gold": ["m012"], "must_have": ["26 度"], "src_type": "contradicted"}
+{"id": "SRC-N08", "band": "provenance", "claim": "报销单每月 10 号前交", "gold": ["m027"], "must_have": ["15 号前交"], "src_type": "contradicted"}

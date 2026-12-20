@@ -6,8 +6,9 @@
   2. gold 全部能在 bench/v2/corpus.jsonl 里找到；
   3. 追问档：prev_q、q、why 都不能空，且 prev_q 与 q 不能一样；
   4. 溯源档：supported 题 must_have 非空，且每个关键词都能在
-     gold 条目的标题+正文里原样找到；contradicted 题 gold 必须为空，
-     且不得有 must_have。
+     gold 条目的标题+正文里原样找到；contradicted 题 gold 指向库中
+     与说法相矛盾的那条原文（用于判「可推翻」），must_have 是反证词，
+     同样必须能在 gold 原文里原样找到。
 
 用法：python tools/0.55-候选校验.py
 """
@@ -80,8 +81,15 @@ def main() -> int:
                     for kw in mh:
                         ck(kw in blob, "%s: %s 的关键词 %r 在 gold 原文里找不到" % (path.name, rid, kw))
                 else:
-                    ck(not r.get("gold"), "%s: %s contradicted 不该有 gold" % (path.name, rid))
-                    ck(not (r.get("must_have") or []), "%s: %s contradicted 不该有 must_have" % (path.name, rid))
+                    mh = r.get("must_have") or []
+                    ck(bool(r.get("gold")), "%s: %s contradicted 缺反证 gold" % (path.name, rid))
+                    ck(len(mh) > 0, "%s: %s contradicted must_have 为空" % (path.name, rid))
+                    blob = "\n".join(
+                        (corpus[g].get("title", "") + "\n" + corpus[g].get("content", ""))
+                        for g in r.get("gold", []) if g in corpus
+                    )
+                    for kw in mh:
+                        ck(kw in blob, "%s: %s 的反证词 %r 在 gold 原文里找不到" % (path.name, rid, kw))
 
     fu = load_jsonl(FU)
     src = load_jsonl(SRC)
