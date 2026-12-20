@@ -39,6 +39,7 @@ jobs:
           python tools/0.55-判分.py --check
           python tools/0.55-试跑.py --help > /dev/null
           python tools/0.55-词面基线.py --backend lex > /dev/null
+          python tools/0.55-报告.py --help > /dev/null
       - name: 报分口径（README/docs/交接/台账里说 @1 必须带分母、讲差异必须带检验）
         run: python tools/报分口径.py
       - name: 其它工具能起来（只验 --help，不连服务）
