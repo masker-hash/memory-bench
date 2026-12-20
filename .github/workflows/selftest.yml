@@ -33,6 +33,12 @@ jobs:
         run: python tools/自测.py
       - name: 结论归位（每条在册结论都要落在九个维度之一，漏了这里红）
         run: python tools/总览.py --check
+      - name: 0.55 扩题工具（候选题校验 / 判分器自检 / 离线基线可复算）
+        run: |
+          python tools/0.55-候选校验.py
+          python tools/0.55-判分.py --check
+          python tools/0.55-试跑.py --help > /dev/null
+          python tools/0.55-词面基线.py --backend lex > /dev/null
       - name: 报分口径（README/docs/交接/台账里说 @1 必须带分母、讲差异必须带检验）
         run: python tools/报分口径.py
       - name: 其它工具能起来（只验 --help，不连服务）
