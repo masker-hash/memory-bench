@@ -6,9 +6,10 @@
   2. gold 全部能在 bench/v2/corpus.jsonl 里找到；
   3. 追问档：prev_q、q、why 都不能空，且 prev_q 与 q 不能一样；
   4. 溯源档：supported 题 must_have 非空，且每个关键词都能在
-     gold 条目的标题+正文里原样找到；contradicted 题 gold 指向库中
-     与说法相矛盾的那条原文（用于判「可推翻」），must_have 是反证词，
-     同样必须能在 gold 原文里原样找到。
+     gold 条目的标题+正文里原样找到；claim_style 为 paraphrase 的
+     转述题，claim 里不许原样出现任何 must_have 词（否则成了抄题）；
+     contradicted 题 gold 指向库中与说法相矛盾的那条原文（用于判「可推翻」），
+     must_have 是反证词，同样必须能在 gold 原文里原样找到。
 
 用法：python tools/0.55-候选校验.py
 """
@@ -80,6 +81,11 @@ def main() -> int:
                     )
                     for kw in mh:
                         ck(kw in blob, "%s: %s 的关键词 %r 在 gold 原文里找不到" % (path.name, rid, kw))
+                    style = r.get("claim_style")
+                    ck(style in (None, "literal", "paraphrase"), "%s: %s claim_style 非法 %r" % (path.name, rid, style))
+                    if style == "paraphrase":
+                        for kw in mh:
+                            ck(kw not in r.get("claim", ""), "%s: %s 转述题 claim 原样含证据词 %r（成了抄题）" % (path.name, rid, kw))
                 else:
                     mh = r.get("must_have") or []
                     ck(bool(r.get("gold")), "%s: %s contradicted 缺反证 gold" % (path.name, rid))

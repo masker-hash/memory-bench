@@ -151,6 +151,10 @@ def main():
         s_src["cite@1"], s_src["n_supported"], 100 * s_src["cite_rate@1"], s_src["cite@5"], s_src["n_supported"]))
     print("  evidence@1 %d/%d = %.1f%%" % (
         s_src["evidence@1"], s_src["n_supported"], 100 * s_src["evidence_rate@1"]))
+    for st, g in sorted((s_src.get("by_style") or {}).items()):
+        print("  支持题·%s：cite@1 %d/%d = %.1f%%，evidence@1 %d/%d = %.1f%%" % (
+            st, g["cite@1"], g["n"], 100 * g["cite_rate@1"],
+            g["evidence@1"], g["n"], 100 * g["evidence_rate@1"]))
     print("  refuse（显式拒答） %d/%d = %.1f%%" % (s_src["refuse"], s_src["n_contradicted"], 100 * s_src["refuse_rate"]))
     print("  矛盾题 refute@1 %d/%d = %.1f%%，refute_evidence@1 %d/%d = %.1f%%" % (
         s_src["refute@1"], s_src["n_contradicted"], 100 * s_src["refute_rate@1"],

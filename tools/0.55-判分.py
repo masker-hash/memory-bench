@@ -5,7 +5,8 @@
   · 追问档：分别传只送本轮的问法（--fu-raw）与拼上上一轮问句的问法（--fu-ctx），
     各算 @1/@3/@5/MRR，再报 gain = ctx@1 - raw@1 和名次变化的题。
   · 溯源档：支持题算 cite@1（第一条就是 gold）与 evidence@1
-    （第一条原文里 must_have 全部原样出现）；矛盾题算三样：refute@1
+    （第一条原文里 must_have 全部原样出现；按 claim_style 分 literal / paraphrase 两组单报）；
+    矛盾题算三样：refute@1
     （第一条就是与说法相矛盾的原文 gold）、refute_evidence@1（第一条原文含反证词）、
     refuse（行里 refuse=true，即 /v1/inject 自己给 count==0）。
     refuse 是显式拒答能力，refute 是「可被推翻」；两者分开报，不混算。
@@ -92,12 +93,17 @@ def score_src(answers, cands, corpus):
     cite1 = cite5 = ev = 0
     cite_miss = []
     ev_miss = []
+    by_style = {}
     for c in sup:
+        style = c.get("claim_style") or "literal"
+        g = by_style.setdefault(style, {"n": 0, "cite@1": 0, "evidence@1": 0})
+        g["n"] += 1
         a = answers.get(c["id"])
         top = a["top"] if a else []
         r = first_rank(top, set(c["gold"]))
         cite1 += r <= 1
         cite5 += r <= 5
+        g["cite@1"] += r <= 1
         if r > 1:
             cite_miss.append((c["id"], r))
         blob = ""
@@ -106,8 +112,12 @@ def score_src(answers, cands, corpus):
             blob = cc.get("title", "") + "\n" + cc.get("content", "")
         if all(k in blob for k in c.get("must_have") or []) and c.get("must_have"):
             ev += 1
+            g["evidence@1"] += 1
         else:
             ev_miss.append((c["id"], top[0] if top else None))
+    for g in by_style.values():
+        g["cite_rate@1"] = g["cite@1"] / g["n"] if g["n"] else 0.0
+        g["evidence_rate@1"] = g["evidence@1"] / g["n"] if g["n"] else 0.0
     refuse = 0
     bad_refuse = []
     ref1 = refev = 0
@@ -142,6 +152,7 @@ def score_src(answers, cands, corpus):
         "refuse": refuse, "refuse_rate": refuse / nn if nn else 0.0,
         "cite_miss": cite_miss, "evidence_miss": ev_miss,
         "refute_miss": ref_miss, "refute_evidence_miss": ref_ev_miss, "bad_refuse": bad_refuse,
+        "by_style": by_style,
     }
 
 
@@ -167,15 +178,20 @@ def check():
     src = [
         {"id": "S1", "gold": ["m1"], "must_have": ["BE6500", "Wi-Fi 7"], "src_type": "supported"},
         {"id": "S2", "gold": ["m1"], "must_have": ["BE6500", "不存在的词"], "src_type": "supported"},
+        {"id": "S3", "gold": ["m1"], "must_have": ["BE6500"], "src_type": "supported", "claim_style": "paraphrase"},
         {"id": "N1", "gold": ["m2"], "must_have": ["一只猫"], "src_type": "contradicted"},
         {"id": "N2", "gold": ["m1"], "must_have": ["BE6500"], "src_type": "contradicted"},
     ]
     ans = {"S1": {"top": ["m1"], "refuse": False}, "S2": {"top": ["m1"], "refuse": False},
+           "S3": {"top": ["m1"], "refuse": False},
            "N1": {"top": ["m2"], "refuse": True}, "N2": {"top": ["m2"], "refuse": False}}
     s = score_src(ans, src, corpus)
     tests += [
-        ("溯源 cite@1 只有第一条算", s["cite@1"] == 2),
-        ("溯源 evidence 缺词就不算", s["evidence@1"] == 1),
+        ("溯源 cite@1 只有第一条算", s["cite@1"] == 3),
+        ("溯源 evidence 缺词就不算", s["evidence@1"] == 2),
+        ("转述题单独分组：n=1、cite=1、evidence=1", s["by_style"]["paraphrase"]["n"] == 1
+         and s["by_style"]["paraphrase"]["cite@1"] == 1 and s["by_style"]["paraphrase"]["evidence@1"] == 1),
+        ("原样题分组仍是 n=2、evidence=1", s["by_style"]["literal"]["n"] == 2 and s["by_style"]["literal"]["evidence@1"] == 1),
         ("矛盾题第一条是反证原文算 refute@1", s["refute@1"] == 1),
         ("矛盾题第一条含反证词算 refute_evidence@1", s["refute_evidence@1"] == 1),
         ("矛盾题只认显式 refuse 标志", s["refuse"] == 1),
@@ -239,6 +255,10 @@ def main() -> int:
             print("  evidence@1 %d/%d = %.1f%%" % (
                 s["evidence@1"], s["n_supported"], 100 * s["evidence_rate@1"]))
             print("  refuse %d/%d = %.1f%%" % (s["refuse"], s["n_contradicted"], 100 * s["refuse_rate"]))
+            for st, g in sorted((s.get("by_style") or {}).items()):
+                print("  支持题·%s：cite@1 %d/%d = %.1f%%，evidence@1 %d/%d = %.1f%%" % (
+                    st, g["cite@1"], g["n"], 100 * g["cite_rate@1"],
+                    g["evidence@1"], g["n"], 100 * g["evidence_rate@1"]))
             print("  矛盾题 refute@1 %d/%d = %.1f%%，refute_evidence@1 %d/%d = %.1f%%" % (
                 s["refute@1"], s["n_contradicted"], 100 * s["refute_rate@1"],
                 s["refute_evidence@1"], s["n_contradicted"], 100 * s["refute_evidence_rate@1"]))

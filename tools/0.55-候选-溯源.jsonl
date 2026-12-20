@@ -28,3 +28,13 @@
 {"id": "SRC-N06", "band": "provenance", "claim": "家里养了一只狗叫团子", "gold": ["m021"], "must_have": ["一只猫叫团子"], "src_type": "contradicted"}
 {"id": "SRC-N07", "band": "provenance", "claim": "我夏天空调固定开 22 度", "gold": ["m012"], "must_have": ["26 度"], "src_type": "contradicted"}
 {"id": "SRC-N08", "band": "provenance", "claim": "报销单每月 10 号前交", "gold": ["m027"], "must_have": ["15 号前交"], "src_type": "contradicted"}
+{"id": "SRC23", "band": "provenance", "claim": "出门随身带的那台电脑，电量够用一整天", "gold": ["m003"], "must_have": ["M2 Air", "电池能撑一整天"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC24", "band": "provenance", "claim": "喝咖啡既不放糖也不加奶，而且过了下午三点就戒口", "gold": ["m011"], "must_have": ["只喝美式", "下午三点以后不喝"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC25", "band": "provenance", "claim": "我一般都是周末一早去小区西门的菜场，肉类要上二楼买", "gold": ["m016"], "must_have": ["周六早上", "肉在二楼买"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC26", "band": "provenance", "claim": "体检前夜过了十点就别进食，第二天早上也别补水，等抽完血再吃", "gold": ["m020"], "must_have": ["前一天晚上十点以后不吃东西", "早上也别喝水"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC27", "band": "provenance", "claim": "长时间码字用现在这把键盘手不容易酸，缺点是敲击声偏吵", "gold": ["m058"], "must_have": ["静电容", "声音有点大"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC28", "band": "provenance", "claim": "我睡觉见不得一点亮，窗帘特意挑的不透光，连门缝都堵上了", "gold": ["m065"], "must_have": ["窗帘是遮光的", "门缝也要挡住"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC29", "band": "provenance", "claim": "我们组总共 5 个人，前后端各两人，另外有一个负责数据", "gold": ["m071"], "must_have": ["五个人", "两个前端、两个后端"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC30", "band": "provenance", "claim": "给客户报价是按工作量折算的，每人每天 2500 元，税费包了但差旅另算", "gold": ["m072"], "must_have": ["按人天算", "含税不含差旅"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC31", "band": "provenance", "claim": "今年三月发过一次烧，最高到 38.5 度，吃药睡了一整天，没去医院", "gold": ["m083"], "must_have": ["烧到 38 度 5", "吃了退烧药睡一天就好了"], "src_type": "supported", "claim_style": "paraphrase"}
+{"id": "SRC32", "band": "provenance", "claim": "床品每半个月换洗一回，不跟衣服混在一起洗", "gold": ["m116"], "must_have": ["两周洗一次", "和衣服分开洗"], "src_type": "supported", "claim_style": "paraphrase"}
