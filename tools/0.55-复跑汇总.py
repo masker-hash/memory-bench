@@ -97,8 +97,8 @@ def main() -> int:
         "runs": [str(f.parent.relative_to(root)) if f.parent != root else "summary.json" for f in files],
         "n_runs": n,
         "metrics": agg,
-        "fu_raw_flaky": flaky(fu_rank["raw"]),
-        "fu_ctx_flaky": flaky(fu_rank["ctx"]),
+        "raw_flaky": flaky(fu_rank["raw"]),
+        "ctx_flaky": flaky(fu_rank["ctx"]),
         "src_flaky": flaky(src_hit),
         "fu_raw_ranks": fu_rank["raw"],
         "fu_ctx_ranks": fu_rank["ctx"],
@@ -118,7 +118,7 @@ def main() -> int:
             v = agg["%s.%s" % (g, lab)]
             print("    %-20s %.3f / %.3f / %.3f  （取到的值：%s）" % (
                 lab, v["min"], v["med"], v["max"], ", ".join("%.3f" % x for x in v["distinct"])))
-    for what, lab in (("fu_raw", "追问 raw"), ("fu_ctx", "追问 ctx")):
+    for what, lab in (("raw", "追问 raw"), ("ctx", "追问 ctx")):
         fl = out["%s_flaky" % what]
         print("\n%s 名次会变的题（%d 道）：%s" % (
             lab, len(fl), " ".join("%s:%s" % (k, "/".join(map(str, fu_rank[what][k]))) for k in fl) or "无"))

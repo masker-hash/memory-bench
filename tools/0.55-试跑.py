@@ -9,6 +9,7 @@
   --arm     灌库前把 alias.ttl_s 设成 1 秒并回读（就绪闸）
   --write   往目标库写 118 条语料（空库才加）
   --map     也可以给一份已有映射 json（corpus id -> 内部 id），就不写库只问
+  --shuffle-seed N  灌库前按种子打乱语料写入顺序，测灌库顺序敏感性
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import argparse
 import importlib.util
 import json
 import os
+import random
 import sys
 import urllib.parse
 import urllib.request
@@ -44,6 +46,8 @@ def main():
     ap.add_argument("--arm", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--map")
+    ap.add_argument("--shuffle-seed", type=int, default=None,
+                    help="灌库前按这个种子打乱 118 条语料的写入顺序（测灌库顺序敏感性；--write 时生效）")
     ap.add_argument("--out-dir", default=str(BENCH / "results" / "055-试跑"))
     a = ap.parse_args()
     base = a.base.rstrip("/")
@@ -55,6 +59,8 @@ def main():
     scorer = load_mod("mb_055_score", TOOLS / "0.55-判分.py")
 
     corpus = load_jsonl(BENCH / "v2" / "corpus.jsonl")
+    if a.shuffle_seed is not None:
+        random.Random(a.shuffle_seed).shuffle(corpus)
     fu = load_jsonl(TOOLS / "0.55-候选-追问.jsonl")
     src = load_jsonl(TOOLS / "0.55-候选-溯源.jsonl")
 
@@ -164,6 +170,7 @@ def main():
 
     detail = {
         "base": base,
+        "shuffle_seed": a.shuffle_seed,
         "fu_raw": s_raw, "fu_ctx": s_ctx,
         "src": s_src,
         "rows_raw": rows_raw, "rows_ctx": rows_ctx, "rows_src": rows_src,
