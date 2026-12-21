@@ -78,3 +78,13 @@
 {"id": "SRC-N46", "band": "provenance", "claim": "客户那边的报销单每月 15 号前交，发票要贴在 A4 纸上。", "gold": ["m109"], "must_have": ["月底统一结", "财务"], "src_type": "contradicted"}
 {"id": "SRC-N47", "band": "provenance", "claim": "爸妈家路由器换成 BE6500 了，穿墙比原来好一些。", "gold": ["m114"], "must_have": ["老路由器", "一直没换"], "src_type": "contradicted"}
 {"id": "SRC-N48", "band": "provenance", "claim": "家里的键盘是薄膜的，敲起来几乎没声音。", "gold": ["m058"], "must_have": ["静电容", "声音有点大"], "src_type": "contradicted"}
+{"id": "SRC-N49", "band": "provenance", "claim": "旧手机是 16G 内存，出门就带这台。", "gold": ["m004"], "must_have": ["12G"], "src_type": "contradicted"}
+{"id": "SRC-N50", "band": "provenance", "claim": "备用机是 12G 内存 256G 存储，装的应用太多，用两年后明显卡。", "gold": ["m132"], "must_have": ["8G", "两个应用"], "src_type": "contradicted"}
+{"id": "SRC-N51", "band": "provenance", "claim": "台式机是 4070，只用来跑渲染，平时不碰。", "gold": ["m002"], "must_have": ["3060", "剪视频"], "src_type": "contradicted"}
+{"id": "SRC-N52", "band": "provenance", "claim": "家里的路由器还是那台老路由器，一直没换，信号只够客厅用。", "gold": ["m005"], "must_have": ["BE6500", "Wi-Fi 7"], "src_type": "contradicted"}
+{"id": "SRC-N53", "band": "provenance", "claim": "自己家那台扫地机还是每天上午十点扫，一直没改。", "gold": ["m049"], "must_have": ["七点半", "经常要出门"], "src_type": "contradicted"}
+{"id": "SRC-N54", "band": "provenance", "claim": "办公室配的键盘是静电容的，打字多的时候手不累。", "gold": ["m111"], "must_have": ["薄膜键盘", "几乎没声音"], "src_type": "contradicted"}
+{"id": "SRC-N55", "band": "provenance", "claim": "个人用的云盘是第三方企业版。", "gold": ["m054"], "must_have": ["自建", "不再用第三方"], "src_type": "contradicted"}
+{"id": "SRC-N56", "band": "provenance", "claim": "10 月 2 号到 5 号去了趟威海，住的是海边那家民宿。", "gold": ["m104"], "must_have": ["连锁酒店", "朝街"], "src_type": "contradicted"}
+{"id": "SRC-N57", "band": "provenance", "claim": "上个月同事来出差，在家里住了两晚，睡的是书房折叠床。", "gold": ["m106"], "must_have": ["半小时", "客厅"], "src_type": "contradicted"}
+{"id": "SRC-N58", "band": "provenance", "claim": "车是 2015 年买的，一直没卖。", "gold": ["m069"], "must_have": ["去年卖了", "现在没车"], "src_type": "contradicted"}

@@ -2,18 +2,18 @@
  "schema": "memory-bench-addon/1",
  "name": "记忆库评测题库-0.55-附加卷",
  "version": "0.55-addon",
- "date": "2026-12-21",
+ "date": "2026-12-22",
  "base_release": "0.54",
  "counts": {
   "fu": 30,
-  "src": 80,
+  "src": 90,
   "src_supported": 32,
-  "src_contradicted": 48
+  "src_contradicted": 58
  },
  "zip": {
   "path": "发布/记忆库评测题库-0.55-附加卷.zip",
-  "bytes": 110409,
-  "sha256": "ac0ff0cf11aca1fe506d1c7d8490710508ae28ee4005f0fdf66400cefaa55791"
+  "bytes": 116745,
+  "sha256": "db9ffb267063b7c8634a03874de09621e660de315ace5bd1c4e738f226eb4c76"
  },
  "files": [
   {
@@ -23,8 +23,8 @@
   },
   {
    "path": "tools/0.55-候选-溯源.jsonl",
-   "bytes": 15686,
-   "sha256": "1ae4c234766968082a6ad32e0a9c1493e299412b900d3871f71eb5c5c0e00a4f"
+   "bytes": 17713,
+   "sha256": "989a10f1ab559cc165b74a647420398c34689f3871f2a22f590a695dbbfb8599"
   },
   {
    "path": "tools/0.55-候选校验.py",
@@ -48,28 +48,28 @@
   },
   {
    "path": "tools/0.55-报告.py",
-   "bytes": 15160,
-   "sha256": "735d4b0fb33df7ec8571150ff6019f31772f198d175e707b79f7411341990bf1"
+   "bytes": 16173,
+   "sha256": "c934975d36fb70fd53dbad839bd10fdc0038226933ccc185a42d9184fff2e92d"
   },
   {
    "path": "tools/0.55-试跑报告.md",
-   "bytes": 9136,
-   "sha256": "e334e3448fc96cebdb685fdac51088ae900cc667cb613fd37c18a96bb02f994b"
+   "bytes": 10694,
+   "sha256": "3c04be55f20d90079ffb61746d95253dbbac00dfa18cf602a7ce2b071d118cb5"
   },
   {
    "path": "tools/0.55-离线基线报告.md",
-   "bytes": 8749,
-   "sha256": "19d298a06dfad25b4db17f462ed3c47121eed6f9d8d3aab43dd8e3879515e24d"
+   "bytes": 9393,
+   "sha256": "5aa2318931febbd6675584688efbc54c754cb98146c08448aced435be75f0a0a"
   },
   {
    "path": "tools/0.55-扩题作业单.md",
-   "bytes": 11505,
-   "sha256": "7017333791322b17f5db6b8a9f6ac95b4c3a20763430eb2b73d111731bc37f79"
+   "bytes": 12028,
+   "sha256": "efa1155791bf5df097c197a764b1cfa08a091da068a70034b2319718026805db"
   },
   {
    "path": "tools/0.55-附加卷说明.md",
-   "bytes": 9868,
-   "sha256": "b7618bb3ff294a639a7ec2c8bcef9e7dd78eade5508678d9509a2fe514084719"
+   "bytes": 10439,
+   "sha256": "027745ef3681f990386625f1ca2f26ef5f979a79ef841201bc22b4959c76f2df"
   }
  ]
 }

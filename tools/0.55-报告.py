@@ -3,7 +3,7 @@
 
 为什么要脚本：之前报告里的数字是手抄的，多遍复跑、补题、加基线后每次都要人肉改，
 容易抄漏。这个脚本直接读原始结果，自动出「最小/中位/最大 + 基线差 + 飘题 + 未中题」；
-给了 --baseline 时另出「矛盾子集拆分（旧矛盾 / 实体误归属 / 其中第三批）」与「配对显著性
+给出了 --baseline 时另出「矛盾子集拆分（旧矛盾 / 实体误归属 / 其中各批）」与「配对显著性
 （McNemar 精确检验，同题逐题配对，b/c 不一致对与双侧 p）」，不再手算显著不显著。
 
 用法：
@@ -74,9 +74,28 @@ def is_entity_misattr(rid: str) -> bool:
     return bool(m) and int(m.group(1)) >= 19
 
 
-def is_third_batch(rid: str) -> bool:
+def entity_batch(rid: str) -> int:
+    """实体误归属题按 10 道一批编号：N19–N28 第一批，N29–N38 第二批，以此类推。"""
     m = re.match(r"^SRC-N(\d+)$", rid or "")
-    return bool(m) and 39 <= int(m.group(1)) <= 48
+    if not m:
+        return 0
+    n = int(m.group(1))
+    return (n - 19) // 10 + 1 if n >= 19 else 0
+
+
+def entity_batches(con_ent):
+    """返回 [(批次号, 标签, 该批候选)]，标签里的号段从候选 id 实算，补题后不用手改。"""
+    groups = {}
+    for c in con_ent:
+        groups.setdefault(entity_batch(c["id"]), []).append(c)
+    cn = "一二三四五六七八九十"
+    out = []
+    for num in sorted(groups):
+        cs = groups[num]
+        nums = sorted(int(re.match(r"^SRC-N(\d+)$", c["id"]).group(1)) for c in cs)
+        name = cn[num - 1] if 1 <= num <= len(cn) else str(num)
+        out.append((num, "第%s批（SRC-N%02d–N%02d）" % (name, nums[0], nums[-1]), cs))
+    return out
 
 
 def ranks_from_top(cands, top_by):
@@ -203,7 +222,8 @@ def make_report(root: Path, baseline_path: Path | None):
         con_all = [c for c in src if c.get("src_type") == "contradicted"]
         con_old = [c for c in con_all if not is_entity_misattr(c["id"])]
         con_ent = [c for c in con_all if is_entity_misattr(c["id"])]
-        con_new = [c for c in con_all if is_third_batch(c["id"])]
+        ent_batches = entity_batches(con_ent)
+        ent_nums = sorted(int(re.match(r"^SRC-N(\d+)$", c["id"]).group(1)) for c in con_ent)
         rr = {w: [real_rank_by_what(r, w, fu, src) for r in runs] for w in ("fu_raw", "fu_ctx", "src")}
         bhits = {}
         for bn in base:
@@ -225,10 +245,13 @@ def make_report(root: Path, baseline_path: Path | None):
         lines.append("")
         lines.append("| 子集 | 题数 | 真库 | " + " | ".join(names) + " |")
         lines.append("|---|---:|---:|" + "---:|" * len(names))
-        for label, cands in (("旧矛盾（SRC-N01–N18）", con_old),
-                             ("实体误归属（SRC-N19–N48）", con_ent),
-                             ("└ 其中第三批（SRC-N39–N48）", con_new),
-                             ("矛盾合计", con_all)):
+        subset_rows = [("旧矛盾（SRC-N01–N18）", con_old)]
+        if con_ent:
+            subset_rows.append(("实体误归属（SRC-N%02d–N%02d）" % (ent_nums[0], ent_nums[-1]), con_ent))
+        for _, label, cs in ent_batches:
+            subset_rows.append(("└ 其中" + label, cs))
+        subset_rows.append(("矛盾合计", con_all))
+        for label, cands in subset_rows:
             if not cands:
                 continue
             rh = sum(real_hits["src"][c["id"]] for c in cands)
@@ -245,8 +268,9 @@ def make_report(root: Path, baseline_path: Path | None):
             ("溯源支持 cite@1", "src", sup),
             ("溯源矛盾 refute@1", "src", con_all),
             ("└ 实体误归属 refute@1", "src", con_ent),
-            ("└ 其中第三批 refute@1", "src", con_new),
         ]
+        for _, label, cs in ent_batches:
+            pairs.append(("└ 其中" + label + " refute@1", "src", cs))
         lines.append("## 配对显著性（真库 vs 离线基线，同题逐题配对）")
         lines.append("")
         lines.append("| 基线 | 对比 | 题数 | 真库 | 基线 | b 真库独中 | c 基线独中 | p（双侧） |")
