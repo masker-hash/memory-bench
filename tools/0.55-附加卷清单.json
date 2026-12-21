@@ -1,0 +1,75 @@
+{
+ "schema": "memory-bench-addon/1",
+ "name": "记忆库评测题库-0.55-附加卷",
+ "version": "0.55-addon",
+ "date": "2026-12-20",
+ "base_release": "0.54",
+ "counts": {
+  "fu": 30,
+  "src": 70,
+  "src_supported": 32,
+  "src_contradicted": 38
+ },
+ "zip": {
+  "path": "发布/记忆库评测题库-0.55-附加卷.zip",
+  "bytes": 91625,
+  "sha256": "9f6ca3eb833ab0ee975c1b3411aa5b62e3e45ce193c2e1a9106638279e7a168c"
+ },
+ "files": [
+  {
+   "path": "tools/0.55-候选-追问.jsonl",
+   "bytes": 6001,
+   "sha256": "fc48f7b34489b4c4f9be9cd7fb94909f9fcaecff1bc8954925f7cf18fdaf7ca2"
+  },
+  {
+   "path": "tools/0.55-候选-溯源.jsonl",
+   "bytes": 13577,
+   "sha256": "09cb9ff313d497f28680e5e7a30c4e9090dc5f789a196ca10173ff3e574caf10"
+  },
+  {
+   "path": "tools/0.55-候选校验.py",
+   "bytes": 5307,
+   "sha256": "a87b10a5c9a2a2b3bbe8e54a1bbc11685e7c0f45032ccad2d04ee08666849063"
+  },
+  {
+   "path": "tools/0.55-判分.py",
+   "bytes": 12501,
+   "sha256": "28c25010543f4e5bf5b5148719204e29d7c3b703f90d129f857b36329b326317"
+  },
+  {
+   "path": "tools/0.55-试跑.py",
+   "bytes": 9331,
+   "sha256": "5d8561bd5f0d9af6584de52be32af51d544e70611dffa9c507149db2a4a404dd"
+  },
+  {
+   "path": "tools/0.55-词面基线.py",
+   "bytes": 5731,
+   "sha256": "00a2bbb1861362f0075bb5b1eb510ee88445905f5334bd78be88e4d759b1f748"
+  },
+  {
+   "path": "tools/0.55-报告.py",
+   "bytes": 8516,
+   "sha256": "dd38af5693a5ed8c7ac697280090b5d4ad131c8bfce42fb05c8087434271b451"
+  },
+  {
+   "path": "tools/0.55-试跑报告.md",
+   "bytes": 6589,
+   "sha256": "6b2a6f9f557b210e8bfec5d2a6b7c3f86dd327a41239c3fe0ac925ab455432b5"
+  },
+  {
+   "path": "tools/0.55-离线基线报告.md",
+   "bytes": 5101,
+   "sha256": "03a77e43eedeac3fc8ead61d00bec4b342e9349b032b4b3325dbedf358e82a5b"
+  },
+  {
+   "path": "tools/0.55-扩题作业单.md",
+   "bytes": 9721,
+   "sha256": "fe2039b672906948c606494f9963c47a752673255cd39ce1912a45bf1c152af1"
+  },
+  {
+   "path": "tools/0.55-附加卷说明.md",
+   "bytes": 7816,
+   "sha256": "3355ad1bc0c82294ef54072554557bad2e504f348c1f53c5b85558efb653ef8e"
+  }
+ ]
+}
