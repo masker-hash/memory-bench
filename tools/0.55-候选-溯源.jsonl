@@ -67,7 +67,7 @@
 {"id": "SRC-N35", "band": "provenance", "claim": "办公室配的键盘是静电容的，打字手不累。", "gold": ["m111"], "must_have": ["薄膜键盘", "几乎没声音"], "src_type": "contradicted"}
 {"id": "SRC-N36", "band": "provenance", "claim": "我自己的驾照是 2021 年考的", "gold": ["m070"], "must_have": ["2018 年"], "src_type": "contradicted"}
 {"id": "SRC-N37", "band": "provenance", "claim": "我自己的生日是阳历 3 月 20 号。", "gold": ["m068"], "must_have": ["农历八月十六", "农历"], "src_type": "contradicted"}
-{"id": "SRC-N38", "band": "provenance", "claim": "出租车那张单据不用单独码齐，随手跟其他单据夹一起", "gold": ["m027"], "must_have": ["打车票单独叠"], "src_type": "contradicted"}
+{"id": "SRC-N38", "band": "provenance", "claim": "财务那边说出租车单据不用单独码齐，随手跟其他单据夹一起", "gold": ["m027"], "must_have": ["打车票单独叠"], "src_type": "contradicted"}
 {"id": "SRC-N39", "band": "provenance", "claim": "爸妈家空调固定开 26 度，风口还朝上。", "gold": ["m121"], "must_have": ["28 度", "省电"], "src_type": "contradicted"}
 {"id": "SRC-N40", "band": "provenance", "claim": "旧手机还在我这儿继续用", "gold": ["m053"], "must_have": ["给家里老人"], "src_type": "contradicted"}
 {"id": "SRC-N41", "band": "provenance", "claim": "爸妈家那台扫地机后来改过好几次时间，因为上午经常出门", "gold": ["m128"], "must_have": ["一直没改"], "src_type": "contradicted"}
