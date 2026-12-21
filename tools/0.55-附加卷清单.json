@@ -12,8 +12,8 @@
  },
  "zip": {
   "path": "发布/记忆库评测题库-0.55-附加卷.zip",
-  "bytes": 156706,
-  "sha256": "ae73acf09cfceea0f9cb65d0ef50b47b720b2ebda6f72a89babc503c196888c3"
+  "bytes": 159298,
+  "sha256": "554f736804fa59a5d76f738dcf9283c442d67256efee77b5da74050713a54dfa"
  },
  "files": [
   {
@@ -23,8 +23,8 @@
   },
   {
    "path": "tools/0.55-候选-溯源.jsonl",
-   "bytes": 22165,
-   "sha256": "7edc088b628a4531713335dcaeec8a422bb1160039b1e1defce601f5a4be2a79"
+   "bytes": 22113,
+   "sha256": "24dd6181762e03a4b2b074626028d1d5d45290215a8b91eee057e36ed9cd3e2d"
   },
   {
    "path": "tools/0.55-候选校验.py",
@@ -53,23 +53,23 @@
   },
   {
    "path": "tools/0.55-试跑报告.md",
-   "bytes": 18442,
-   "sha256": "9be95b4a66140e2c9e653430d970c23a9f0fcf468ef3f7e84e719a61d3737458"
+   "bytes": 19403,
+   "sha256": "30e70be121a7319f7770c4040a3c15820306b6be29c62ebb5d1ce5a7662a3026"
   },
   {
    "path": "tools/0.55-离线基线报告.md",
-   "bytes": 12667,
-   "sha256": "11556b82bbc543bed6d1dd64bf6a3c7bfbbff6898ee09c5cdf709fccc64bde2f"
+   "bytes": 12957,
+   "sha256": "dc78f7296d0dd5fe5bc34e18d1b30e5711544a55b72c8d021ae6ea8dcee3ba11"
   },
   {
    "path": "tools/0.55-扩题作业单.md",
-   "bytes": 13945,
-   "sha256": "c74a24b2766b40ed79bc88205e9715f1624cee6bc2310a0a2af0a25a2bf22f49"
+   "bytes": 14241,
+   "sha256": "34cd2857ba5506ff75f41a4d1b5e8fe9f3d2ef70d8bfa6bd835708e2d938f8d2"
   },
   {
    "path": "tools/0.55-附加卷说明.md",
-   "bytes": 16560,
-   "sha256": "2bfcd5162d0c16cdf7dc0814d44d492b5fed6c019701d82c99e9f54aafaef4ed"
+   "bytes": 17657,
+   "sha256": "14c3c3baadece63e72b3081245b3dfd5ab8d48817d2323042d41c2e89d5fa284"
   }
  ]
 }

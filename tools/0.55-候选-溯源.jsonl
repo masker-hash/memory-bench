@@ -83,7 +83,7 @@
 {"id": "SRC-N51", "band": "provenance", "claim": "台式机是 4070，只用来跑渲染，平时不碰。", "gold": ["m002"], "must_have": ["3060", "剪视频"], "src_type": "contradicted"}
 {"id": "SRC-N52", "band": "provenance", "claim": "家里的路由器还是那台老路由器，一直没换，信号只够客厅用。", "gold": ["m005"], "must_have": ["BE6500", "Wi-Fi 7"], "src_type": "contradicted"}
 {"id": "SRC-N53", "band": "provenance", "claim": "自己家那台扫地机还是每天上午十点扫，一直没改。", "gold": ["m049"], "must_have": ["七点半", "经常要出门"], "src_type": "contradicted"}
-{"id": "SRC-N54", "band": "provenance", "claim": "办公室配的键盘是机械轴的，打字多的时候手不累，手感很好。", "gold": ["m111"], "must_have": ["薄膜键盘", "手感一般"], "src_type": "contradicted"}
+{"id": "SRC-N54", "band": "provenance", "claim": "公司给配的外设打字手感很好，不累", "gold": ["m111"], "must_have": ["手感一般"], "src_type": "contradicted"}
 {"id": "SRC-N55", "band": "provenance", "claim": "个人云盘里的东西还托管在服务商那里", "gold": ["m054"], "must_have": ["东西在自己手里"], "src_type": "contradicted"}
 {"id": "SRC-N56", "band": "provenance", "claim": "10 月 2 号到 5 号去了趟威海，住的是海边那家民宿。", "gold": ["m104"], "must_have": ["连锁酒店", "朝街"], "src_type": "contradicted"}
 {"id": "SRC-N57", "band": "provenance", "claim": "上个月同事来出差，在家里住了两晚，睡的是书房折叠床。", "gold": ["m106"], "must_have": ["半小时", "客厅"], "src_type": "contradicted"}
