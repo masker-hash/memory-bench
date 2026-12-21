@@ -337,6 +337,27 @@ def make_report(root: Path, baseline_path: Path | None):
     return "\n".join(lines)
 
 
+def batch_self_check() -> int:
+    cases = {
+        "SRC-N01": 0, "SRC-N18": 0, "SRC-N19": 1, "SRC-N28": 1,
+        "SRC-N29": 2, "SRC-N38": 2, "SRC-N39": 3, "SRC-N48": 3,
+        "SRC-N49": 4, "SRC-N58": 4, "SRC-N59": 5, "SRC-C01": 0,
+    }
+    for rid, want in cases.items():
+        got = entity_batch(rid)
+        if got != want:
+            print("[!!] 分批映射自检失败：%s 期望第 %d 批 实得 %d" % (rid, want, got), file=sys.stderr)
+            return 1
+    groups = entity_batches([{"id": x} for x in ("SRC-N19", "SRC-N28", "SRC-N29", "SRC-N49", "SRC-N58")])
+    got = [(n, lab, len(cs)) for n, lab, cs in groups]
+    want = [(1, "第一批（SRC-N19–N28）", 2), (2, "第二批（SRC-N29–N29）", 1), (4, "第四批（SRC-N49–N58）", 2)]
+    if got != want:
+        print("[!!] 分批分组自检失败：期望 %r 实得 %r" % (want, got), file=sys.stderr)
+        return 1
+    print("分批映射自检通过：%d 个编号样例" % len(cases))
+    return 0
+
+
 def self_check() -> int:
     cases = [
         (0, 0, 1.0),
@@ -351,7 +372,7 @@ def self_check() -> int:
             print("[!!] McNemar 自检失败：b=%d c=%d 期望 %.8f 实得 %.8f" % (b, c, want, got), file=sys.stderr)
             return 1
     print("配对检验自检通过：%d 个样例" % len(cases))
-    return 0
+    return batch_self_check()
 
 
 def main():
