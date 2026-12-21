@@ -12,8 +12,8 @@
  },
  "zip": {
   "path": "发布/记忆库评测题库-0.55-附加卷.zip",
-  "bytes": 138872,
-  "sha256": "44db1cf8224cebbf4f8bbbc9215e2b85bc493e32d853f452253f8cf628844c17"
+  "bytes": 142221,
+  "sha256": "fc337e875e93ba2ac2b97d0098842a78c41ec99a1aa1b0e4aa1516db5d278cfe"
  },
  "files": [
   {
@@ -28,8 +28,8 @@
   },
   {
    "path": "tools/0.55-候选校验.py",
-   "bytes": 9979,
-   "sha256": "d0da92d38b343613ae628152827b56edaa62c84982bf59281f187b1c95a3d4c8"
+   "bytes": 13129,
+   "sha256": "c75467c066c3ebc7ffa92d3836d2b5ebbbb6b4f8e7f1ad2185c03ccf5a0bd3cc"
   },
   {
    "path": "tools/0.55-判分.py",
@@ -68,8 +68,8 @@
   },
   {
    "path": "tools/0.55-附加卷说明.md",
-   "bytes": 13083,
-   "sha256": "c2741158473180150df7df98909d374f1123d438e736e4f9eb99c2f2dde7bdc9"
+   "bytes": 13282,
+   "sha256": "5992a3c2b1fd4699b1c86d49eef8bbeafb05e4d2c6d709ebbe0d1affd84cf331"
   }
  ]
 }

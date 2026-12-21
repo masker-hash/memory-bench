@@ -116,10 +116,69 @@ def preflight(corpus, active, absent, fu, src, bad):
     return issues, lines
 
 
+def preflight_selfcheck() -> int:
+    """用合成数据验证合版预检的拦截逻辑，不读真实题库。"""
+    def base():
+        corpus = {
+            "m1": {"title": "甲", "content": "甲内容"},
+            "m2": {"title": "办公室键盘", "content": "办公室配的是薄膜键盘，敲起来几乎没声音，手感一般。"},
+        }
+        active = [{"id": "A01", "band": "fact", "q": "现役题", "gold": ["m1"]}]
+        fu = [{"id": "FU01", "band": "followup", "prev_q": "前问一", "q": "后问一", "gold": ["m1"], "why": "测试"}]
+        src = [{"id": "SRC01", "band": "provenance", "claim": "甲内容", "gold": ["m1"], "must_have": ["甲内容"], "src_type": "supported"}]
+        return corpus, active, [], fu, src
+
+    cases = []
+    corpus, active, absent, fu, src = base()
+    issues, lines = preflight(corpus, active, absent, fu, src, [])
+    cases.append(("干净样例不报错", not issues))
+    cases.append(("覆盖明细列出未覆盖 m2", any("m2" in ln for ln in lines)))
+
+    corpus, active, absent, fu, src = base()
+    fu2 = fu + [dict(fu[0])]
+    issues, _ = preflight(corpus, active, absent, fu2, src, [])
+    cases.append(("抓到同前文同题面重复", any("(prev_q, q) 重复" in x for x in issues)))
+
+    corpus, active, absent, fu, src = base()
+    fu2 = [fu[0], dict(fu[0], id="FU02", prev_q="前问二")]
+    issues, _ = preflight(corpus, active, absent, fu2, src, [])
+    cases.append(("同问不同前文放行", not issues))
+
+    corpus, active, absent, fu, src = base()
+    src2 = [
+        {"id": "SRC02", "band": "provenance", "claim": "办公室配的键盘是静电容的，打字手不累。", "gold": ["m2"], "must_have": ["薄膜键盘", "几乎没声音"], "src_type": "contradicted"},
+        {"id": "SRC03", "band": "provenance", "claim": "办公室配的键盘是静电容的，打字多的时候手不累。", "gold": ["m2"], "must_have": ["薄膜键盘", "几乎没声音"], "src_type": "contradicted"},
+    ]
+    issues, _ = preflight(corpus, active, absent, fu, src2, [])
+    cases.append(("抓到同金标同反证词近重复", any("近重复" in x for x in issues)))
+
+    corpus, active, absent, fu, src = base()
+    fu2 = [dict(fu[0], q="现役题")]
+    issues, _ = preflight(corpus, active, absent, fu2, src, [])
+    cases.append(("抓到与现役重题", any("与现役题面重题" in x for x in issues)))
+
+    corpus, active, absent, fu, src = base()
+    active2 = [dict(active[0], gold=["mX"])]
+    issues, _ = preflight(corpus, active2, absent, fu, src, [])
+    cases.append(("抓到现役金标缺失", any("不在语料里" in x for x in issues)))
+
+    bad = [name for name, ok in cases if not ok]
+    for name, ok in cases:
+        print("  %s %s" % ("[OK]" if ok else "[!!]", name))
+    if bad:
+        print("合版预检自检不通过：%s" % "、".join(bad))
+        return 1
+    print("合版预检自检通过：%d 项" % len(cases))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--merge-preflight", action="store_true", help="附带输出合版预检统计")
+    ap.add_argument("--preflight-selfcheck", action="store_true", help="用合成数据自检合版预检的拦截逻辑")
     args = ap.parse_args()
+    if args.preflight_selfcheck:
+        return preflight_selfcheck()
     corpus = {r["id"]: r for r in load_jsonl(V2 / "corpus.jsonl")}
     existing = set()
     active = load_jsonl(V2 / "questions.jsonl")
