@@ -42,7 +42,7 @@
 {"id": "SRC-N10", "band": "provenance", "claim": "仓库盘换成 4T 了", "gold": ["m055"], "must_have": ["换成 8T"], "src_type": "contradicted"}
 {"id": "SRC-N11", "band": "provenance", "claim": "青禾一期原计划 12 月底上线", "gold": ["m024"], "must_have": ["10 月底"], "src_type": "contradicted"}
 {"id": "SRC-N12", "band": "provenance", "claim": "我喝咖啡会加糖加奶", "gold": ["m011"], "must_have": ["不加糖也不加奶"], "src_type": "contradicted"}
-{"id": "SRC-N13", "band": "provenance", "claim": "夏天空调固定开 24 度", "gold": ["m012"], "must_have": ["26 度"], "src_type": "contradicted"}
+{"id": "SRC-N13", "band": "provenance", "claim": "夏天空调风口一直朝下吹", "gold": ["m012"], "must_have": ["风口朝上"], "src_type": "contradicted"}
 {"id": "SRC-N14", "band": "provenance", "claim": "公司组织的体检排在 12 月", "gold": ["m130"], "must_have": ["11 月"], "src_type": "contradicted"}
 {"id": "SRC-N15", "band": "provenance", "claim": "羽毛球现在还是每周三晚上打", "gold": ["m050"], "must_have": ["改到周四晚上"], "src_type": "contradicted"}
 {"id": "SRC-N16", "band": "provenance", "claim": "爸妈家的扫地机改成七点半扫了", "gold": ["m128"], "must_have": ["还是每天上午十点扫"], "src_type": "contradicted"}
