@@ -98,3 +98,13 @@
 {"id": "SRC-N66", "band": "provenance", "claim": "另一个项目原定 11 月中上线，后来客户盘点进度没跟上，挪了一次。", "gold": ["m131"], "must_have": ["12 月", "明年一月"], "src_type": "contradicted"}
 {"id": "SRC-N67", "band": "provenance", "claim": "重要文件只存 NAS 一份，两年里换过一次硬盘、重装过两次系统。", "gold": ["m032"], "must_have": ["三份", "加密云盘"], "src_type": "contradicted"}
 {"id": "SRC-N68", "band": "provenance", "claim": "青禾一期原定 12 月上线，后来推了，推到明年一月。", "gold": ["m030"], "must_have": ["11 月中"], "src_type": "contradicted"}
+{"id": "SRC-N69", "band": "provenance", "claim": "关于回父母家，前后改过好几次，后来忙改成一个月才回一趟，被念叨后也没改回来。", "gold": ["m019"], "must_have": ["每两周回一次"], "src_type": "contradicted"}
+{"id": "SRC-N70", "band": "provenance", "claim": "回父母家一直没改过，最早就是每两周一次，周六上午过去吃完午饭就回来。", "gold": ["m044"], "must_have": ["改过好几次", "最早每周"], "src_type": "contradicted"}
+{"id": "SRC-N71", "band": "provenance", "claim": "10 月那趟海边旅行住的是连锁酒店，窗外朝街，回程走得挺顺。", "gold": ["m022"], "must_have": ["海边那家民宿", "堵了三个小时"], "src_type": "contradicted"}
+{"id": "SRC-N72", "band": "provenance", "claim": "大学同学婚礼在老家办的，随了 1200，人不多当天就回。", "gold": ["m023"], "must_have": ["城南", "800"], "src_type": "contradicted"}
+{"id": "SRC-N73", "band": "provenance", "claim": "跑步一直是一三五去健身房，每次一小时，没伤过，重量也降下来了。", "gold": ["m037"], "must_have": ["膝盖外侧", "拉伸"], "src_type": "contradicted"}
+{"id": "SRC-N74", "band": "provenance", "claim": "缴费这件事按项目名和年份月份分两层记，临时账单先扔桌面，每周日清一次。", "gold": ["m047"], "must_have": ["一张清单", "冰箱侧面"], "src_type": "contradicted"}
+{"id": "SRC-N75", "band": "provenance", "claim": "阳台上种了一盆罗勒，夏天晒死了，之后就没再种别的。", "gold": ["m064"], "must_have": ["两盆薄荷", "泡水"], "src_type": "contradicted"}
+{"id": "SRC-N76", "band": "provenance", "claim": "同事约的是周四晚上在体育馆三楼打羽毛球。", "gold": ["m129"], "must_have": ["周二晚上", "另一个馆"], "src_type": "contradicted"}
+{"id": "SRC-N77", "band": "provenance", "claim": "家里空调常年开 28 度，觉得省电，怎么劝都不改。", "gold": ["m042"], "must_have": ["讨论过好几轮", "24 度", "27 度"], "src_type": "contradicted"}
+{"id": "SRC-N78", "band": "provenance", "claim": "在城里出门现在一律打车，不管多远都不坐地铁，觉得打车省事。", "gold": ["m014"], "must_have": ["优先坐地铁", "超过 40 分钟"], "src_type": "contradicted"}

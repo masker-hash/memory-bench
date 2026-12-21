@@ -67,7 +67,7 @@ def check_counts():
     src = load_jsonl("0.55-候选-溯源.jsonl")
     sup = [r for r in src if r.get("src_type") == "supported"]
     con = [r for r in src if r.get("src_type") == "contradicted"]
-    want = {"fu": 30, "src": 100, "src_supported": 32, "src_contradicted": 68}
+    want = {"fu": 30, "src": 110, "src_supported": 32, "src_contradicted": 78}
     got = {"fu": len(fu), "src": len(src), "src_supported": len(sup), "src_contradicted": len(con)}
     if got != want or len(set(r["id"] for r in fu)) != len(fu) or len(set(r["id"] for r in src)) != len(src):
         raise SystemExit("[!!] 候选规模与附加卷口径不一致：期望 %s，实际 %s" % (want, got))

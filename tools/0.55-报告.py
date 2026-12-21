@@ -341,16 +341,16 @@ def batch_self_check() -> int:
     cases = {
         "SRC-N01": 0, "SRC-N18": 0, "SRC-N19": 1, "SRC-N28": 1,
         "SRC-N29": 2, "SRC-N38": 2, "SRC-N39": 3, "SRC-N48": 3,
-        "SRC-N49": 4, "SRC-N58": 4, "SRC-N59": 5, "SRC-N68": 5, "SRC-N69": 6, "SRC-C01": 0,
+        "SRC-N49": 4, "SRC-N58": 4, "SRC-N59": 5, "SRC-N68": 5, "SRC-N69": 6, "SRC-N78": 6, "SRC-N79": 7, "SRC-C01": 0,
     }
     for rid, want in cases.items():
         got = entity_batch(rid)
         if got != want:
             print("[!!] 分批映射自检失败：%s 期望第 %d 批 实得 %d" % (rid, want, got), file=sys.stderr)
             return 1
-    groups = entity_batches([{"id": x} for x in ("SRC-N19", "SRC-N28", "SRC-N29", "SRC-N49", "SRC-N58", "SRC-N59", "SRC-N68")])
+    groups = entity_batches([{"id": x} for x in ("SRC-N19", "SRC-N28", "SRC-N29", "SRC-N49", "SRC-N58", "SRC-N59", "SRC-N68", "SRC-N69", "SRC-N78")])
     got = [(n, lab, len(cs)) for n, lab, cs in groups]
-    want = [(1, "第一批（SRC-N19–N28）", 2), (2, "第二批（SRC-N29–N29）", 1), (4, "第四批（SRC-N49–N58）", 2), (5, "第五批（SRC-N59–N68）", 2)]
+    want = [(1, "第一批（SRC-N19–N28）", 2), (2, "第二批（SRC-N29–N29）", 1), (4, "第四批（SRC-N49–N58）", 2), (5, "第五批（SRC-N59–N68）", 2), (6, "第六批（SRC-N69–N78）", 2)]
     if got != want:
         print("[!!] 分批分组自检失败：期望 %r 实得 %r" % (want, got), file=sys.stderr)
         return 1
