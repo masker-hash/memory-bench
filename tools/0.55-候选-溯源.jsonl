@@ -59,10 +59,10 @@
 {"id": "SRC-N27", "band": "provenance", "claim": "公司开会放 PPT 的那台电脑是 M2 Air，16G 内存。", "gold": ["m113"], "must_have": ["旧笔记本", "八年前"], "src_type": "contradicted"}
 {"id": "SRC-N28", "band": "provenance", "claim": "我个人的体检排在 11 月。", "gold": ["m051"], "must_have": ["12 月 3 号", "排不上"], "src_type": "contradicted"}
 {"id": "SRC-N29", "band": "provenance", "claim": "另一个客户喜欢结论先行，正文不超过十页。", "gold": ["m126"], "must_have": ["细节全铺开", "越厚越好"], "src_type": "contradicted"}
-{"id": "SRC-N30", "band": "provenance", "claim": "上一个团队要求提交信息写满三行，还得写影响范围。", "gold": ["m028"], "must_have": ["类型: 一句话", "四种"], "src_type": "contradicted"}
+{"id": "SRC-N30", "band": "provenance", "claim": "我们团队现在要求提交信息写满三行，还得写影响范围。", "gold": ["m028"], "must_have": ["类型: 一句话", "四种"], "src_type": "contradicted"}
 {"id": "SRC-N31", "band": "provenance", "claim": "移动硬盘换成 8T 了，原来那块 2T 当冷备。", "gold": ["m133"], "must_have": ["2T 的", "专门放素材"], "src_type": "contradicted"}
 {"id": "SRC-N32", "band": "provenance", "claim": "记工时的表放在云盘财务文件夹，一年一个文件。", "gold": ["m110"], "must_have": ["共享盘", "不搭"], "src_type": "contradicted"}
-{"id": "SRC-N33", "band": "provenance", "claim": "工时表放在公司共享盘里。", "gold": ["m041"], "must_have": ["财务", "收支-年份"], "src_type": "contradicted"}
+{"id": "SRC-N33", "band": "provenance", "claim": "记账表放在公司共享盘里。", "gold": ["m041"], "must_have": ["财务", "收支-年份"], "src_type": "contradicted"}
 {"id": "SRC-N34", "band": "provenance", "claim": "我自己那台显示器是 24 寸 1080p，颜色不太准。", "gold": ["m057"], "must_have": ["27 寸", "4K"], "src_type": "contradicted"}
 {"id": "SRC-N35", "band": "provenance", "claim": "办公室配的键盘是静电容的，打字手不累。", "gold": ["m111"], "must_have": ["薄膜键盘", "几乎没声音"], "src_type": "contradicted"}
 {"id": "SRC-N36", "band": "provenance", "claim": "我自己的驾照是 2021 年考的，也是 C1。", "gold": ["m070"], "must_have": ["2018 年", "C1"], "src_type": "contradicted"}
