@@ -2,7 +2,9 @@
 """0.55 试点报告生成器：把多遍独立空库的 summary.json 与离线基线合成一份 Markdown。
 
 为什么要脚本：之前报告里的数字是手抄的，多遍复跑、补题、加基线后每次都要人肉改，
-容易抄漏。这个脚本直接读原始结果，自动出「最小/中位/最大 + 基线差 + 飘题 + 未中题」。
+容易抄漏。这个脚本直接读原始结果，自动出「最小/中位/最大 + 基线差 + 飘题 + 未中题」；
+给了 --baseline 时另出「矛盾子集拆分（旧矛盾 / 实体误归属）」与「配对显著性
+（McNemar 精确检验，同题逐题配对，b/c 不一致对与双侧 p）」，不再手算显著不显著。
 
 用法：
   python tools/0.55-报告.py bench\\results\\055-矛盾扩充
@@ -13,7 +15,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from math import comb
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +54,48 @@ def pick(vs):
 
 def fmt(v, pct):
     return ("%.1f%%" % (100 * v)) if pct else ("%.3f" % v)
+
+
+def mcnemar_exact(b: int, c: int) -> float:
+    """配对二分类的 McNemar 精确检验双侧 p（b/c 为两类不一致对数）。"""
+    n = b + c
+    if n == 0:
+        return 1.0
+    tail = sum(comb(n, k) for k in range(0, min(b, c) + 1)) / (2.0 ** n)
+    return min(1.0, 2.0 * tail)
+
+
+def fmt_p(p: float) -> str:
+    return "<0.0001" if p < 0.0001 else "%.4f" % p
+
+
+def is_entity_misattr(rid: str) -> bool:
+    m = re.match(r"^SRC-N(\d+)$", rid or "")
+    return bool(m) and 19 <= int(m.group(1)) <= 38
+
+
+def ranks_from_top(cands, top_by):
+    out = {}
+    for c in cands:
+        top = top_by.get(c["id"]) or []
+        gold = set(c.get("gold") or [])
+        out[c["id"]] = next((i for i, x in enumerate(top, 1) if x in gold), 99)
+    return out
+
+
+def real_rank_by_what(run, what, fu, src):
+    if what in ("fu_raw", "fu_ctx"):
+        rr = run[what].get("ranks") or {}
+        return {c["id"]: rr.get(c["id"], 99) for c in fu}
+    return ranks_from_top(src, {x.get("id"): (x.get("top") or []) for x in run.get("ans_src", [])})
+
+
+def base_rank_by_what(bj, what, fu, src):
+    if what == "fu_raw":
+        return ranks_from_top(fu, {x.get("id"): (x.get("top") or []) for x in bj.get("ans_raw", [])})
+    if what == "fu_ctx":
+        return ranks_from_top(fu, {x.get("id"): (x.get("top") or []) for x in bj.get("ans_ctx", [])})
+    return ranks_from_top(src, {x.get("id"): (x.get("top") or []) for x in bj.get("ans_src", [])})
 
 
 def find_runs(root: Path):
@@ -147,6 +193,80 @@ def make_report(root: Path, baseline_path: Path | None):
                 st, int(pick(ns)), fmt(pick(cs), True), fmt(pick(es), True)))
         lines.append("")
 
+    if base:
+        sup = [c for c in src if c.get("src_type") == "supported"]
+        con_all = [c for c in src if c.get("src_type") == "contradicted"]
+        con_old = [c for c in con_all if not is_entity_misattr(c["id"])]
+        con_ent = [c for c in con_all if is_entity_misattr(c["id"])]
+        rr = {w: [real_rank_by_what(r, w, fu, src) for r in runs] for w in ("fu_raw", "fu_ctx", "src")}
+        bhits = {}
+        for bn in base:
+            bhits[bn] = {}
+            for w in ("fu_raw", "fu_ctx", "src"):
+                ranks = base_rank_by_what(base[bn], w, fu, src)
+                bhits[bn][w] = {rid: rk == 1 for rid, rk in ranks.items()}
+
+        def med_hit(cands, what):
+            out = {}
+            for c in cands:
+                vals = sorted(r[c["id"]] for r in rr[what])
+                out[c["id"]] = vals[len(vals) // 2] == 1
+            return out
+
+        real_hits = {"fu_raw": med_hit(fu, "fu_raw"), "fu_ctx": med_hit(fu, "fu_ctx"), "src": med_hit(src, "src")}
+        names = list(base.keys())
+        lines.append("## 矛盾题子集拆分（refute@1）")
+        lines.append("")
+        lines.append("| 子集 | 题数 | 真库 | " + " | ".join(names) + " |")
+        lines.append("|---|---:|---:|" + "---:|" * len(names))
+        for label, cands in (("旧矛盾（SRC-N01–N18）", con_old),
+                             ("实体误归属（SRC-N19–N38）", con_ent),
+                             ("矛盾合计", con_all)):
+            if not cands:
+                continue
+            rh = sum(real_hits["src"][c["id"]] for c in cands)
+            row = "| %s | %d | %d/%d（%.1f%%） |" % (label, len(cands), rh, len(cands), 100.0 * rh / len(cands))
+            for bn in names:
+                bh = sum(bhits[bn]["src"][c["id"]] for c in cands)
+                row += " %d/%d（%.1f%%） |" % (bh, len(cands), 100.0 * bh / len(cands))
+            lines.append(row)
+        lines.append("")
+
+        pairs = [
+            ("追问 raw@1", "fu_raw", fu),
+            ("追问 ctx@1", "fu_ctx", fu),
+            ("溯源支持 cite@1", "src", sup),
+            ("溯源矛盾 refute@1", "src", con_all),
+            ("└ 实体误归属 refute@1", "src", con_ent),
+        ]
+        lines.append("## 配对显著性（真库 vs 离线基线，同题逐题配对）")
+        lines.append("")
+        lines.append("| 基线 | 对比 | 题数 | 真库 | 基线 | b 真库独中 | c 基线独中 | p（双侧） |")
+        lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
+        for bn in names:
+            for label, what, cands in pairs:
+                if not cands:
+                    continue
+                rh = bh = b = c_only = 0
+                for c in cands:
+                    x = bool(real_hits[what][c["id"]])
+                    y = bool(bhits[bn][what][c["id"]])
+                    rh += x
+                    bh += y
+                    if x and not y:
+                        b += 1
+                    if y and not x:
+                        c_only += 1
+                p = mcnemar_exact(b, c_only)
+                lines.append("| %s | %s | %d | %d/%d（%.1f%%） | %d/%d（%.1f%%） | %d | %d | %s |" % (
+                    bn, label, len(cands), rh, len(cands), 100.0 * rh / len(cands),
+                    bh, len(cands), 100.0 * bh / len(cands), b, c_only, fmt_p(p)))
+        lines.append("")
+        lines.append("b = 真库第一而基线未中第一的题数，c = 基线第一而真库未中第一的题数；p 为 McNemar 精确检验双侧值"
+                     "（二项分布精确尾概率，非卡方近似）。命中按各遍名次的中位数为 1 判定。"
+                     "配对检验只看不一致的题：b 与 c 差得越大越显著；支持面双方全对（b=c=0）时 p=1，表示没有差异证据，不是「一样好」。")
+        lines.append("")
+
     lines.append("## 稳定性（逐题名次会变的题）")
     lines.append("")
     lines.append("- 追问 raw 飘题：%d 道" % len(flaky["fu_raw"][0]))
@@ -185,12 +305,34 @@ def make_report(root: Path, baseline_path: Path | None):
     return "\n".join(lines)
 
 
+def self_check() -> int:
+    cases = [
+        (0, 0, 1.0),
+        (1, 0, 1.0),
+        (1, 1, 1.0),
+        (9, 0, 0.00390625),
+        (1, 7, 0.0703125),
+    ]
+    for b, c, want in cases:
+        got = mcnemar_exact(b, c)
+        if abs(got - want) > 1e-12:
+            print("[!!] McNemar 自检失败：b=%d c=%d 期望 %.8f 实得 %.8f" % (b, c, want, got), file=sys.stderr)
+            return 1
+    print("配对检验自检通过：%d 个样例" % len(cases))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="把 0.55 多遍试跑 summary.json 与离线基线合成 Markdown 报告")
-    ap.add_argument("root", help="放着 run1/run2/... 或直接 summary.json 的目录")
+    ap.add_argument("root", nargs="?", help="放着 run1/run2/... 或直接 summary.json 的目录")
     ap.add_argument("--baseline", help="0.55-词面基线.py --out 产出的 JSON")
     ap.add_argument("--out", help="写到这个 Markdown 文件；不给就打到屏幕")
+    ap.add_argument("--check", action="store_true", help="只跑 McNemar 精确检验的自检样例")
     a = ap.parse_args()
+    if a.check:
+        return self_check()
+    if not a.root:
+        ap.error("需要结果目录（或改用 --check）")
     txt = make_report(Path(a.root), Path(a.baseline) if a.baseline else None)
     if a.out:
         Path(a.out).write_bytes(txt.encode("utf-8"))
