@@ -43,6 +43,7 @@ jobs:
           python tools/0.55-报告.py --help > /dev/null
           python tools/0.55-报告.py --check
           python tools/0.55-打包.py --check
+          python tools/0.55-打包.py --smoke-check
       - name: 报分口径（README/docs/交接/台账里说 @1 必须带分母、讲差异必须带检验）
         run: python tools/报分口径.py
       - name: 其它工具能起来（只验 --help，不连服务）

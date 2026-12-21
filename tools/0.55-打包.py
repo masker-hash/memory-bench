@@ -10,6 +10,7 @@ tools/0.55-*，不覆盖现役业务文件。zip 用 ZIP_STORED（不压缩）�
   python tools\\0.55-打包.py --write       # 重打 zip 到 发布/，并更新 tools/0.55-附加卷清单.json
   python tools\\0.55-打包.py --check       # 不落盘：按源文件在内存重建 zip，核对清单（CI 用）
   python tools\\0.55-打包.py --verify-zip  # 核对磁盘上的 zip 与清单逐文件一致
+  python tools\\0.55-打包.py --smoke-check # 在临时目录解压内存包，按覆盖层跑 5 项工具自检（CI 用）
 """
 from __future__ import annotations
 
@@ -17,7 +18,11 @@ import argparse
 import hashlib
 import io
 import json
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -119,12 +124,57 @@ def make_manifest(counts, entries, zip_bytes):
     }
 
 
+def smoke_check(zip_bytes: bytes) -> int:
+    """把内存里的 zip 当覆盖层解压到临时仓库，跑 5 项离线自检。"""
+    need = [
+        "bench/v2/corpus.jsonl",
+        "bench/v2/questions.jsonl",
+        "bench/v2/questions_absent.jsonl",
+        "bench/run_bench.py",
+        "tools/就绪闸.py",
+    ]
+    cmds = [
+        ("tools/0.55-候选校验.py", "--merge-preflight"),
+        ("tools/0.55-候选校验.py", "--preflight-selfcheck"),
+        ("tools/0.55-判分.py", "--check"),
+        ("tools/0.55-词面基线.py", "--gate-entity"),
+        ("tools/0.55-报告.py", "--check"),
+    ]
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    with tempfile.TemporaryDirectory(prefix="mb055-smoke-") as td:
+        root = Path(td)
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+            for name in zf.namelist():
+                if not name.startswith("tools/") or ".." in name.split("/"):
+                    print("[!!] zip 成员路径不合规：%s" % name, file=sys.stderr)
+                    return 1
+            zf.extractall(root)
+        for rel in need:
+            src = ROOT / rel
+            dst = root / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+        for script, flag in cmds:
+            p = subprocess.run(
+                [sys.executable, str(root / script), flag],
+                cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+            if p.returncode != 0:
+                tail = ((p.stdout or "") + (p.stderr or "")).strip().splitlines()[-3:]
+                print("[!!] 解压冒烟失败：%s %s（退出码 %d）\n     %s" % (
+                    script, flag, p.returncode, "\n     ".join(tail)), file=sys.stderr)
+                return 1
+    print("解压冒烟通过：5 项工具在临时覆盖层全部跑通")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--write", action="store_true", help="重打 zip 到 发布/ 并写清单")
     g.add_argument("--check", action="store_true", help="内存重建 zip 并核对清单（不落盘）")
     g.add_argument("--verify-zip", action="store_true", help="核对磁盘 zip 与清单逐文件一致")
+    g.add_argument("--smoke-check", action="store_true", help="在临时目录解压内存包并跑 5 项工具自检")
     a = ap.parse_args()
 
     counts = check_counts()
@@ -142,6 +192,9 @@ def main() -> int:
             MANIFEST.name, len(entries), counts["fu"], counts["src"],
             counts["src_supported"], counts["src_contradicted"]))
         return 0
+
+    if a.smoke_check:
+        return smoke_check(fresh)
 
     if not MANIFEST.is_file():
         print("[!!] 还没有清单：先跑 python tools\\0.55-打包.py --write", file=sys.stderr)
