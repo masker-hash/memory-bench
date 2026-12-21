@@ -12,8 +12,8 @@
  },
  "zip": {
   "path": "发布/记忆库评测题库-0.55-附加卷.zip",
-  "bytes": 144806,
-  "sha256": "8127f3ac0cdb4fd21e19381b4e28b8fd2383315a2c319c1855281354b32acdf0"
+  "bytes": 148872,
+  "sha256": "5d9ddaf329a9110df399f5bb9b44b9ec1d7b2c47eeb44195629737bfffbb9bd1"
  },
  "files": [
   {
@@ -23,8 +23,8 @@
   },
   {
    "path": "tools/0.55-候选-溯源.jsonl",
-   "bytes": 22243,
-   "sha256": "74544bbb684e7acab5965fc4dc2ce05c7c3270292899f9f5dff5200a43038a2b"
+   "bytes": 22250,
+   "sha256": "05697962c73e80011a806ff64ce3f3b419cbd55137113eb7d142a0e69e39c1dc"
   },
   {
    "path": "tools/0.55-候选校验.py",
@@ -38,8 +38,8 @@
   },
   {
    "path": "tools/0.55-试跑.py",
-   "bytes": 9331,
-   "sha256": "5d8561bd5f0d9af6584de52be32af51d544e70611dffa9c507149db2a4a404dd"
+   "bytes": 10638,
+   "sha256": "4b51e858d0739291ce25c69b35367ada346e6afa6a45059f2738ea1746dc313b"
   },
   {
    "path": "tools/0.55-词面基线.py",
@@ -48,28 +48,28 @@
   },
   {
    "path": "tools/0.55-报告.py",
-   "bytes": 17362,
-   "sha256": "6267518eb850ce0d00b7760feaffd1280b03d9adc1edc8cde7940a9236f4d5a3"
+   "bytes": 17581,
+   "sha256": "c45e7b5709acf9a7cc6adbadbbf038ad7d0b4dda710a9093298dbd6005511fe2"
   },
   {
    "path": "tools/0.55-试跑报告.md",
-   "bytes": 14241,
-   "sha256": "54bc8002840c409149b7c0c0943f9e413bc3fe0ed023baee6876164a3dcee836"
+   "bytes": 15252,
+   "sha256": "68ff8cbad30b8f3d527f886851c8bd1834e76300f202e3bb8c39bcca45a35589"
   },
   {
    "path": "tools/0.55-离线基线报告.md",
-   "bytes": 11845,
-   "sha256": "227e049e69f18ede4dfda02a3f5566833c10cb5fecca6a7117dcebd94014d784"
+   "bytes": 12165,
+   "sha256": "2193ae0609b088c0dc9762aa1fc16a06ad3b86ec3e3246e1c155dbef40ec771f"
   },
   {
    "path": "tools/0.55-扩题作业单.md",
-   "bytes": 13435,
-   "sha256": "fe18ccdc33efdb9ebfea655f0f5c63e4dbc601ffa732226ab6ea6a1b3dad791f"
+   "bytes": 13620,
+   "sha256": "6a50df86eaa3bd330ec61ae009a5f2079c8af4c93099581c6294af7215c51ee7"
   },
   {
    "path": "tools/0.55-附加卷说明.md",
-   "bytes": 13547,
-   "sha256": "d3d445956f67dcb5b1e124c2f5ae239e389203ed6f8020fefbe9ff237ca1db69"
+   "bytes": 14564,
+   "sha256": "b9b1775e203eda6adc1eb2cf31390eeb7f57b95ab9c36721ec7b9047cae11249"
   }
  ]
 }

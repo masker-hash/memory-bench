@@ -168,6 +168,13 @@ def make_report(root: Path, baseline_path: Path | None):
     lines.append("")
     lines.append("- 数据目录：`%s`" % root)
     lines.append("- 复跑遍数：%d（%s）" % (n, "、".join(f.parent.name for f in files)))
+    vers = []
+    for r in runs:
+        v = (r.get("engine") or {}).get("version")
+        if v and v not in vers:
+            vers.append(v)
+    if vers:
+        lines.append("- 引擎版本：%s" % "、".join(vers))
     lines.append("- 候选规模：追问 %d 道；溯源 %d 道（支持 %d / 矛盾 %d）" % (
         len(fu), len(src),
         sum(1 for r in src if r.get("src_type") == "supported"),

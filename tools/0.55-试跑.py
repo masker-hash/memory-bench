@@ -39,6 +39,24 @@ def load_jsonl(p):
     return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+def engine_health(base, token=None):
+    """读目标库 /health，把实际跑的引擎版本与向量后端记进 summary，便于追溯漂移。"""
+    try:
+        req = urllib.request.Request(base.rstrip("/") + "/health", headers={"Accept": "application/json"})
+        if token:
+            req.add_header("Authorization", "Bearer %s" % token)
+        with urllib.request.urlopen(req, timeout=10) as rr:
+            d = json.loads(rr.read().decode("utf-8", "replace")) or {}
+        return {
+            "version": d.get("version"),
+            "schema": d.get("schema"),
+            "embed": d.get("embed") or d.get("embed_quality"),
+            "vector_backend": d.get("vector_backend"),
+        }
+    except Exception as e:
+        return {"version": None, "error": str(e)[:120]}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
@@ -53,6 +71,9 @@ def main():
     base = a.base.rstrip("/")
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    health_start = engine_health(base, a.token)
+    print("引擎版本：%s（schema=%s，embed=%s）" % (
+        health_start.get("version"), health_start.get("schema"), health_start.get("embed")))
 
     rb = load_mod("mb_run_bench", BENCH / "run_bench.py")
     gate = load_mod("mb_gate", TOOLS / "就绪闸.py")
@@ -172,8 +193,14 @@ def main():
     if s_src["bad_refuse"]:
         print("  矛盾题没显式拒答：%s" % " ".join(s_src["bad_refuse"]))
 
+    health_end = engine_health(base, a.token)
+    if health_end.get("version") != health_start.get("version"):
+        print("警告：试跑期间引擎版本变化 %s -> %s" % (
+            health_start.get("version"), health_end.get("version")))
     detail = {
         "base": base,
+        "engine": health_start,
+        "engine_end": health_end,
         "shuffle_seed": a.shuffle_seed,
         "fu_raw": s_raw, "fu_ctx": s_ctx,
         "src": s_src,
