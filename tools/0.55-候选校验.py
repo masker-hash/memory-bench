@@ -184,6 +184,11 @@ def preflight_selfcheck() -> int:
     issues, _ = preflight(corpus, active, absent, fu, src2, [])
     cases.append(("抓到反证词全抄进说法", any("反证词全部原样出现在说法里" in x for x in issues)))
 
+    corpus, active, absent, fu, src = base()
+    issues, lines = preflight(corpus, active, absent, fu, src, ["默认校验错误"])
+    cases.append(("透传默认校验错误并判预检不通过", any("默认校验错误" in x for x in issues)
+                  and any("合版预检结果：不通过" in ln for ln in lines)))
+
     bad = [name for name, ok in cases if not ok]
     for name, ok in cases:
         print("  %s %s" % ("[OK]" if ok else "[!!]", name))
@@ -275,17 +280,18 @@ def main() -> int:
         sum(1 for r in src if r.get("src_type") == "supported"),
         sum(1 for r in src if r.get("src_type") == "contradicted"),
         len(corpus)))
+    issues = []
     if args.merge_preflight:
-        _, lines = preflight(corpus, active, absent, fu, src, [])
+        issues, lines = preflight(corpus, active, absent, fu, src, bad)
         for ln in lines:
             print(ln)
     if bad:
-        for b in bad:
-            print("[!!]", b)
-        print("不通过 %d 处" % len(bad))
+        if not args.merge_preflight:
+            for b in bad:
+                print("[!!]", b)
+            print("不通过 %d 处" % len(bad))
         return 1
     if args.merge_preflight:
-        issues, _ = preflight(corpus, active, absent, fu, src, [])
         if issues:
             return 1
         print("全过：候选题 id、gold、关键词都对得上，合版预检通过")
