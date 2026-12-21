@@ -15,7 +15,9 @@
   python tools/0.55-候选校验.py
   python tools/0.55-候选校验.py --merge-preflight
       # 在原有校验之外再做合版预检：重复题面、同金标同反证词近重复（相似度≥0.90）、
-      # 与现役重题、金标覆盖度、金标复用、合版题量统计；有未过项时返回非零。
+      # 与现役重题、金标覆盖度、金标复用、同题 gold 重复、反证词全抄进说法、
+      # 合版题量统计；有未过项时返回非零。
+      # 编号连续性（FU01…、SRC01…、SRC-N01…）在默认校验里也检查。
 """
 from __future__ import annotations
 
@@ -84,6 +86,16 @@ def preflight(corpus, active, absent, fu, src, bad):
             for g in r.get("gold", []):
                 if g not in corpus:
                     issues.append("%s %s 的 gold %s 不在语料里" % (name, r.get("id"), g))
+    for rows in (active, absent, fu, src):
+        for r in rows:
+            gs = r.get("gold", [])
+            if len(gs) != len(set(gs)):
+                issues.append("%s 的 gold 列表含重复项：%s" % (r.get("id"), gs))
+    for r in src:
+        if r.get("src_type") == "contradicted":
+            mh = r.get("must_have") or []
+            if mh and all(k in r.get("claim", "") for k in mh):
+                issues.append("溯源档 %s 的反证词全部原样出现在说法里：%s" % (r.get("id"), mh))
     covered = set()
     for rows in (active, fu, src):
         for r in rows:
@@ -161,6 +173,16 @@ def preflight_selfcheck() -> int:
     active2 = [dict(active[0], gold=["mX"])]
     issues, _ = preflight(corpus, active2, absent, fu, src, [])
     cases.append(("抓到现役金标缺失", any("不在语料里" in x for x in issues)))
+
+    corpus, active, absent, fu, src = base()
+    active2 = [dict(active[0], gold=["m1", "m1"])]
+    issues, _ = preflight(corpus, active2, absent, fu, src, [])
+    cases.append(("抓到同一题 gold 重复", any("gold 列表含重复项" in x for x in issues)))
+
+    corpus, active, absent, fu, src = base()
+    src2 = [dict(src[0], id="SRC02", claim="甲内容", must_have=["甲内容"], src_type="contradicted")]
+    issues, _ = preflight(corpus, active, absent, fu, src2, [])
+    cases.append(("抓到反证词全抄进说法", any("反证词全部原样出现在说法里" in x for x in issues)))
 
     bad = [name for name, ok in cases if not ok]
     for name, ok in cases:
@@ -240,6 +262,14 @@ def main() -> int:
 
     fu = load_jsonl(FU)
     src = load_jsonl(SRC)
+    ck(set(r["id"] for r in fu) == set("FU%02d" % i for i in range(1, len(fu) + 1)),
+       "追问档编号不连续（应为 FU01 起连续）")
+    sup_ids = [r["id"] for r in src if r.get("src_type") == "supported"]
+    con_ids = [r["id"] for r in src if r.get("src_type") == "contradicted"]
+    ck(set(sup_ids) == set("SRC%02d" % i for i in range(1, len(sup_ids) + 1)),
+       "溯源支持题编号不连续（应为 SRC01 起连续）")
+    ck(set(con_ids) == set("SRC-N%02d" % i for i in range(1, len(con_ids) + 1)),
+       "溯源矛盾题编号不连续（应为 SRC-N01 起连续）")
     print("追问档 %d 道，溯源档 %d 道（支持 %d / 矛盾 %d），语料 %d 条" % (
         len(fu), len(src),
         sum(1 for r in src if r.get("src_type") == "supported"),
