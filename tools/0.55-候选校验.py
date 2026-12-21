@@ -14,12 +14,13 @@
 用法：
   python tools/0.55-候选校验.py
   python tools/0.55-候选校验.py --merge-preflight
-      # 在原有校验之外再做合版预检：重复题面、与现役重题、金标覆盖度、
-      # 金标复用、合版题量统计；有未过项时返回非零。
+      # 在原有校验之外再做合版预检：重复题面、同金标同反证词近重复（相似度≥0.90）、
+      # 与现役重题、金标覆盖度、金标复用、合版题量统计；有未过项时返回非零。
 """
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import sys
 from collections import Counter
@@ -64,6 +65,14 @@ def preflight(corpus, active, absent, fu, src, bad):
     for claim, n in src_claim.items():
         if n > 1:
             issues.append("溯源档 claim 重复 %d 次：%s" % (n, claim))
+    for i in range(len(src)):
+        a = src[i]
+        for j in range(i + 1, len(src)):
+            b = src[j]
+            if set(a.get("gold", [])) & set(b.get("gold", [])) and set(a.get("must_have", [])) & set(b.get("must_have", [])):
+                ratio = difflib.SequenceMatcher(None, a.get("claim", ""), b.get("claim", "")).ratio()
+                if ratio >= 0.90:
+                    issues.append("溯源档 %s 与 %s 同金标同反证词且说法相似度 %.2f（近重复）" % (a.get("id"), b.get("id"), ratio))
     for f in fu:
         if f.get("q", "").strip() in active_q:
             issues.append("追问档 %s 与现役题面重题" % f.get("id"))
