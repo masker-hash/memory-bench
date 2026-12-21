@@ -11,12 +11,18 @@
      contradicted 题 gold 指向库中与说法相矛盾的那条原文（用于判「可推翻」），
      must_have 是反证词，同样必须能在 gold 原文里原样找到。
 
-用法：python tools/0.55-候选校验.py
+用法：
+  python tools/0.55-候选校验.py
+  python tools/0.55-候选校验.py --merge-preflight
+      # 在原有校验之外再做合版预检：重复题面、与现役重题、金标覆盖度、
+      # 金标复用、合版题量统计；有未过项时返回非零。
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,12 +44,79 @@ def load_jsonl(p: Path):
     return rows
 
 
+def preflight(corpus, active, absent, fu, src, bad):
+    """合版前只读预检：重复题面、与现役重题、金标覆盖与复用、合版题量。"""
+    issues = list(bad)
+    lines = []
+    active_q = {r.get("q", "").strip() for r in active}
+    fu_q = {}
+    for r in fu:
+        key = r.get("q", "").strip()
+        fu_q.setdefault(key, []).append(r.get("prev_q", "").strip())
+    for q, prevs in sorted(fu_q.items()):
+        if len(prevs) > 1 and len(set(prevs)) == 1:
+            issues.append("追问档题面重复且前文也相同：%s" % q)
+    fu_pair = Counter((r.get("prev_q", "").strip(), r.get("q", "").strip()) for r in fu)
+    for pair, n in fu_pair.items():
+        if n > 1:
+            issues.append("追问档 (prev_q, q) 重复 %d 次：%s -> %s" % (n, pair[0], pair[1]))
+    src_claim = Counter(r.get("claim", "").strip() for r in src)
+    for claim, n in src_claim.items():
+        if n > 1:
+            issues.append("溯源档 claim 重复 %d 次：%s" % (n, claim))
+    for f in fu:
+        if f.get("q", "").strip() in active_q:
+            issues.append("追问档 %s 与现役题面重题" % f.get("id"))
+    for s in src:
+        if s.get("claim", "").strip() in active_q:
+            issues.append("溯源档 %s 与现役题面重题" % s.get("id"))
+    for name, rows in (("现役题", active), ("缺答对照题", absent)):
+        for r in rows:
+            for g in r.get("gold", []):
+                if g not in corpus:
+                    issues.append("%s %s 的 gold %s 不在语料里" % (name, r.get("id"), g))
+    covered = set()
+    for rows in (active, fu, src):
+        for r in rows:
+            covered.update(r.get("gold", []))
+    uncovered = sorted(set(corpus) - covered)
+    freq = Counter()
+    for rows in (active, fu, src):
+        for r in rows:
+            freq.update(r.get("gold", []))
+    reused = [(g, n) for g, n in freq.most_common() if n > 1]
+    bands = Counter(r.get("band", "") for r in active)
+    for r in fu + src:
+        bands[r.get("band", "")] += 1
+    merged_total = len(active) + len(fu) + len(src)
+    lines.append("合版预检：现役 %d + 追问 %d + 溯源 %d = %d 道" % (
+        len(active), len(fu), len(src), merged_total))
+    lines.append("金标覆盖：%d/%d 条语料，未覆盖 %d 条%s" % (
+        len(covered & set(corpus)), len(corpus), len(uncovered),
+        "：" + "、".join(uncovered) if uncovered else ""))
+    lines.append("金标复用：去重 %d 条，被复用 %d 条，最高 %d 次%s" % (
+        len(freq), len(reused), max(freq.values()) if freq else 0,
+        "（" + "、".join("%s×%d" % x for x in reused[:8]) + (" 等" if len(reused) > 8 else "") + "）" if reused else ""))
+    lines.append("合版后各档：%s" % "、".join("%s %d" % (k, bands[k]) for k in sorted(bands)))
+    same_q = {q: len(v) for q, v in fu_q.items() if len(v) > 1}
+    if same_q:
+        lines.append("追问同问不同前文（正常）：%s" % "、".join("%s（%d 道）" % (q, n) for q, n in sorted(same_q.items())))
+    lines.append("合版预检结果：%s" % ("通过" if not issues else "不通过 %d 处" % len(issues)))
+    for x in issues:
+        lines.append("[!!] " + x)
+    return issues, lines
+
+
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--merge-preflight", action="store_true", help="附带输出合版预检统计")
+    args = ap.parse_args()
     corpus = {r["id"]: r for r in load_jsonl(V2 / "corpus.jsonl")}
     existing = set()
-    for name in ("questions.jsonl", "questions_absent.jsonl"):
-        for r in load_jsonl(V2 / name):
-            existing.add(r["id"])
+    active = load_jsonl(V2 / "questions.jsonl")
+    absent = load_jsonl(V2 / "questions_absent.jsonl")
+    for r in active + absent:
+        existing.add(r["id"])
 
     bad = []
 
@@ -104,12 +177,22 @@ def main() -> int:
         sum(1 for r in src if r.get("src_type") == "supported"),
         sum(1 for r in src if r.get("src_type") == "contradicted"),
         len(corpus)))
+    if args.merge_preflight:
+        _, lines = preflight(corpus, active, absent, fu, src, [])
+        for ln in lines:
+            print(ln)
     if bad:
         for b in bad:
             print("[!!]", b)
         print("不通过 %d 处" % len(bad))
         return 1
-    print("全过：候选题 id、gold、关键词都与现役语料对得上")
+    if args.merge_preflight:
+        issues, _ = preflight(corpus, active, absent, fu, src, [])
+        if issues:
+            return 1
+        print("全过：候选题 id、gold、关键词都对得上，合版预检通过")
+    else:
+        print("全过：候选题 id、gold、关键词都与现役语料对得上")
     return 0
 
 

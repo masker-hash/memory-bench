@@ -35,7 +35,7 @@ jobs:
         run: python tools/总览.py --check
       - name: 0.55 扩题工具（候选题校验 / 判分器自检 / 离线基线闸门 / 附加卷包与清单一致）
         run: |
-          python tools/0.55-候选校验.py
+          python tools/0.55-候选校验.py --merge-preflight
           python tools/0.55-判分.py --check
           python tools/0.55-试跑.py --help > /dev/null
           python tools/0.55-词面基线.py --gate-entity
