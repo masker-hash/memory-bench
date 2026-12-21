@@ -65,7 +65,7 @@
 {"id": "SRC-N33", "band": "provenance", "claim": "记账表放在公司共享盘里。", "gold": ["m041"], "must_have": ["财务", "收支-年份"], "src_type": "contradicted"}
 {"id": "SRC-N34", "band": "provenance", "claim": "我自己那台显示器是 24 寸 1080p，颜色不太准。", "gold": ["m057"], "must_have": ["27 寸", "4K"], "src_type": "contradicted"}
 {"id": "SRC-N35", "band": "provenance", "claim": "办公室配的键盘是静电容的，打字手不累。", "gold": ["m111"], "must_have": ["薄膜键盘", "几乎没声音"], "src_type": "contradicted"}
-{"id": "SRC-N36", "band": "provenance", "claim": "我自己的驾照是 2021 年考的，也是 C1。", "gold": ["m070"], "must_have": ["2018 年", "C1"], "src_type": "contradicted"}
+{"id": "SRC-N36", "band": "provenance", "claim": "我自己的驾照是 2021 年考的", "gold": ["m070"], "must_have": ["2018 年"], "src_type": "contradicted"}
 {"id": "SRC-N37", "band": "provenance", "claim": "我自己的生日是阳历 3 月 20 号。", "gold": ["m068"], "must_have": ["农历八月十六", "农历"], "src_type": "contradicted"}
 {"id": "SRC-N38", "band": "provenance", "claim": "我们自己报销单每月月底统一结，发票寄给财务。", "gold": ["m027"], "must_have": ["15 号前", "A4"], "src_type": "contradicted"}
 {"id": "SRC-N39", "band": "provenance", "claim": "爸妈家空调固定开 26 度，风口还朝上。", "gold": ["m121"], "must_have": ["28 度", "省电"], "src_type": "contradicted"}
