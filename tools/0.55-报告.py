@@ -149,6 +149,20 @@ def collect_flaky(runs, fu, src):
     }
 
 
+def engine_version_line(runs):
+    vers = []
+    for r in runs:
+        v = (r.get("engine") or {}).get("version")
+        if v and v not in vers:
+            vers.append(v)
+    if not vers:
+        return None
+    if len(vers) == 1:
+        return "- 引擎版本：%s" % vers[0]
+    return "- 引擎版本：%s（本轮跨 %d 个引擎版本，换版前后的名次波动不可归因于题目）" % (
+        "、".join(vers), len(vers))
+
+
 def make_report(root: Path, baseline_path: Path | None):
     files = find_runs(root)
     if not files:
@@ -168,13 +182,9 @@ def make_report(root: Path, baseline_path: Path | None):
     lines.append("")
     lines.append("- 数据目录：`%s`" % root)
     lines.append("- 复跑遍数：%d（%s）" % (n, "、".join(f.parent.name for f in files)))
-    vers = []
-    for r in runs:
-        v = (r.get("engine") or {}).get("version")
-        if v and v not in vers:
-            vers.append(v)
-    if vers:
-        lines.append("- 引擎版本：%s" % "、".join(vers))
+    ev = engine_version_line(runs)
+    if ev:
+        lines.append(ev)
     lines.append("- 候选规模：追问 %d 道；溯源 %d 道（支持 %d / 矛盾 %d）" % (
         len(fu), len(src),
         sum(1 for r in src if r.get("src_type") == "supported"),
@@ -379,6 +389,17 @@ def self_check() -> int:
             print("[!!] McNemar 自检失败：b=%d c=%d 期望 %.8f 实得 %.8f" % (b, c, want, got), file=sys.stderr)
             return 1
     print("配对检验自检通过：%d 个样例" % len(cases))
+    vcases = [
+        ([{"engine": {"version": "0.6.523"}}], "- 引擎版本：0.6.523"),
+        ([{"engine": {"version": "0.6.521"}}, {"engine": {"version": "0.6.523"}}], "- 引擎版本：0.6.521、0.6.523（本轮跨 2 个引擎版本，换版前后的名次波动不可归因于题目）"),
+        ([{"engine": {}}], None),
+    ]
+    for runs, want in vcases:
+        got = engine_version_line(runs)
+        if got != want:
+            print("[!!] 引擎版本展示自检失败：期望 %r 实得 %r" % (want, got), file=sys.stderr)
+            return 1
+    print("引擎版本展示自检通过：%d 个样例" % len(vcases))
     return batch_self_check()
 
 
