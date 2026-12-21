@@ -6,14 +6,14 @@
  "base_release": "0.54",
  "counts": {
   "fu": 30,
-  "src": 90,
+  "src": 100,
   "src_supported": 32,
-  "src_contradicted": 58
+  "src_contradicted": 68
  },
  "zip": {
   "path": "发布/记忆库评测题库-0.55-附加卷.zip",
-  "bytes": 120807,
-  "sha256": "0fd46bf023b295fedc95d682bbfe540dda17ac54a2c3d3ef62272bb2a9825e1e"
+  "bytes": 127299,
+  "sha256": "bf983f750f35ec0fcc18cb3b27ded8b02c1aeb0a5d059caccb65bd0a7edf261b"
  },
  "files": [
   {
@@ -23,8 +23,8 @@
   },
   {
    "path": "tools/0.55-候选-溯源.jsonl",
-   "bytes": 17713,
-   "sha256": "989a10f1ab559cc165b74a647420398c34689f3871f2a22f590a695dbbfb8599"
+   "bytes": 19904,
+   "sha256": "ea56a674f3082875283d0e1e489e291814e4e6daccafa4a5176a949fc225ada4"
   },
   {
    "path": "tools/0.55-候选校验.py",
@@ -43,33 +43,33 @@
   },
   {
    "path": "tools/0.55-词面基线.py",
-   "bytes": 7873,
-   "sha256": "3b02f3c8a39650c2cdd301202e75b76d965cb9e2b79625c54ec0464c46385000"
+   "bytes": 7874,
+   "sha256": "49a5ee1abdcc28b92acdaf20ddf4683239c9b39a8ff382608fae91ce5ef5d6bd"
   },
   {
    "path": "tools/0.55-报告.py",
-   "bytes": 17182,
-   "sha256": "1a5ac4c587234eebf971ffb0f9e3ed9fb2c66b81e629b70f836121108fbdfd10"
+   "bytes": 17272,
+   "sha256": "785bd665daa0cacb6309ba781e02079fc8cd5090c48ec7bacfca9614ddf1dd41"
   },
   {
    "path": "tools/0.55-试跑报告.md",
-   "bytes": 10694,
-   "sha256": "3c04be55f20d90079ffb61746d95253dbbac00dfa18cf602a7ce2b071d118cb5"
+   "bytes": 12102,
+   "sha256": "5f5ef9973b6f4dbb84a15d767cbe20e5437f9e50ee35223be9a491e2b9fce3a6"
   },
   {
    "path": "tools/0.55-离线基线报告.md",
-   "bytes": 9803,
-   "sha256": "e045b5f00d6bb3b946227304a7377c3621a60a9a789abfdbe32c046ca6954bea"
+   "bytes": 10880,
+   "sha256": "a0dc38ad3a3afaf5cd11515607dc9716d4acddb4485f2e477e96659e5a7e683d"
   },
   {
    "path": "tools/0.55-扩题作业单.md",
-   "bytes": 12306,
-   "sha256": "2ee1473467eeafe987d7dd70443895687fc189e85cd0ff9792dc8f3155ab8726"
+   "bytes": 12975,
+   "sha256": "234c6cc4cfdabf0990b073d5370b3024ff3416fa838acf5e107ab04eb56e7119"
   },
   {
    "path": "tools/0.55-附加卷说明.md",
-   "bytes": 10662,
-   "sha256": "2f8d87dcf40dbc8b0eceeb2fd7e039a07583036de4e34a78ca14a9d3330f8f60"
+   "bytes": 11718,
+   "sha256": "e77d0a982db1cbe2356191835465f932832a93911bcf7cd2703d42857b18fbbf"
   }
  ]
 }

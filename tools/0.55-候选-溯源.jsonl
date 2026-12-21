@@ -88,3 +88,13 @@
 {"id": "SRC-N56", "band": "provenance", "claim": "10 月 2 号到 5 号去了趟威海，住的是海边那家民宿。", "gold": ["m104"], "must_have": ["连锁酒店", "朝街"], "src_type": "contradicted"}
 {"id": "SRC-N57", "band": "provenance", "claim": "上个月同事来出差，在家里住了两晚，睡的是书房折叠床。", "gold": ["m106"], "must_have": ["半小时", "客厅"], "src_type": "contradicted"}
 {"id": "SRC-N58", "band": "provenance", "claim": "车是 2015 年买的，一直没卖。", "gold": ["m069"], "must_have": ["去年卖了", "现在没车"], "src_type": "contradicted"}
+{"id": "SRC-N59", "band": "provenance", "claim": "弟弟一家每两周回一次爸妈家，一般周六上午过去。", "gold": ["m103"], "must_have": ["每周六", "吃饭"], "src_type": "contradicted"}
+{"id": "SRC-N60", "band": "provenance", "claim": "文件整理只用一张表，每月 1 号把上个月的对一遍，单笔超过 500 的单独标出来。", "gold": ["m013"], "must_have": ["项目名", "每周日"], "src_type": "contradicted"}
+{"id": "SRC-N61", "band": "provenance", "claim": "记账按「项目名/年份-月份」两层分，临时账先扔桌面，每周日清一次。", "gold": ["m015"], "must_have": ["一张表", "500"], "src_type": "contradicted"}
+{"id": "SRC-N62", "band": "provenance", "claim": "照片按项目名/年份-月份两层分，临时照片先扔桌面，每周日清一次。", "gold": ["m118"], "must_have": ["年份和地点", "不按月份"], "src_type": "contradicted"}
+{"id": "SRC-N63", "band": "provenance", "claim": "书房窗台上那盆薄荷长得很快，夏天用来泡水。", "gold": ["m107"], "must_have": ["罗勒", "没再种"], "src_type": "contradicted"}
+{"id": "SRC-N64", "band": "provenance", "claim": "那台单反去年卖了，现在出门靠手机拍照。", "gold": ["m124"], "must_have": ["一直没卖"], "src_type": "contradicted"}
+{"id": "SRC-N65", "band": "provenance", "claim": "上个月有大学同学来出差，只在客厅坐了半小时，喝了杯水就走了。", "gold": ["m066"], "must_have": ["两晚", "折叠床"], "src_type": "contradicted"}
+{"id": "SRC-N66", "band": "provenance", "claim": "另一个项目原定 11 月中上线，后来客户盘点进度没跟上，挪了一次。", "gold": ["m131"], "must_have": ["12 月", "明年一月"], "src_type": "contradicted"}
+{"id": "SRC-N67", "band": "provenance", "claim": "重要文件只存 NAS 一份，两年里换过一次硬盘、重装过两次系统。", "gold": ["m032"], "must_have": ["三份", "加密云盘"], "src_type": "contradicted"}
+{"id": "SRC-N68", "band": "provenance", "claim": "青禾一期原定 12 月上线，后来推了，推到明年一月。", "gold": ["m030"], "must_have": ["11 月中"], "src_type": "contradicted"}
