@@ -3,7 +3,7 @@
 
 为什么要脚本：之前报告里的数字是手抄的，多遍复跑、补题、加基线后每次都要人肉改，
 容易抄漏。这个脚本直接读原始结果，自动出「最小/中位/最大 + 基线差 + 飘题 + 未中题」；
-给了 --baseline 时另出「矛盾子集拆分（旧矛盾 / 实体误归属）」与「配对显著性
+给了 --baseline 时另出「矛盾子集拆分（旧矛盾 / 实体误归属 / 其中第三批）」与「配对显著性
 （McNemar 精确检验，同题逐题配对，b/c 不一致对与双侧 p）」，不再手算显著不显著。
 
 用法：
@@ -71,7 +71,12 @@ def fmt_p(p: float) -> str:
 
 def is_entity_misattr(rid: str) -> bool:
     m = re.match(r"^SRC-N(\d+)$", rid or "")
-    return bool(m) and 19 <= int(m.group(1)) <= 38
+    return bool(m) and int(m.group(1)) >= 19
+
+
+def is_third_batch(rid: str) -> bool:
+    m = re.match(r"^SRC-N(\d+)$", rid or "")
+    return bool(m) and 39 <= int(m.group(1)) <= 48
 
 
 def ranks_from_top(cands, top_by):
@@ -198,6 +203,7 @@ def make_report(root: Path, baseline_path: Path | None):
         con_all = [c for c in src if c.get("src_type") == "contradicted"]
         con_old = [c for c in con_all if not is_entity_misattr(c["id"])]
         con_ent = [c for c in con_all if is_entity_misattr(c["id"])]
+        con_new = [c for c in con_all if is_third_batch(c["id"])]
         rr = {w: [real_rank_by_what(r, w, fu, src) for r in runs] for w in ("fu_raw", "fu_ctx", "src")}
         bhits = {}
         for bn in base:
@@ -220,7 +226,8 @@ def make_report(root: Path, baseline_path: Path | None):
         lines.append("| 子集 | 题数 | 真库 | " + " | ".join(names) + " |")
         lines.append("|---|---:|---:|" + "---:|" * len(names))
         for label, cands in (("旧矛盾（SRC-N01–N18）", con_old),
-                             ("实体误归属（SRC-N19–N38）", con_ent),
+                             ("实体误归属（SRC-N19–N48）", con_ent),
+                             ("└ 其中第三批（SRC-N39–N48）", con_new),
                              ("矛盾合计", con_all)):
             if not cands:
                 continue
@@ -238,6 +245,7 @@ def make_report(root: Path, baseline_path: Path | None):
             ("溯源支持 cite@1", "src", sup),
             ("溯源矛盾 refute@1", "src", con_all),
             ("└ 实体误归属 refute@1", "src", con_ent),
+            ("└ 其中第三批 refute@1", "src", con_new),
         ]
         lines.append("## 配对显著性（真库 vs 离线基线，同题逐题配对）")
         lines.append("")

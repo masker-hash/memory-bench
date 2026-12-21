@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
 ZIP_PATH = ROOT / "发布" / "记忆库评测题库-0.55-附加卷.zip"
 MANIFEST = TOOLS / "0.55-附加卷清单.json"
-DATE = "2026-12-20"
-ZIP_TIME = (2026, 12, 20, 0, 0, 0)
+DATE = "2026-12-21"
+ZIP_TIME = (2026, 12, 21, 0, 0, 0)
 
 # 包内文件（都落在 tools/ 下）。历史报告（稳定性/三序，30+30 期）故意不放。
 FILES = [
@@ -67,7 +67,7 @@ def check_counts():
     src = load_jsonl("0.55-候选-溯源.jsonl")
     sup = [r for r in src if r.get("src_type") == "supported"]
     con = [r for r in src if r.get("src_type") == "contradicted"]
-    want = {"fu": 30, "src": 70, "src_supported": 32, "src_contradicted": 38}
+    want = {"fu": 30, "src": 80, "src_supported": 32, "src_contradicted": 48}
     got = {"fu": len(fu), "src": len(src), "src_supported": len(sup), "src_contradicted": len(con)}
     if got != want or len(set(r["id"] for r in fu)) != len(fu) or len(set(r["id"] for r in src)) != len(src):
         raise SystemExit("[!!] 候选规模与附加卷口径不一致：期望 %s，实际 %s" % (want, got))
