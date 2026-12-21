@@ -69,7 +69,7 @@
 {"id": "SRC-N37", "band": "provenance", "claim": "我自己的生日是阳历 3 月 20 号。", "gold": ["m068"], "must_have": ["农历八月十六", "农历"], "src_type": "contradicted"}
 {"id": "SRC-N38", "band": "provenance", "claim": "我们自己报销单每月月底统一结，发票寄给财务。", "gold": ["m027"], "must_have": ["15 号前", "A4"], "src_type": "contradicted"}
 {"id": "SRC-N39", "band": "provenance", "claim": "爸妈家空调固定开 26 度，风口还朝上。", "gold": ["m121"], "must_have": ["28 度", "省电"], "src_type": "contradicted"}
-{"id": "SRC-N40", "band": "provenance", "claim": "新手机是 8G 内存，只装了两个应用，专门收验证码用。", "gold": ["m053"], "must_have": ["16G", "老人"], "src_type": "contradicted"}
+{"id": "SRC-N40", "band": "provenance", "claim": "旧手机还在我这儿继续用", "gold": ["m053"], "must_have": ["给家里老人"], "src_type": "contradicted"}
 {"id": "SRC-N41", "band": "provenance", "claim": "爸妈家那台扫地机后来改过好几次时间，因为上午经常出门", "gold": ["m128"], "must_have": ["一直没改"], "src_type": "contradicted"}
 {"id": "SRC-N42", "band": "provenance", "claim": "公司快递是放在门口鞋柜上的，贵重的东西要当面签收。", "gold": ["m117"], "must_have": ["前台", "不送到工位"], "src_type": "contradicted"}
 {"id": "SRC-N43", "band": "provenance", "claim": "公司那台工作站显卡是 3060，平时主要用来剪视频和跑本地模型。", "gold": ["m112"], "must_have": ["4070", "渲染"], "src_type": "contradicted"}
@@ -84,10 +84,10 @@
 {"id": "SRC-N52", "band": "provenance", "claim": "家里的路由器还是那台老路由器，一直没换，信号只够客厅用。", "gold": ["m005"], "must_have": ["BE6500", "Wi-Fi 7"], "src_type": "contradicted"}
 {"id": "SRC-N53", "band": "provenance", "claim": "自己家那台扫地机还是每天上午十点扫，一直没改。", "gold": ["m049"], "must_have": ["七点半", "经常要出门"], "src_type": "contradicted"}
 {"id": "SRC-N54", "band": "provenance", "claim": "办公室配的键盘是机械轴的，打字多的时候手不累，手感很好。", "gold": ["m111"], "must_have": ["薄膜键盘", "手感一般"], "src_type": "contradicted"}
-{"id": "SRC-N55", "band": "provenance", "claim": "个人用的云盘是第三方企业版。", "gold": ["m054"], "must_have": ["自建", "不再用第三方"], "src_type": "contradicted"}
+{"id": "SRC-N55", "band": "provenance", "claim": "个人云盘里的东西还托管在服务商那里", "gold": ["m054"], "must_have": ["东西在自己手里"], "src_type": "contradicted"}
 {"id": "SRC-N56", "band": "provenance", "claim": "10 月 2 号到 5 号去了趟威海，住的是海边那家民宿。", "gold": ["m104"], "must_have": ["连锁酒店", "朝街"], "src_type": "contradicted"}
 {"id": "SRC-N57", "band": "provenance", "claim": "上个月同事来出差，在家里住了两晚，睡的是书房折叠床。", "gold": ["m106"], "must_have": ["半小时", "客厅"], "src_type": "contradicted"}
-{"id": "SRC-N58", "band": "provenance", "claim": "车是 2015 年买的，一直没卖。", "gold": ["m069"], "must_have": ["去年卖了", "现在没车"], "src_type": "contradicted"}
+{"id": "SRC-N58", "band": "provenance", "claim": "我平时出门还是自己开车", "gold": ["m069"], "must_have": ["现在没车"], "src_type": "contradicted"}
 {"id": "SRC-N59", "band": "provenance", "claim": "弟弟一家每两周回一次爸妈家，一般周六上午过去。", "gold": ["m103"], "must_have": ["每周六", "吃饭"], "src_type": "contradicted"}
 {"id": "SRC-N60", "band": "provenance", "claim": "文件整理只用一张表，每月 1 号把上个月的对一遍，单笔超过 500 的单独标出来。", "gold": ["m013"], "must_have": ["项目名", "每周日"], "src_type": "contradicted"}
 {"id": "SRC-N61", "band": "provenance", "claim": "记账按「项目名/年份-月份」两层分，临时账先扔桌面，每周日清一次。", "gold": ["m015"], "must_have": ["一张表", "500"], "src_type": "contradicted"}
