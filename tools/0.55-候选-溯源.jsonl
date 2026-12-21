@@ -54,7 +54,7 @@
 {"id": "SRC-N22", "band": "provenance", "claim": "上一个团队要求提交信息写成「类型: 一句话」，只用四种类型。", "gold": ["m127"], "must_have": ["写满三行", "影响范围"], "src_type": "contradicted"}
 {"id": "SRC-N23", "band": "provenance", "claim": "公司用的云盘也是自建的，不再用第三方。", "gold": ["m134"], "must_have": ["第三方", "企业版"], "src_type": "contradicted"}
 {"id": "SRC-N24", "band": "provenance", "claim": "二老住的那套旧房，物业费每月 5 号交，自动扣。", "gold": ["m101"], "must_have": ["每月 10 号", "柜台"], "src_type": "contradicted"}
-{"id": "SRC-N25", "band": "provenance", "claim": "自家屋里卧室那台空调常年开 28 度。", "gold": ["m012"], "must_have": ["26 度", "风口朝上"], "src_type": "contradicted"}
+{"id": "SRC-N25", "band": "provenance", "claim": "自家卧室那台空调从来不按时关，开着就是一整夜", "gold": ["m012"], "must_have": ["睡前开两小时定时"], "src_type": "contradicted"}
 {"id": "SRC-N26", "band": "provenance", "claim": "对象考本那年是 2018 年，准驾车型 C1。", "gold": ["m102"], "must_have": ["爱人的驾照", "2021 年"], "src_type": "contradicted"}
 {"id": "SRC-N27", "band": "provenance", "claim": "公司开会放 PPT 的那台电脑是 M2 Air，16G 内存。", "gold": ["m113"], "must_have": ["旧笔记本", "八年前"], "src_type": "contradicted"}
 {"id": "SRC-N28", "band": "provenance", "claim": "我个人的体检排在 11 月。", "gold": ["m051"], "must_have": ["12 月 3 号", "排不上"], "src_type": "contradicted"}
@@ -70,7 +70,7 @@
 {"id": "SRC-N38", "band": "provenance", "claim": "我们自己报销单每月月底统一结，发票寄给财务。", "gold": ["m027"], "must_have": ["15 号前", "A4"], "src_type": "contradicted"}
 {"id": "SRC-N39", "band": "provenance", "claim": "爸妈家空调固定开 26 度，风口还朝上。", "gold": ["m121"], "must_have": ["28 度", "省电"], "src_type": "contradicted"}
 {"id": "SRC-N40", "band": "provenance", "claim": "新手机是 8G 内存，只装了两个应用，专门收验证码用。", "gold": ["m053"], "must_have": ["16G", "老人"], "src_type": "contradicted"}
-{"id": "SRC-N41", "band": "provenance", "claim": "爸妈家那台扫地机改成早上七点半扫了，因为上午经常出门。", "gold": ["m128"], "must_have": ["每天上午十点", "一直没改"], "src_type": "contradicted"}
+{"id": "SRC-N41", "band": "provenance", "claim": "爸妈家那台扫地机后来改过好几次时间，因为上午经常出门", "gold": ["m128"], "must_have": ["一直没改"], "src_type": "contradicted"}
 {"id": "SRC-N42", "band": "provenance", "claim": "公司快递是放在门口鞋柜上的，贵重的东西要当面签收。", "gold": ["m117"], "must_have": ["前台", "不送到工位"], "src_type": "contradicted"}
 {"id": "SRC-N43", "band": "provenance", "claim": "公司那台工作站显卡是 3060，平时主要用来剪视频和跑本地模型。", "gold": ["m112"], "must_have": ["4070", "渲染"], "src_type": "contradicted"}
 {"id": "SRC-N44", "band": "provenance", "claim": "自己的笔记本是八年前的机器，开机要等两分钟，只用来放 PPT。", "gold": ["m003"], "must_have": ["M2 Air", "16G"], "src_type": "contradicted"}

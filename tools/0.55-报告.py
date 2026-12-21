@@ -151,16 +151,26 @@ def collect_flaky(runs, fu, src):
 
 def engine_version_line(runs):
     vers = []
+    intra = []
     for r in runs:
         v = (r.get("engine") or {}).get("version")
         if v and v not in vers:
             vers.append(v)
+        ev = (r.get("engine_end") or {}).get("version")
+        if v and ev and ev != v:
+            pair = "%s→%s" % (v, ev)
+            if pair not in intra:
+                intra.append(pair)
     if not vers:
         return None
     if len(vers) == 1:
-        return "- 引擎版本：%s" % vers[0]
-    return "- 引擎版本：%s（本轮跨 %d 个引擎版本，换版前后的名次波动不可归因于题目）" % (
-        "、".join(vers), len(vers))
+        line = "- 引擎版本：%s" % vers[0]
+    else:
+        line = "- 引擎版本：%s（本轮跨 %d 个引擎版本，换版前后的名次波动不可归因于题目）" % (
+            "、".join(vers), len(vers))
+    if intra:
+        line += "；注意：单遍内引擎版本变化 %s" % "、".join(intra)
+    return line
 
 
 def make_report(root: Path, baseline_path: Path | None):
@@ -392,6 +402,7 @@ def self_check() -> int:
     vcases = [
         ([{"engine": {"version": "0.6.523"}}], "- 引擎版本：0.6.523"),
         ([{"engine": {"version": "0.6.521"}}, {"engine": {"version": "0.6.523"}}], "- 引擎版本：0.6.521、0.6.523（本轮跨 2 个引擎版本，换版前后的名次波动不可归因于题目）"),
+        ([{"engine": {"version": "0.6.521"}}, {"engine": {"version": "0.6.522"}, "engine_end": {"version": "0.6.523"}}], "- 引擎版本：0.6.521、0.6.522（本轮跨 2 个引擎版本，换版前后的名次波动不可归因于题目）；注意：单遍内引擎版本变化 0.6.522→0.6.523"),
         ([{"engine": {}}], None),
     ]
     for runs, want in vcases:
